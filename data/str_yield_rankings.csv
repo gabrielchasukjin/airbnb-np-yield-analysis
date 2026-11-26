@@ -1,0 +1,17 @@
+rank,market,state,national_park,drive_from_socal_hrs,median_home_price,avg_annual_revenue,top_quartile_revenue,adr,occupancy_rate,avg_gross_yield_pct,top_gross_yield_pct,avg_noi,avg_cap_rate_pct,avg_coc_return_pct,top_noi,top_cap_rate_pct,top_coc_return_pct,top_pm_coc_return_pct,regulatory_risk,composite_investor_score
+1,Twentynine Palms,CA,Joshua Tree National Park (North Entrance),2.5,330000,45200,68000,251,0.54,13.7,20.61,28789.0,8.72,8.69,48745.0,14.77,28.46,14.99,Moderate,91.5
+2,Joshua Tree,CA,Joshua Tree National Park (West Entrance),2.25,435000,56600,84500,295,0.53,13.01,19.43,37269.5,8.57,8.7,61827.5,14.21,28.33,14.82,Moderate,89.1
+3,Three Rivers,CA,Sequoia & Kings Canyon National Parks,3.5,535000,67200,96500,368,0.57,12.56,18.04,44239.0,8.27,7.95,70010.0,13.09,25.36,12.32,Low-Moderate,85.9
+4,Yucca Valley,CA,Joshua Tree National Park (West Corridor),2.0,475000,56800,82000,302,0.52,11.96,17.26,36793.5,7.75,5.94,58852.5,12.39,22.37,10.15,Moderate-High,81.2
+5,Oakhurst / Bass Lake,CA,Yosemite National Park (South Entrance),4.25,585000,54500,98000,285,0.53,9.32,16.75,31105.0,5.32,-2.75,69910.0,11.95,21.57,9.28,Moderate,71.1
+6,Williams,AZ,Grand Canyon National Park (South Rim Gateway),6.0,440000,40500,64000,233,0.52,9.2,14.55,25882.0,5.88,-0.65,46497.0,10.57,15.69,5.55,Low,70.5
+7,Panguitch / Bryce Gateway,UT,Bryce Canyon National Park,6.75,345000,30600,48500,208,0.48,8.87,14.06,18404.5,5.33,-2.42,33942.5,9.84,12.47,3.17,Low,66.5
+8,Mariposa,CA,Yosemite National Park (Hwy 140 All-Weather Gateway),4.75,518000,47100,74000,255,0.51,9.09,14.29,26137.6,5.05,-3.67,49775.6,9.61,12.73,2.46,Moderate,65.8
+9,Hurricane (Zion Gateway),UT,Zion National Park,5.5,710000,55400,95000,314,0.53,7.8,13.38,36750.0,5.18,-3.36,71982.0,10.14,15.35,5.26,Moderate,64.9
+10,Cottonwood,AZ,Sedona Red Rock & Grand Canyon Corridor (Verde Valley),6.25,535000,38100,78000,201,0.54,7.12,14.58,22942.0,4.29,-6.43,58615.0,10.96,17.66,7.13,Low,64.8
+11,Page,AZ,Glen Canyon / Lake Powell / Antelope Canyon / Grand Canyon,7.5,410000,34600,54000,209,0.52,8.44,13.17,20940.0,5.11,-3.3,37813.0,9.22,10.84,1.79,Low,64.1
+12,Kanab,UT,"Zion, Bryce Canyon & Grand Canyon North Rim Hub",6.25,415000,31900,52000,190,0.51,7.69,12.53,18965.5,4.57,-5.16,36497.5,8.79,9.39,0.76,Low,61.7
+13,Flagstaff,AZ,Grand Canyon South Rim / Walnut Canyon / Sunset Crater,6.5,650000,46900,75000,230,0.56,7.22,11.54,29223.0,4.5,-5.86,53965.0,8.3,8.32,-0.27,Low-Moderate,59.7
+14,Sedona,AZ,Red Rock Country & Grand Canyon South Corridor,6.5,925000,63400,108000,336,0.58,6.85,11.68,41178.0,4.45,-6.29,80890.0,8.74,10.42,1.33,Moderate,58.9
+15,Moab,UT,Arches & Canyonlands National Parks,9.5,750000,55100,89000,302,0.57,7.35,11.87,36467.0,4.86,-4.58,66470.0,8.86,10.61,1.6,Severe,58.0
+16,La Verkin,UT,Zion National Park (20-Min Basecamp),5.6,585000,34700,58000,212,0.52,5.93,9.91,19831.0,3.39,-9.82,40247.0,6.88,2.98,-4.29,Moderate,51.7

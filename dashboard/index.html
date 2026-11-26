@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>National Park STR (Airbnb) Yield Analyzer — CA, UT & AZ</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.85rem; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    .control-group label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .control-group select, .control-group input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .table-wrap {
+      background: var(--panel);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(15, 23, 42, 0.6); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; white-space: nowrap; }
+    tr:hover { background: rgba(56, 189, 248, 0.06); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-CA { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+    .badge-UT { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+    .badge-AZ { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+    .warn { color: var(--amber); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>National Park Gateway Airbnb (STR) Yield Analyzer</h1>
+    <div class="subtitle">Interactive Financial Underwriting Across California, Utah, and Arizona National Park Corridors</div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="stateFilter">Filter State</label>
+        <select id="stateFilter">
+          <option value="ALL">All States (CA, UT, AZ)</option>
+          <option value="CA">California Only</option>
+          <option value="AZ">Arizona Only</option>
+          <option value="UT">Utah Only</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="hostTier">Host Performance Tier</label>
+        <select id="hostTier">
+          <option value="top">Top-Quartile Host (75th Pct / Optimized Amenities)</option>
+          <option value="avg">Market Average Host (50th Pct Baseline)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="downPct">Down Payment (%)</label>
+        <input type="number" id="downPct" value="20" min="5" max="100" step="5" />
+      </div>
+      <div class="control-group">
+        <label for="intRate">Mortgage Interest Rate (%)</label>
+        <input type="number" id="intRate" value="6.5" min="2" max="12" step="0.25" />
+      </div>
+      <div class="control-group">
+        <label for="pmFee">Property Mgmt Fee (%)</label>
+        <select id="pmFee">
+          <option value="0">0% (Self-Managed + Automated Locks/Cleaners)</option>
+          <option value="10">10% (Co-Host / Hybrid)</option>
+          <option value="20">20% (Full-Service Agency)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="sortBy">Sort Markets By</label>
+        <select id="sortBy">
+          <option value="score">Composite Investor Score</option>
+          <option value="cap">Net Cap Rate (%)</option>
+          <option value="coc">Cash-on-Cash Return (%)</option>
+          <option value="gross">Gross Yield (%)</option>
+          <option value="price_asc">Home Price (Low to High)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Market</th>
+            <th>State</th>
+            <th>National Park Gateway</th>
+            <th class="num">Drive (SoCal)</th>
+            <th class="num">Home Price</th>
+            <th class="num">Annual Revenue</th>
+            <th class="num">Gross Yield</th>
+            <th class="num">Net NOI</th>
+            <th class="num">Cap Rate</th>
+            <th class="num">Annual Cash Flow</th>
+            <th class="num">Cash-on-Cash</th>
+            <th>Reg Risk</th>
+          </tr>
+        </thead>
+        <tbody id="marketTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const MARKETS = [
+  {
+    "id": "twentynine-palms-ca",
+    "market": "Twentynine Palms",
+    "state": "CA",
+    "national_park": "Joshua Tree National Park (North Entrance)",
+    "drive_from_socal_hrs": 2.5,
+    "median_home_price": 330000,
+    "avg_annual_revenue": 45200,
+    "top_quartile_revenue": 68000,
+    "adr": 251,
+    "occupancy_rate": 0.54,
+    "active_listings": 480,
+    "market_demand_score": 94,
+    "property_tax_rate": 0.0115,
+    "tot_tax_rate": 0.09,
+    "annual_insurance": 2200,
+    "annual_utilities_maint": 6800,
+    "seasonality_profile": "Peak Oct-May; hot summer dip mitigated by stargazing & pool homes",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 78,
+    "regulatory_notes": "City STR permit required (or San Bernardino County 2-permit max in unincorporated parcels); much lower barrier than coastal CA.",
+    "winning_amenities": [
+      "Stargazing deck",
+      "Hot tub & cowboy pool",
+      "Modern desert design",
+      "EV charger"
+    ],
+    "down_payment": 66000.0,
+    "total_cash_invested": 100900.0,
+    "annual_debt_service": 20023.91,
+    "annual_property_tax": 3795.0,
+    "avg_gross_yield_pct": 13.7,
+    "avg_total_opex": 16411.0,
+    "avg_noi": 28789.0,
+    "avg_cap_rate_pct": 8.72,
+    "avg_annual_cash_flow": 8765.09,
+    "avg_coc_return_pct": 8.69,
+    "top_gross_yield_pct": 20.61,
+    "top_total_opex": 19255.0,
+    "top_noi": 48745.0,
+    "top_cap_rate_pct": 14.77,
+    "top_annual_cash_flow": 28721.09,
+    "top_coc_return_pct": 28.46,
+    "top_pm_cap_rate_pct": 10.65,
+    "top_pm_coc_return_pct": 14.99,
+    "composite_investor_score": 91.5
+  },
+  {
+    "id": "joshua-tree-ca",
+    "market": "Joshua Tree",
+    "state": "CA",
+    "national_park": "Joshua Tree National Park (West Entrance)",
+    "drive_from_socal_hrs": 2.25,
+    "median_home_price": 435000,
+    "avg_annual_revenue": 56600,
+    "top_quartile_revenue": 84500,
+    "adr": 295,
+    "occupancy_rate": 0.53,
+    "active_listings": 980,
+    "market_demand_score": 95,
+    "property_tax_rate": 0.0115,
+    "tot_tax_rate": 0.07,
+    "annual_insurance": 2400,
+    "annual_utilities_maint": 7400,
+    "seasonality_profile": "High Oct-May demand; summer requires pool/AC optimization",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 74,
+    "regulatory_notes": "Unincorporated San Bernardino County: $1,144 application fee, limit of 2 permits per owner, 12-guest cap, mandatory noise monitor.",
+    "winning_amenities": [
+      "Architectural/Instagram aesthetic",
+      "In-ground pool & spa",
+      "Outdoor fire pit",
+      "Game room"
+    ],
+    "down_payment": 87000.0,
+    "total_cash_invested": 125050.0,
+    "annual_debt_service": 26395.16,
+    "annual_property_tax": 5002.5,
+    "avg_gross_yield_pct": 13.01,
+    "avg_total_opex": 19330.5,
+    "avg_noi": 37269.5,
+    "avg_cap_rate_pct": 8.57,
+    "avg_annual_cash_flow": 10874.34,
+    "avg_coc_return_pct": 8.7,
+    "top_gross_yield_pct": 19.43,
+    "top_total_opex": 22672.5,
+    "top_noi": 61827.5,
+    "top_cap_rate_pct": 14.21,
+    "top_annual_cash_flow": 35432.34,
+    "top_coc_return_pct": 28.33,
+    "top_pm_cap_rate_pct": 10.33,
+    "top_pm_coc_return_pct": 14.82,
+    "composite_investor_score": 89.1
+  },
+  {
+    "id": "three-rivers-ca",
+    "market": "Three Rivers",
+    "state": "CA",
+    "national_park": "Sequoia & Kings Canyon National Parks",
+    "drive_from_socal_hrs": 3.5,
+    "median_home_price": 535000,
+    "avg_annual_revenue": 67200,
+    "top_quartile_revenue": 96500,
+    "adr": 368,
+    "occupancy_rate": 0.57,
+    "active_listings": 565,
+    "market_demand_score": 92,
+    "property_tax_rate": 0.011,
+    "tot_tax_rate": 0.1,
+    "annual_insurance": 3800,
+    "annual_utilities_maint": 7900,
+    "seasonality_profile": "Strong Apr-Nov peak; steady year-round weekend traffic from LA & Bay Area",
+    "regulatory_risk": "Low-Moderate",
+    "regulatory_score": 82,
+    "regulatory_notes": "Governed by Tulare County rules; relatively investor-friendly with parcel verification and TOT registration.",
+    "winning_amenities": [
+      "Kaweah River access/views",
+      "Hot tub",
+      "4+ bedroom group layout",
+      "Backup generator"
+    ],
+    "down_payment": 107000.0,
+    "total_cash_invested": 148050.0,
+    "annual_debt_service": 32463.01,
+    "annual_property_tax": 5885.0,
+    "avg_gross_yield_pct": 12.56,
+    "avg_total_opex": 22961.0,
+    "avg_noi": 44239.0,
+    "avg_cap_rate_pct": 8.27,
+    "avg_annual_cash_flow": 11775.99,
+    "avg_coc_return_pct": 7.95,
+    "top_gross_yield_pct": 18.04,
+    "top_total_opex": 26490.0,
+    "top_noi": 70010.0,
+    "top_cap_rate_pct": 13.09,
+    "top_annual_cash_flow": 37546.99,
+    "top_coc_return_pct": 25.36,
+    "top_pm_cap_rate_pct": 9.48,
+    "top_pm_coc_return_pct": 12.32,
+    "composite_investor_score": 85.9
+  },
+  {
+    "id": "yucca-valley-ca",
+    "market": "Yucca Valley",
+    "state": "CA",
+    "national_park": "Joshua Tree National Park (West Corridor)",
+    "drive_from_socal_hrs": 2.0,
+    "median_home_price": 475000,
+    "avg_annual_revenue": 56800,
+    "top_quartile_revenue": 82000,
+    "adr": 302,
+    "occupancy_rate": 0.52,
+    "active_listings": 760,
+    "market_demand_score": 91,
+    "property_tax_rate": 0.0115,
+    "tot_tax_rate": 0.12,
+    "annual_insurance": 2500,
+    "annual_utilities_maint": 7500,
+    "seasonality_profile": "Strong fall-spring desert season; benefits from Pioneertown proximity",
+    "regulatory_risk": "Moderate-High",
+    "regulatory_score": 65,
+    "regulatory_notes": "Town of Yucca Valley enforces permit caps (~10% of housing stock); verify active permit availability before closing.",
+    "winning_amenities": [
+      "Boulder/mesa views",
+      "Pool & hot tub",
+      "Outdoor kitchen",
+      "Private acreage"
+    ],
+    "down_payment": 95000.0,
+    "total_cash_invested": 134250.0,
+    "annual_debt_service": 28822.3,
+    "annual_property_tax": 5462.5,
+    "avg_gross_yield_pct": 11.96,
+    "avg_total_opex": 20006.5,
+    "avg_noi": 36793.5,
+    "avg_cap_rate_pct": 7.75,
+    "avg_annual_cash_flow": 7971.2,
+    "avg_coc_return_pct": 5.94,
+    "top_gross_yield_pct": 17.26,
+    "top_total_opex": 23147.5,
+    "top_noi": 58852.5,
+    "top_cap_rate_pct": 12.39,
+    "top_annual_cash_flow": 30030.2,
+    "top_coc_return_pct": 22.37,
+    "top_pm_cap_rate_pct": 8.94,
+    "top_pm_coc_return_pct": 10.15,
+    "composite_investor_score": 81.2
+  },
+  {
+    "id": "oakhurst-yosemite-ca",
+    "market": "Oakhurst / Bass Lake",
+    "state": "CA",
+    "national_park": "Yosemite National Park (South Entrance)",
+    "drive_from_socal_hrs": 4.25,
+    "median_home_price": 585000,
+    "avg_annual_revenue": 54500,
+    "top_quartile_revenue": 98000,
+    "adr": 285,
+    "occupancy_rate": 0.53,
+    "active_listings": 610,
+    "market_demand_score": 89,
+    "property_tax_rate": 0.011,
+    "tot_tax_rate": 0.11,
+    "annual_insurance": 4500,
+    "annual_utilities_maint": 8100,
+    "seasonality_profile": "Dual-driver demand from Yosemite South Gate + Bass Lake summer water recreation",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 76,
+    "regulatory_notes": "Madera County STR permit & TOT compliance; high fire-insurance costs must be factored into underwriting.",
+    "winning_amenities": [
+      "5+ bedrooms (regularly gross $100k+)",
+      "Lake or forest views",
+      "Game room & bunk room",
+      "Hot tub"
+    ],
+    "down_payment": 117000.0,
+    "total_cash_invested": 159550.0,
+    "annual_debt_service": 35496.94,
+    "annual_property_tax": 6435.0,
+    "avg_gross_yield_pct": 9.32,
+    "avg_total_opex": 23395.0,
+    "avg_noi": 31105.0,
+    "avg_cap_rate_pct": 5.32,
+    "avg_annual_cash_flow": -4391.94,
+    "avg_coc_return_pct": -2.75,
+    "top_gross_yield_pct": 16.75,
+    "top_total_opex": 28090.0,
+    "top_noi": 69910.0,
+    "top_cap_rate_pct": 11.95,
+    "top_annual_cash_flow": 34413.06,
+    "top_coc_return_pct": 21.57,
+    "top_pm_cap_rate_pct": 8.6,
+    "top_pm_coc_return_pct": 9.28,
+    "composite_investor_score": 71.1
+  },
+  {
+    "id": "williams-az",
+    "market": "Williams",
+    "state": "AZ",
+    "national_park": "Grand Canyon National Park (South Rim Gateway)",
+    "drive_from_socal_hrs": 6.0,
+    "median_home_price": 440000,
+    "avg_annual_revenue": 40500,
+    "top_quartile_revenue": 64000,
+    "adr": 233,
+    "occupancy_rate": 0.52,
+    "active_listings": 415,
+    "market_demand_score": 86,
+    "property_tax_rate": 0.0062,
+    "tot_tax_rate": 0.109,
+    "annual_insurance": 1950,
+    "annual_utilities_maint": 6700,
+    "seasonality_profile": "Strong Mar-Oct Grand Canyon & Polar Express Dec spike; Jan-Feb trough",
+    "regulatory_risk": "Low",
+    "regulatory_score": 90,
+    "regulatory_notes": "Protected by Arizona state preemption (SB 1168); cities cannot ban STRs, only require TPT license & basic registration.",
+    "winning_amenities": [
+      "Mountain cabin architecture",
+      "Hot tub & fire pit",
+      "Family bunk room (4+ BR)",
+      "Proximity to Grand Canyon Railway"
+    ],
+    "down_payment": 88000.0,
+    "total_cash_invested": 126200.0,
+    "annual_debt_service": 26698.55,
+    "annual_property_tax": 2728.0,
+    "avg_gross_yield_pct": 9.2,
+    "avg_total_opex": 14618.0,
+    "avg_noi": 25882.0,
+    "avg_cap_rate_pct": 5.88,
+    "avg_annual_cash_flow": -816.55,
+    "avg_coc_return_pct": -0.65,
+    "top_gross_yield_pct": 14.55,
+    "top_total_opex": 17503.0,
+    "top_noi": 46497.0,
+    "top_cap_rate_pct": 10.57,
+    "top_annual_cash_flow": 19798.45,
+    "top_coc_return_pct": 15.69,
+    "top_pm_cap_rate_pct": 7.66,
+    "top_pm_coc_return_pct": 5.55,
+    "composite_investor_score": 70.5
+  },
+  {
+    "id": "panguitch-bryce-ut",
+    "market": "Panguitch / Bryce Gateway",
+    "state": "UT",
+    "national_park": "Bryce Canyon National Park",
+    "drive_from_socal_hrs": 6.75,
+    "median_home_price": 345000,
+    "avg_annual_revenue": 30600,
+    "top_quartile_revenue": 48500,
+    "adr": 208,
+    "occupancy_rate": 0.48,
+    "active_listings": 215,
+    "market_demand_score": 84,
+    "property_tax_rate": 0.0055,
+    "tot_tax_rate": 0.145,
+    "annual_insurance": 1650,
+    "annual_utilities_maint": 6200,
+    "seasonality_profile": "High May-Oct Mighty-5 road-trip peak; sharp winter drop due to 6,600+ ft elevation",
+    "regulatory_risk": "Low",
+    "regulatory_score": 86,
+    "regulatory_notes": "Low entry cost and accessible local licensing in Panguitch / Garfield County compared to locked-out park gates.",
+    "winning_amenities": [
+      "Historic brick or cabin charm",
+      "Hot tub for chilly nights",
+      "Large multi-family group layout",
+      "Fire pit"
+    ],
+    "down_payment": 69000.0,
+    "total_cash_invested": 104350.0,
+    "annual_debt_service": 20934.09,
+    "annual_property_tax": 1897.5,
+    "avg_gross_yield_pct": 8.87,
+    "avg_total_opex": 12195.5,
+    "avg_noi": 18404.5,
+    "avg_cap_rate_pct": 5.33,
+    "avg_annual_cash_flow": -2529.59,
+    "avg_coc_return_pct": -2.42,
+    "top_gross_yield_pct": 14.06,
+    "top_total_opex": 14557.5,
+    "top_noi": 33942.5,
+    "top_cap_rate_pct": 9.84,
+    "top_annual_cash_flow": 13008.41,
+    "top_coc_return_pct": 12.47,
+    "top_pm_cap_rate_pct": 7.03,
+    "top_pm_coc_return_pct": 3.17,
+    "composite_investor_score": 66.5
+  },
+  {
+    "id": "mariposa-ca",
+    "market": "Mariposa",
+    "state": "CA",
+    "national_park": "Yosemite National Park (Hwy 140 All-Weather Gateway)",
+    "drive_from_socal_hrs": 4.75,
+    "median_home_price": 518000,
+    "avg_annual_revenue": 47100,
+    "top_quartile_revenue": 74000,
+    "adr": 255,
+    "occupancy_rate": 0.51,
+    "active_listings": 240,
+    "market_demand_score": 88,
+    "property_tax_rate": 0.0108,
+    "tot_tax_rate": 0.15,
+    "annual_insurance": 4200,
+    "annual_utilities_maint": 7400,
+    "seasonality_profile": "May-Oct peak; Hwy 140 remains open year-round avoiding high-elevation snow closures",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 75,
+    "regulatory_notes": "Mariposa County TOT certificate and strict wildfire/defensible-space safety inspection required.",
+    "winning_amenities": [
+      "Wrap-around deck",
+      "Hot tub",
+      "3+ bedrooms for families",
+      "Starlink high-speed internet"
+    ],
+    "down_payment": 103600.0,
+    "total_cash_invested": 144140.0,
+    "annual_debt_service": 31431.48,
+    "annual_property_tax": 5594.4,
+    "avg_gross_yield_pct": 9.09,
+    "avg_total_opex": 20962.4,
+    "avg_noi": 26137.6,
+    "avg_cap_rate_pct": 5.05,
+    "avg_annual_cash_flow": -5293.88,
+    "avg_coc_return_pct": -3.67,
+    "top_gross_yield_pct": 14.29,
+    "top_total_opex": 24224.4,
+    "top_noi": 49775.6,
+    "top_cap_rate_pct": 9.61,
+    "top_annual_cash_flow": 18344.12,
+    "top_coc_return_pct": 12.73,
+    "top_pm_cap_rate_pct": 6.75,
+    "top_pm_coc_return_pct": 2.46,
+    "composite_investor_score": 65.8
+  },
+  {
+    "id": "hurricane-zion-ut",
+    "market": "Hurricane (Zion Gateway)",
+    "state": "UT",
+    "national_park": "Zion National Park",
+    "drive_from_socal_hrs": 5.5,
+    "median_home_price": 710000,
+    "avg_annual_revenue": 55400,
+    "top_quartile_revenue": 95000,
+    "adr": 314,
+    "occupancy_rate": 0.53,
+    "active_listings": 970,
+    "market_demand_score": 87,
+    "property_tax_rate": 0.0058,
+    "tot_tax_rate": 0.1425,
+    "annual_insurance": 2100,
+    "annual_utilities_maint": 8000,
+    "seasonality_profile": "Long Mar-Nov season anchored by 4.5M+ annual Zion visitors & Sand Hollow Reservoir",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 75,
+    "regulatory_notes": "Springdale has a strict moratorium; in Hurricane, buy inside pre-approved STR resort overlays (e.g., Dixie Springs/resort zones) to guarantee legal permit.",
+    "winning_amenities": [
+      "6+ bedrooms sleeping 16-20+",
+      "Private pool or resort lazy-river access",
+      "Pickleball court",
+      "Bunk & theater room"
+    ],
+    "down_payment": 142000.0,
+    "total_cash_invested": 188300.0,
+    "annual_debt_service": 43081.76,
+    "annual_property_tax": 4118.0,
+    "avg_gross_yield_pct": 7.8,
+    "avg_total_opex": 18650.0,
+    "avg_noi": 36750.0,
+    "avg_cap_rate_pct": 5.18,
+    "avg_annual_cash_flow": -6331.76,
+    "avg_coc_return_pct": -3.36,
+    "top_gross_yield_pct": 13.38,
+    "top_total_opex": 23018.0,
+    "top_noi": 71982.0,
+    "top_cap_rate_pct": 10.14,
+    "top_annual_cash_flow": 28900.24,
+    "top_coc_return_pct": 15.35,
+    "top_pm_cap_rate_pct": 7.46,
+    "top_pm_coc_return_pct": 5.26,
+    "composite_investor_score": 64.9
+  },
+  {
+    "id": "cottonwood-az",
+    "market": "Cottonwood",
+    "state": "AZ",
+    "national_park": "Sedona Red Rock & Grand Canyon Corridor (Verde Valley)",
+    "drive_from_socal_hrs": 6.25,
+    "median_home_price": 535000,
+    "avg_annual_revenue": 38100,
+    "top_quartile_revenue": 78000,
+    "adr": 201,
+    "occupancy_rate": 0.54,
+    "active_listings": 410,
+    "market_demand_score": 90,
+    "property_tax_rate": 0.006,
+    "tot_tax_rate": 0.1288,
+    "annual_insurance": 2000,
+    "annual_utilities_maint": 6900,
+    "seasonality_profile": "Year-round mild climate + Verde Valley wine trail + Sedona overflow demand",
+    "regulatory_risk": "Low",
+    "regulatory_score": 89,
+    "regulatory_notes": "Protected by AZ state preemption with nearly half the buy-in cost of Sedona; verify no restrictive HOA.",
+    "winning_amenities": [
+      "Private heated pool (massive revenue multiplier)",
+      "Hot tub",
+      "Walkable to Old Town wineries",
+      "Mingus Mountain views"
+    ],
+    "down_payment": 107000.0,
+    "total_cash_invested": 148050.0,
+    "annual_debt_service": 32463.01,
+    "annual_property_tax": 3210.0,
+    "avg_gross_yield_pct": 7.12,
+    "avg_total_opex": 15158.0,
+    "avg_noi": 22942.0,
+    "avg_cap_rate_pct": 4.29,
+    "avg_annual_cash_flow": -9521.01,
+    "avg_coc_return_pct": -6.43,
+    "top_gross_yield_pct": 14.58,
+    "top_total_opex": 19385.0,
+    "top_noi": 58615.0,
+    "top_cap_rate_pct": 10.96,
+    "top_annual_cash_flow": 26151.99,
+    "top_coc_return_pct": 17.66,
+    "top_pm_cap_rate_pct": 8.04,
+    "top_pm_coc_return_pct": 7.13,
+    "composite_investor_score": 64.8
+  },
+  {
+    "id": "page-az",
+    "market": "Page",
+    "state": "AZ",
+    "national_park": "Glen Canyon / Lake Powell / Antelope Canyon / Grand Canyon",
+    "drive_from_socal_hrs": 7.5,
+    "median_home_price": 410000,
+    "avg_annual_revenue": 34600,
+    "top_quartile_revenue": 54000,
+    "adr": 209,
+    "occupancy_rate": 0.52,
+    "active_listings": 555,
+    "market_demand_score": 82,
+    "property_tax_rate": 0.0062,
+    "tot_tax_rate": 0.139,
+    "annual_insurance": 1850,
+    "annual_utilities_maint": 6500,
+    "seasonality_profile": "Heavy Apr-Oct lake & slot-canyon road-trip demand; quiet winter months",
+    "regulatory_risk": "Low",
+    "regulatory_score": 88,
+    "regulatory_notes": "Arizona state preemption applies; straightforward City of Page STR permit and AZ TPT license.",
+    "winning_amenities": [
+      "Boat/RV parking pad",
+      "Mesa & rim views",
+      "Outdoor BBQ patio",
+      "3-4 bedroom layout"
+    ],
+    "down_payment": 82000.0,
+    "total_cash_invested": 119300.0,
+    "annual_debt_service": 24878.2,
+    "annual_property_tax": 2542.0,
+    "avg_gross_yield_pct": 8.44,
+    "avg_total_opex": 13660.0,
+    "avg_noi": 20940.0,
+    "avg_cap_rate_pct": 5.11,
+    "avg_annual_cash_flow": -3938.2,
+    "avg_coc_return_pct": -3.3,
+    "top_gross_yield_pct": 13.17,
+    "top_total_opex": 16187.0,
+    "top_noi": 37813.0,
+    "top_cap_rate_pct": 9.22,
+    "top_annual_cash_flow": 12934.8,
+    "top_coc_return_pct": 10.84,
+    "top_pm_cap_rate_pct": 6.59,
+    "top_pm_coc_return_pct": 1.79,
+    "composite_investor_score": 64.1
+  },
+  {
+    "id": "kanab-ut",
+    "market": "Kanab",
+    "state": "UT",
+    "national_park": "Zion, Bryce Canyon & Grand Canyon North Rim Hub",
+    "drive_from_socal_hrs": 6.25,
+    "median_home_price": 415000,
+    "avg_annual_revenue": 31900,
+    "top_quartile_revenue": 52000,
+    "adr": 190,
+    "occupancy_rate": 0.51,
+    "active_listings": 490,
+    "market_demand_score": 85,
+    "property_tax_rate": 0.0055,
+    "tot_tax_rate": 0.15,
+    "annual_insurance": 1700,
+    "annual_utilities_maint": 6400,
+    "seasonality_profile": "Multi-park hub (Zion, Bryce, Wave/Grand Staircase, Best Friends Animal Sanctuary) extends season Mar-Nov",
+    "regulatory_risk": "Low",
+    "regulatory_score": 87,
+    "regulatory_notes": "Investor-friendly non-owner-occupied STR licensing in Kanab compared to Springdale's moratorium.",
+    "winning_amenities": [
+      "Pet-friendly fenced yard (Best Friends Sanctuary guests)",
+      "Red cliff views",
+      "Hot tub",
+      "3-4 bedrooms"
+    ],
+    "down_payment": 83000.0,
+    "total_cash_invested": 120450.0,
+    "annual_debt_service": 25181.59,
+    "annual_property_tax": 2282.5,
+    "avg_gross_yield_pct": 7.69,
+    "avg_total_opex": 12934.5,
+    "avg_noi": 18965.5,
+    "avg_cap_rate_pct": 4.57,
+    "avg_annual_cash_flow": -6216.09,
+    "avg_coc_return_pct": -5.16,
+    "top_gross_yield_pct": 12.53,
+    "top_total_opex": 15502.5,
+    "top_noi": 36497.5,
+    "top_cap_rate_pct": 8.79,
+    "top_annual_cash_flow": 11315.91,
+    "top_coc_return_pct": 9.39,
+    "top_pm_cap_rate_pct": 6.29,
+    "top_pm_coc_return_pct": 0.76,
+    "composite_investor_score": 61.7
+  },
+  {
+    "id": "flagstaff-az",
+    "market": "Flagstaff",
+    "state": "AZ",
+    "national_park": "Grand Canyon South Rim / Walnut Canyon / Sunset Crater",
+    "drive_from_socal_hrs": 6.5,
+    "median_home_price": 650000,
+    "avg_annual_revenue": 46900,
+    "top_quartile_revenue": 75000,
+    "adr": 230,
+    "occupancy_rate": 0.56,
+    "active_listings": 1990,
+    "market_demand_score": 85,
+    "property_tax_rate": 0.0065,
+    "tot_tax_rate": 0.1095,
+    "annual_insurance": 2300,
+    "annual_utilities_maint": 7400,
+    "seasonality_profile": "Four-season resilience: Grand Canyon + Phoenix summer escape + Arizona Snowbowl winter ski + NAU parents",
+    "regulatory_risk": "Low-Moderate",
+    "regulatory_score": 84,
+    "regulatory_notes": "AZ state preemption protects STR operation; City of Flagstaff requires STR license, neighbor notice, and TPT.",
+    "winning_amenities": [
+      "A-frame or ponderosa pine cabin",
+      "Hot tub",
+      "Ski/gear mudroom",
+      "4+ bedrooms"
+    ],
+    "down_payment": 130000.0,
+    "total_cash_invested": 174500.0,
+    "annual_debt_service": 39441.04,
+    "annual_property_tax": 4225.0,
+    "avg_gross_yield_pct": 7.22,
+    "avg_total_opex": 17677.0,
+    "avg_noi": 29223.0,
+    "avg_cap_rate_pct": 4.5,
+    "avg_annual_cash_flow": -10218.04,
+    "avg_coc_return_pct": -5.86,
+    "top_gross_yield_pct": 11.54,
+    "top_total_opex": 21035.0,
+    "top_noi": 53965.0,
+    "top_cap_rate_pct": 8.3,
+    "top_annual_cash_flow": 14523.96,
+    "top_coc_return_pct": 8.32,
+    "top_pm_cap_rate_pct": 5.99,
+    "top_pm_coc_return_pct": -0.27,
+    "composite_investor_score": 59.7
+  },
+  {
+    "id": "sedona-az",
+    "market": "Sedona",
+    "state": "AZ",
+    "national_park": "Red Rock Country & Grand Canyon South Corridor",
+    "drive_from_socal_hrs": 6.5,
+    "median_home_price": 925000,
+    "avg_annual_revenue": 63400,
+    "top_quartile_revenue": 108000,
+    "adr": 336,
+    "occupancy_rate": 0.58,
+    "active_listings": 3980,
+    "market_demand_score": 84,
+    "property_tax_rate": 0.006,
+    "tot_tax_rate": 0.134,
+    "annual_insurance": 2800,
+    "annual_utilities_maint": 8800,
+    "seasonality_profile": "High year-round occupancy peaking Mar-May and Sep-Nov",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 76,
+    "regulatory_notes": "Protected from municipal bans by AZ SB 1168, but strict city nuisance enforcement and many private HOAs prohibit STRs.",
+    "winning_amenities": [
+      "Unobstructed Red Rock views",
+      "Heated pool & spa",
+      "Luxury chef kitchen",
+      "Non-HOA parcel"
+    ],
+    "down_payment": 185000.0,
+    "total_cash_invested": 237750.0,
+    "annual_debt_service": 56127.64,
+    "annual_property_tax": 5550.0,
+    "avg_gross_yield_pct": 6.85,
+    "avg_total_opex": 22222.0,
+    "avg_noi": 41178.0,
+    "avg_cap_rate_pct": 4.45,
+    "avg_annual_cash_flow": -14949.64,
+    "avg_coc_return_pct": -6.29,
+    "top_gross_yield_pct": 11.68,
+    "top_total_opex": 27110.0,
+    "top_noi": 80890.0,
+    "top_cap_rate_pct": 8.74,
+    "top_annual_cash_flow": 24762.36,
+    "top_coc_return_pct": 10.42,
+    "top_pm_cap_rate_pct": 6.41,
+    "top_pm_coc_return_pct": 1.33,
+    "composite_investor_score": 58.9
+  },
+  {
+    "id": "moab-ut",
+    "market": "Moab",
+    "state": "UT",
+    "national_park": "Arches & Canyonlands National Parks",
+    "drive_from_socal_hrs": 9.5,
+    "median_home_price": 750000,
+    "avg_annual_revenue": 55100,
+    "top_quartile_revenue": 89000,
+    "adr": 302,
+    "occupancy_rate": 0.57,
+    "active_listings": 1440,
+    "market_demand_score": 86,
+    "property_tax_rate": 0.0055,
+    "tot_tax_rate": 0.1485,
+    "annual_insurance": 2200,
+    "annual_utilities_maint": 7900,
+    "seasonality_profile": "Massive spring (Mar-Jun) and fall (Sep-Nov) adventure peaks; supply capped by strict zoning",
+    "regulatory_risk": "Severe",
+    "regulatory_score": 52,
+    "regulatory_notes": "Strict ban on new STRs in standard residential zones; you MUST acquire a property in an overnight accommodations overlay or with a transferable commercial permit.",
+    "winning_amenities": [
+      "Transferable overnight zoning permit",
+      "Secure bike/off-road Jeep garage",
+      "Hot tub",
+      "4+ bedrooms"
+    ],
+    "down_payment": 150000.0,
+    "total_cash_invested": 197500.0,
+    "annual_debt_service": 45508.9,
+    "annual_property_tax": 4125.0,
+    "avg_gross_yield_pct": 7.35,
+    "avg_total_opex": 18633.0,
+    "avg_noi": 36467.0,
+    "avg_cap_rate_pct": 4.86,
+    "avg_annual_cash_flow": -9041.9,
+    "avg_coc_return_pct": -4.58,
+    "top_gross_yield_pct": 11.87,
+    "top_total_opex": 22530.0,
+    "top_noi": 66470.0,
+    "top_cap_rate_pct": 8.86,
+    "top_annual_cash_flow": 20961.1,
+    "top_coc_return_pct": 10.61,
+    "top_pm_cap_rate_pct": 6.49,
+    "top_pm_coc_return_pct": 1.6,
+    "composite_investor_score": 58.0
+  },
+  {
+    "id": "la-verkin-zion-ut",
+    "market": "La Verkin",
+    "state": "UT",
+    "national_park": "Zion National Park (20-Min Basecamp)",
+    "drive_from_socal_hrs": 5.6,
+    "median_home_price": 585000,
+    "avg_annual_revenue": 34700,
+    "top_quartile_revenue": 58000,
+    "adr": 212,
+    "occupancy_rate": 0.52,
+    "active_listings": 145,
+    "market_demand_score": 83,
+    "property_tax_rate": 0.0058,
+    "tot_tax_rate": 0.1425,
+    "annual_insurance": 1900,
+    "annual_utilities_maint": 6800,
+    "seasonality_profile": "Strong Mar-Nov Zion spillover traffic at lower buy-in than Springdale/Hurricane resorts",
+    "regulatory_risk": "Moderate",
+    "regulatory_score": 73,
+    "regulatory_notes": "City limits non-owner-occupied STRs to a percentage of housing stock (~7.5% cap) outside commercial zones; confirm license queue before buying.",
+    "winning_amenities": [
+      "Hot tub with canyon views",
+      "4+ bedrooms",
+      "Game garage",
+      "EV charger"
+    ],
+    "down_payment": 117000.0,
+    "total_cash_invested": 159550.0,
+    "annual_debt_service": 35496.94,
+    "annual_property_tax": 3393.0,
+    "avg_gross_yield_pct": 5.93,
+    "avg_total_opex": 14869.0,
+    "avg_noi": 19831.0,
+    "avg_cap_rate_pct": 3.39,
+    "avg_annual_cash_flow": -15665.94,
+    "avg_coc_return_pct": -9.82,
+    "top_gross_yield_pct": 9.91,
+    "top_total_opex": 17753.0,
+    "top_noi": 40247.0,
+    "top_cap_rate_pct": 6.88,
+    "top_annual_cash_flow": 4750.06,
+    "top_coc_return_pct": 2.98,
+    "top_pm_cap_rate_pct": 4.9,
+    "top_pm_coc_return_pct": -4.29,
+    "composite_investor_score": 51.7
+  }
+];
+
+    function calcMortgage(principal, annualRatePct, years = 30) {
+      if (principal <= 0) return 0;
+      const r = (annualRatePct / 100) / 12;
+      const n = years * 12;
+      if (r === 0) return principal / years;
+      return (principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) * 12;
+    }
+
+    function render() {
+      const stateFilter = document.getElementById('stateFilter').value;
+      const tier = document.getElementById('hostTier').value;
+      const downPct = parseFloat(document.getElementById('downPct').value) || 20;
+      const intRate = parseFloat(document.getElementById('intRate').value) || 6.5;
+      const pmFeePct = parseFloat(document.getElementById('pmFee').value) || 0;
+      const sortBy = document.getElementById('sortBy').value;
+
+      let computed = MARKETS.filter(m => stateFilter === 'ALL' || m.state === stateFilter).map(m => {
+        const price = m.median_home_price;
+        const rev = tier === 'top' ? m.top_quartile_revenue : m.avg_annual_revenue;
+        const downPayment = price * (downPct / 100);
+        const closingCosts = price * 0.03;
+        const setupBudget = 25000;
+        const totalCash = downPayment + closingCosts + setupBudget;
+        const loan = Math.max(0, price - downPayment);
+        const debtService = calcMortgage(loan, intRate, 30);
+
+        const propTax = price * m.property_tax_rate;
+        const utilMaint = tier === 'top' ? m.annual_utilities_maint * 1.15 : m.annual_utilities_maint;
+        const varOpex = rev * (0.03 + 0.05 + (pmFeePct / 100));
+        const totalOpex = propTax + m.annual_insurance + utilMaint + varOpex;
+
+        const noi = rev - totalOpex;
+        const grossYield = (rev / price) * 100;
+        const capRate = (noi / price) * 100;
+        const cashFlow = noi - debtService;
+        const coc = (cashFlow / totalCash) * 100;
+
+        return {
+          ...m,
+          rev,
+          grossYield,
+          noi,
+          capRate,
+          cashFlow,
+          coc,
+          totalCash
+        };
+      });
+
+      computed.sort((a, b) => {
+        if (sortBy === 'cap') return b.capRate - a.capRate;
+        if (sortBy === 'coc') return b.coc - a.coc;
+        if (sortBy === 'gross') return b.grossYield - a.grossYield;
+        if (sortBy === 'price_asc') return a.median_home_price - b.median_home_price;
+        return b.composite_investor_score - a.composite_investor_score;
+      });
+
+      const topCap = [...computed].sort((a, b) => b.capRate - a.capRate)[0];
+      const topCoc = [...computed].sort((a, b) => b.coc - a.coc)[0];
+      const topRev = [...computed].sort((a, b) => b.rev - a.rev)[0];
+      const lowPrice = [...computed].sort((a, b) => a.median_home_price - b.median_home_price)[0];
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Highest Cap Rate</div>
+          <div class="kpi-val">${topCap.market}, ${topCap.state}</div>
+          <div class="kpi-sub">${topCap.capRate.toFixed(1)}% Cap Rate (${topCap.grossYield.toFixed(1)}% Gross Yield)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Highest Cash-on-Cash</div>
+          <div class="kpi-val">${topCoc.market}, ${topCoc.state}</div>
+          <div class="kpi-sub">${topCoc.coc >= 0 ? '+' : ''}${topCoc.coc.toFixed(1)}% CoC ($${Math.round(topCoc.cashFlow).toLocaleString()}/yr net)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Highest Annual Revenue</div>
+          <div class="kpi-val">${topRev.market}, ${topRev.state}</div>
+          <div class="kpi-sub">$${topRev.rev.toLocaleString()}/yr projected revenue</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Lowest Acquisition Price</div>
+          <div class="kpi-val">${lowPrice.market}, ${lowPrice.state}</div>
+          <div class="kpi-sub">$${lowPrice.median_home_price.toLocaleString()} median home price</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('marketTableBody');
+      tbody.innerHTML = computed.map((m, idx) => `
+        <tr>
+          <td><strong>#${idx + 1}</strong></td>
+          <td><strong>${m.market}</strong></td>
+          <td><span class="badge badge-${m.state}">${m.state}</span></td>
+          <td>${m.national_park}</td>
+          <td class="num">${m.drive_from_socal_hrs}h</td>
+          <td class="num">$${m.median_home_price.toLocaleString()}</td>
+          <td class="num">$${m.rev.toLocaleString()}</td>
+          <td class="num">${m.grossYield.toFixed(1)}%</td>
+          <td class="num">$${Math.round(m.noi).toLocaleString()}</td>
+          <td class="num pos">${m.capRate.toFixed(1)}%</td>
+          <td class="num ${m.cashFlow >= 0 ? 'pos' : 'neg'}">${m.cashFlow >= 0 ? '+' : ''}$${Math.round(m.cashFlow).toLocaleString()}</td>
+          <td class="num ${m.coc >= 0 ? 'pos' : 'neg'}">${m.coc >= 0 ? '+' : ''}${m.coc.toFixed(1)}%</td>
+          <td>${m.regulatory_risk}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.querySelectorAll('.controls select, .controls input').forEach(el => {
+      el.addEventListener('change', render);
+      el.addEventListener('input', render);
+    });
+    render();
+  </script>
+</body>
+</html>
