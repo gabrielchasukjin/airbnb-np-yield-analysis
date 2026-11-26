@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>National Park STR (Airbnb) Yield Analyzer — CA, UT & AZ</title>
+  <title>National Park STR (Airbnb) Yield Analyzer — Palo Alto Base</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -26,7 +26,7 @@
       padding: 24px;
       line-height: 1.5;
     }
-    .container { max-width: 1400px; margin: 0 auto; }
+    .container { max-width: 1440px; margin: 0 auto; }
     h1 { margin: 0 0 8px; font-size: 1.85rem; }
     .subtitle { color: var(--muted); margin-bottom: 24px; }
     .controls {
@@ -70,9 +70,9 @@
       border: 1px solid var(--border);
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: rgba(15, 23, 42, 0.6); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(15, 23, 42, 0.6); color: var(--muted); font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
     tr:hover { background: rgba(56, 189, 248, 0.06); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .badge {
@@ -87,13 +87,12 @@
     .badge-AZ { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
     .pos { color: var(--green); font-weight: 600; }
     .neg { color: var(--red); font-weight: 600; }
-    .warn { color: var(--amber); font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>National Park Gateway Airbnb (STR) Yield Analyzer</h1>
-    <div class="subtitle">Interactive Financial Underwriting Across California, Utah, and Arizona National Park Corridors</div>
+    <h1>National Park Gateway Airbnb (STR) Yield Analyzer (Palo Alto Base)</h1>
+    <div class="subtitle">Interactive Financial Underwriting & Proof Table Across California, Utah, and Arizona National Park Corridors</div>
 
     <div class="controls">
       <div class="control-group">
@@ -131,7 +130,8 @@
       <div class="control-group">
         <label for="sortBy">Sort Markets By</label>
         <select id="sortBy">
-          <option value="score">Composite Investor Score</option>
+          <option value="score">Composite Score (Palo Alto Base)</option>
+          <option value="drive_asc">Closest Drive from Palo Alto</option>
           <option value="cap">Net Cap Rate (%)</option>
           <option value="coc">Cash-on-Cash Return (%)</option>
           <option value="gross">Gross Yield (%)</option>
@@ -150,13 +150,15 @@
             <th>Market</th>
             <th>State</th>
             <th>National Park Gateway</th>
-            <th class="num">Drive (SoCal)</th>
+            <th class="num">Drive (Palo Alto)</th>
             <th class="num">Home Price</th>
-            <th class="num">Annual Revenue</th>
+            <th class="num">Annual Rev</th>
             <th class="num">Gross Yield</th>
+            <th class="num">Total OpEx</th>
             <th class="num">Net NOI</th>
             <th class="num">Cap Rate</th>
-            <th class="num">Annual Cash Flow</th>
+            <th class="num">Debt Service</th>
+            <th class="num">Net Cash Flow</th>
             <th class="num">Cash-on-Cash</th>
             <th>Reg Risk</th>
           </tr>
@@ -173,7 +175,9 @@
     "market": "Twentynine Palms",
     "state": "CA",
     "national_park": "Joshua Tree National Park (North Entrance)",
-    "drive_from_socal_hrs": 2.5,
+    "drive_from_palo_alto_hrs": 7.75,
+    "distance_from_palo_alto_mi": 495,
+    "travel_note_from_palo_alto": "~7h 45m drive via I-5 S & CA-58 E / CA-62 E, or 1.5h flight SJC/SFO -> PSP (Palm Springs) + 55m drive",
     "median_home_price": 330000,
     "avg_annual_revenue": 45200,
     "top_quartile_revenue": 68000,
@@ -195,16 +199,22 @@
       "Modern desert design",
       "EV charger"
     ],
+    "data_sources": "AirDNA ($45.2K avg annual rev, 54% occ, $251 ADR); Rabbu ($330K average home value, 75th-pct amenity-optimized tier $68K); San Bernardino County Tax Collector (1.15% prop tax, 9% city TOT).",
     "down_payment": 66000.0,
+    "closing_costs": 9900.0,
+    "loan_amount": 264000.0,
     "total_cash_invested": 100900.0,
     "annual_debt_service": 20023.91,
     "annual_property_tax": 3795.0,
+    "avg_var_opex": 3616.0,
     "avg_gross_yield_pct": 13.7,
     "avg_total_opex": 16411.0,
     "avg_noi": 28789.0,
     "avg_cap_rate_pct": 8.72,
     "avg_annual_cash_flow": 8765.09,
     "avg_coc_return_pct": 8.69,
+    "top_util_maint": 7820.0,
+    "top_var_opex": 5440.0,
     "top_gross_yield_pct": 20.61,
     "top_total_opex": 19255.0,
     "top_noi": 48745.0,
@@ -213,14 +223,17 @@
     "top_coc_return_pct": 28.46,
     "top_pm_cap_rate_pct": 10.65,
     "top_pm_coc_return_pct": 14.99,
-    "composite_investor_score": 91.5
+    "palo_alto_prox_score": 76.2,
+    "composite_investor_score": 90.4
   },
   {
     "id": "joshua-tree-ca",
     "market": "Joshua Tree",
     "state": "CA",
     "national_park": "Joshua Tree National Park (West Entrance)",
-    "drive_from_socal_hrs": 2.25,
+    "drive_from_palo_alto_hrs": 7.5,
+    "distance_from_palo_alto_mi": 480,
+    "travel_note_from_palo_alto": "~7h 30m drive via I-5 S, or 1.5h flight SJC/SFO -> PSP + 45m drive",
     "median_home_price": 435000,
     "avg_annual_revenue": 56600,
     "top_quartile_revenue": 84500,
@@ -242,16 +255,22 @@
       "Outdoor fire pit",
       "Game room"
     ],
+    "data_sources": "AirDNA ($56.6K active avg rev, 53-55% occ, $295-$308 ADR, 98/100 demand score); Rabbu/Zillow ($375K-$495K home price range -> $435K midpoint); San Bernardino County STR Ordinance ($1,144 permit fee, 7% county TOT).",
     "down_payment": 87000.0,
+    "closing_costs": 13050.0,
+    "loan_amount": 348000.0,
     "total_cash_invested": 125050.0,
     "annual_debt_service": 26395.16,
     "annual_property_tax": 5002.5,
+    "avg_var_opex": 4528.0,
     "avg_gross_yield_pct": 13.01,
     "avg_total_opex": 19330.5,
     "avg_noi": 37269.5,
     "avg_cap_rate_pct": 8.57,
     "avg_annual_cash_flow": 10874.34,
     "avg_coc_return_pct": 8.7,
+    "top_util_maint": 8510.0,
+    "top_var_opex": 6760.0,
     "top_gross_yield_pct": 19.43,
     "top_total_opex": 22672.5,
     "top_noi": 61827.5,
@@ -260,14 +279,17 @@
     "top_coc_return_pct": 28.33,
     "top_pm_cap_rate_pct": 10.33,
     "top_pm_coc_return_pct": 14.82,
-    "composite_investor_score": 89.1
+    "palo_alto_prox_score": 77.5,
+    "composite_investor_score": 88.0
   },
   {
     "id": "three-rivers-ca",
     "market": "Three Rivers",
     "state": "CA",
     "national_park": "Sequoia & Kings Canyon National Parks",
-    "drive_from_socal_hrs": 3.5,
+    "drive_from_palo_alto_hrs": 3.75,
+    "distance_from_palo_alto_mi": 230,
+    "travel_note_from_palo_alto": "~3h 45m drive via CA-152 E / CA-99 S / CA-198 E (easy weekend drive from Palo Alto)",
     "median_home_price": 535000,
     "avg_annual_revenue": 67200,
     "top_quartile_revenue": 96500,
@@ -279,26 +301,32 @@
     "tot_tax_rate": 0.1,
     "annual_insurance": 3800,
     "annual_utilities_maint": 7900,
-    "seasonality_profile": "Strong Apr-Nov peak; steady year-round weekend traffic from LA & Bay Area",
+    "seasonality_profile": "Strong Apr-Nov peak; steady year-round weekend traffic from Bay Area & LA",
     "regulatory_risk": "Low-Moderate",
     "regulatory_score": 82,
-    "regulatory_notes": "Governed by Tulare County rules; relatively investor-friendly with parcel verification and TOT registration.",
+    "regulatory_notes": "Governed by Tulare County rules; relatively investor-friendly with parcel verification and 10% TOT registration.",
     "winning_amenities": [
       "Kaweah River access/views",
       "Hot tub",
       "4+ bedroom group layout",
       "Backup generator"
     ],
+    "data_sources": "AirDNA (565 active listings, $67.2K avg rev, 57% occ, $368 ADR, 92/100 Market Score); PriceLabs/RedAwning regional 75th-pct & 4+ BR tier ($80K-$96.5K+); Tulare County Assessor (1.1% prop tax, 10% TOT).",
     "down_payment": 107000.0,
+    "closing_costs": 16050.0,
+    "loan_amount": 428000.0,
     "total_cash_invested": 148050.0,
     "annual_debt_service": 32463.01,
     "annual_property_tax": 5885.0,
+    "avg_var_opex": 5376.0,
     "avg_gross_yield_pct": 12.56,
     "avg_total_opex": 22961.0,
     "avg_noi": 44239.0,
     "avg_cap_rate_pct": 8.27,
     "avg_annual_cash_flow": 11775.99,
     "avg_coc_return_pct": 7.95,
+    "top_util_maint": 9085.0,
+    "top_var_opex": 7720.0,
     "top_gross_yield_pct": 18.04,
     "top_total_opex": 26490.0,
     "top_noi": 70010.0,
@@ -307,14 +335,17 @@
     "top_coc_return_pct": 25.36,
     "top_pm_cap_rate_pct": 9.48,
     "top_pm_coc_return_pct": 12.32,
-    "composite_investor_score": 85.9
+    "palo_alto_prox_score": 96.2,
+    "composite_investor_score": 86.2
   },
   {
     "id": "yucca-valley-ca",
     "market": "Yucca Valley",
     "state": "CA",
     "national_park": "Joshua Tree National Park (West Corridor)",
-    "drive_from_socal_hrs": 2.0,
+    "drive_from_palo_alto_hrs": 7.25,
+    "distance_from_palo_alto_mi": 470,
+    "travel_note_from_palo_alto": "~7h 15m drive via I-5 S, or 1.5h flight SJC/SFO -> PSP + 35m drive",
     "median_home_price": 475000,
     "avg_annual_revenue": 56800,
     "top_quartile_revenue": 82000,
@@ -336,16 +367,22 @@
       "Outdoor kitchen",
       "Private acreage"
     ],
+    "data_sources": "AirDNA ($56.8K active avg rev, 52% occ, $276-$328 ADR); Rabbu/Zillow ($475K median home value); Town of Yucca Valley STR cap & 12% TOT schedule.",
     "down_payment": 95000.0,
+    "closing_costs": 14250.0,
+    "loan_amount": 380000.0,
     "total_cash_invested": 134250.0,
     "annual_debt_service": 28822.3,
     "annual_property_tax": 5462.5,
+    "avg_var_opex": 4544.0,
     "avg_gross_yield_pct": 11.96,
     "avg_total_opex": 20006.5,
     "avg_noi": 36793.5,
     "avg_cap_rate_pct": 7.75,
     "avg_annual_cash_flow": 7971.2,
     "avg_coc_return_pct": 5.94,
+    "top_util_maint": 8625.0,
+    "top_var_opex": 6560.0,
     "top_gross_yield_pct": 17.26,
     "top_total_opex": 23147.5,
     "top_noi": 58852.5,
@@ -354,14 +391,17 @@
     "top_coc_return_pct": 22.37,
     "top_pm_cap_rate_pct": 8.94,
     "top_pm_coc_return_pct": 10.15,
-    "composite_investor_score": 81.2
+    "palo_alto_prox_score": 78.8,
+    "composite_investor_score": 80.2
   },
   {
     "id": "oakhurst-yosemite-ca",
     "market": "Oakhurst / Bass Lake",
     "state": "CA",
     "national_park": "Yosemite National Park (South Entrance)",
-    "drive_from_socal_hrs": 4.25,
+    "drive_from_palo_alto_hrs": 3.25,
+    "distance_from_palo_alto_mi": 185,
+    "travel_note_from_palo_alto": "~3h 15m drive via CA-152 E & CA-41 N (direct weekend drive from Palo Alto)",
     "median_home_price": 585000,
     "avg_annual_revenue": 54500,
     "top_quartile_revenue": 98000,
@@ -383,16 +423,22 @@
       "Game room & bunk room",
       "Hot tub"
     ],
+    "data_sources": "AirDNA & BNBCalc Yosemite corridor ($43.1K Rabbu all-tier baseline to $57.4K-$86.3K Yosemite active average -> $54.5K blended entire-home avg; 4-5+ BR tier $98K-$100K+); Rabbu/Zillow ($585.5K avg home value, 53% occ).",
     "down_payment": 117000.0,
+    "closing_costs": 17550.0,
+    "loan_amount": 468000.0,
     "total_cash_invested": 159550.0,
     "annual_debt_service": 35496.94,
     "annual_property_tax": 6435.0,
+    "avg_var_opex": 4360.0,
     "avg_gross_yield_pct": 9.32,
     "avg_total_opex": 23395.0,
     "avg_noi": 31105.0,
     "avg_cap_rate_pct": 5.32,
     "avg_annual_cash_flow": -4391.94,
     "avg_coc_return_pct": -2.75,
+    "top_util_maint": 9315.0,
+    "top_var_opex": 7840.0,
     "top_gross_yield_pct": 16.75,
     "top_total_opex": 28090.0,
     "top_noi": 69910.0,
@@ -401,14 +447,17 @@
     "top_coc_return_pct": 21.57,
     "top_pm_cap_rate_pct": 8.6,
     "top_pm_coc_return_pct": 9.28,
-    "composite_investor_score": 71.1
+    "palo_alto_prox_score": 98.8,
+    "composite_investor_score": 71.7
   },
   {
     "id": "williams-az",
     "market": "Williams",
     "state": "AZ",
     "national_park": "Grand Canyon National Park (South Rim Gateway)",
-    "drive_from_socal_hrs": 6.0,
+    "drive_from_palo_alto_hrs": 10.25,
+    "distance_from_palo_alto_mi": 675,
+    "travel_note_from_palo_alto": "~10h 15m drive via I-5 S & I-40 E, or 1.75h flight SJC/SFO -> PHX/FLG + drive",
     "median_home_price": 440000,
     "avg_annual_revenue": 40500,
     "top_quartile_revenue": 64000,
@@ -430,16 +479,22 @@
       "Family bunk room (4+ BR)",
       "Proximity to Grand Canyon Railway"
     ],
+    "data_sources": "AirDNA (415 active listings, $40.5K avg rev, 52% occ, $233 ADR); BiggerPockets/Zillow Williams gateway median price (~$430K-$440K); Coconino County tax rate (0.62%) & AZ SB 1168 preemption.",
     "down_payment": 88000.0,
+    "closing_costs": 13200.0,
+    "loan_amount": 352000.0,
     "total_cash_invested": 126200.0,
     "annual_debt_service": 26698.55,
     "annual_property_tax": 2728.0,
+    "avg_var_opex": 3240.0,
     "avg_gross_yield_pct": 9.2,
     "avg_total_opex": 14618.0,
     "avg_noi": 25882.0,
     "avg_cap_rate_pct": 5.88,
     "avg_annual_cash_flow": -816.55,
     "avg_coc_return_pct": -0.65,
+    "top_util_maint": 7705.0,
+    "top_var_opex": 5120.0,
     "top_gross_yield_pct": 14.55,
     "top_total_opex": 17503.0,
     "top_noi": 46497.0,
@@ -448,61 +503,17 @@
     "top_coc_return_pct": 15.69,
     "top_pm_cap_rate_pct": 7.66,
     "top_pm_coc_return_pct": 5.55,
-    "composite_investor_score": 70.5
-  },
-  {
-    "id": "panguitch-bryce-ut",
-    "market": "Panguitch / Bryce Gateway",
-    "state": "UT",
-    "national_park": "Bryce Canyon National Park",
-    "drive_from_socal_hrs": 6.75,
-    "median_home_price": 345000,
-    "avg_annual_revenue": 30600,
-    "top_quartile_revenue": 48500,
-    "adr": 208,
-    "occupancy_rate": 0.48,
-    "active_listings": 215,
-    "market_demand_score": 84,
-    "property_tax_rate": 0.0055,
-    "tot_tax_rate": 0.145,
-    "annual_insurance": 1650,
-    "annual_utilities_maint": 6200,
-    "seasonality_profile": "High May-Oct Mighty-5 road-trip peak; sharp winter drop due to 6,600+ ft elevation",
-    "regulatory_risk": "Low",
-    "regulatory_score": 86,
-    "regulatory_notes": "Low entry cost and accessible local licensing in Panguitch / Garfield County compared to locked-out park gates.",
-    "winning_amenities": [
-      "Historic brick or cabin charm",
-      "Hot tub for chilly nights",
-      "Large multi-family group layout",
-      "Fire pit"
-    ],
-    "down_payment": 69000.0,
-    "total_cash_invested": 104350.0,
-    "annual_debt_service": 20934.09,
-    "annual_property_tax": 1897.5,
-    "avg_gross_yield_pct": 8.87,
-    "avg_total_opex": 12195.5,
-    "avg_noi": 18404.5,
-    "avg_cap_rate_pct": 5.33,
-    "avg_annual_cash_flow": -2529.59,
-    "avg_coc_return_pct": -2.42,
-    "top_gross_yield_pct": 14.06,
-    "top_total_opex": 14557.5,
-    "top_noi": 33942.5,
-    "top_cap_rate_pct": 9.84,
-    "top_annual_cash_flow": 13008.41,
-    "top_coc_return_pct": 12.47,
-    "top_pm_cap_rate_pct": 7.03,
-    "top_pm_coc_return_pct": 3.17,
-    "composite_investor_score": 66.5
+    "palo_alto_prox_score": 63.8,
+    "composite_investor_score": 69.4
   },
   {
     "id": "mariposa-ca",
     "market": "Mariposa",
     "state": "CA",
     "national_park": "Yosemite National Park (Hwy 140 All-Weather Gateway)",
-    "drive_from_socal_hrs": 4.75,
+    "drive_from_palo_alto_hrs": 3.0,
+    "distance_from_palo_alto_mi": 165,
+    "travel_note_from_palo_alto": "~3h 00m drive via I-580 E / CA-120 E / CA-140 E (closest National Park gateway to Palo Alto)",
     "median_home_price": 518000,
     "avg_annual_revenue": 47100,
     "top_quartile_revenue": 74000,
@@ -524,16 +535,22 @@
       "3+ bedrooms for families",
       "Starlink high-speed internet"
     ],
+    "data_sources": "AirDNA ($47.1K avg annual rev, 51-55% active occ, $255-$263 ADR); Rabbu ($518K avg home price); Mariposa County TOT & fire insurance benchmarks ($4.2K/yr FAIR Plan + wrap).",
     "down_payment": 103600.0,
+    "closing_costs": 15540.0,
+    "loan_amount": 414400.0,
     "total_cash_invested": 144140.0,
     "annual_debt_service": 31431.48,
     "annual_property_tax": 5594.4,
+    "avg_var_opex": 3768.0,
     "avg_gross_yield_pct": 9.09,
     "avg_total_opex": 20962.4,
     "avg_noi": 26137.6,
     "avg_cap_rate_pct": 5.05,
     "avg_annual_cash_flow": -5293.88,
     "avg_coc_return_pct": -3.67,
+    "top_util_maint": 8510.0,
+    "top_var_opex": 5920.0,
     "top_gross_yield_pct": 14.29,
     "top_total_opex": 24224.4,
     "top_noi": 49775.6,
@@ -542,14 +559,73 @@
     "top_coc_return_pct": 12.73,
     "top_pm_cap_rate_pct": 6.75,
     "top_pm_coc_return_pct": 2.46,
-    "composite_investor_score": 65.8
+    "palo_alto_prox_score": 100.0,
+    "composite_investor_score": 66.7
+  },
+  {
+    "id": "panguitch-bryce-ut",
+    "market": "Panguitch / Bryce Gateway",
+    "state": "UT",
+    "national_park": "Bryce Canyon National Park",
+    "drive_from_palo_alto_hrs": 10.5,
+    "distance_from_palo_alto_mi": 690,
+    "travel_note_from_palo_alto": "~10h 30m drive, or 1.5h flight SJC/SFO -> LAS + 3.5h drive",
+    "median_home_price": 345000,
+    "avg_annual_revenue": 30600,
+    "top_quartile_revenue": 48500,
+    "adr": 208,
+    "occupancy_rate": 0.48,
+    "active_listings": 215,
+    "market_demand_score": 84,
+    "property_tax_rate": 0.0055,
+    "tot_tax_rate": 0.145,
+    "annual_insurance": 1650,
+    "annual_utilities_maint": 6200,
+    "seasonality_profile": "High May-Oct Mighty-5 road-trip peak; sharp winter drop due to 6,600+ ft elevation",
+    "regulatory_risk": "Low",
+    "regulatory_score": 86,
+    "regulatory_notes": "Low entry cost and accessible local licensing in Panguitch / Garfield County compared to locked-out park gates.",
+    "winning_amenities": [
+      "Historic brick or cabin charm",
+      "Hot tub for chilly nights",
+      "Large multi-family group layout",
+      "Fire pit"
+    ],
+    "data_sources": "AirDNA Bryce Canyon/Panguitch corridor ($30.6K avg rev, 48% occ, $208 ADR, ~215 active listings); Garfield County primary/secondary effective property tax (~0.55%) & Zillow median price ($345K).",
+    "down_payment": 69000.0,
+    "closing_costs": 10350.0,
+    "loan_amount": 276000.0,
+    "total_cash_invested": 104350.0,
+    "annual_debt_service": 20934.09,
+    "annual_property_tax": 1897.5,
+    "avg_var_opex": 2448.0,
+    "avg_gross_yield_pct": 8.87,
+    "avg_total_opex": 12195.5,
+    "avg_noi": 18404.5,
+    "avg_cap_rate_pct": 5.33,
+    "avg_annual_cash_flow": -2529.59,
+    "avg_coc_return_pct": -2.42,
+    "top_util_maint": 7130.0,
+    "top_var_opex": 3880.0,
+    "top_gross_yield_pct": 14.06,
+    "top_total_opex": 14557.5,
+    "top_noi": 33942.5,
+    "top_cap_rate_pct": 9.84,
+    "top_annual_cash_flow": 13008.41,
+    "top_coc_return_pct": 12.47,
+    "top_pm_cap_rate_pct": 7.03,
+    "top_pm_coc_return_pct": 3.17,
+    "palo_alto_prox_score": 62.5,
+    "composite_investor_score": 65.7
   },
   {
     "id": "hurricane-zion-ut",
     "market": "Hurricane (Zion Gateway)",
     "state": "UT",
     "national_park": "Zion National Park",
-    "drive_from_socal_hrs": 5.5,
+    "drive_from_palo_alto_hrs": 9.75,
+    "distance_from_palo_alto_mi": 635,
+    "travel_note_from_palo_alto": "~9h 45m drive, or 1.5h flight SJC/SFO -> LAS + 2.25h drive up I-15",
     "median_home_price": 710000,
     "avg_annual_revenue": 55400,
     "top_quartile_revenue": 95000,
@@ -571,16 +647,22 @@
       "Pickleball court",
       "Bunk & theater room"
     ],
+    "data_sources": "AirDNA (970 active listings, $55.4K avg rev, 53% occ, $314 ADR); Rabbu ($700K-$720K median price, 6+ BR / resort pool tier $95K+); Washington County tax & resort overlay rules.",
     "down_payment": 142000.0,
+    "closing_costs": 21300.0,
+    "loan_amount": 568000.0,
     "total_cash_invested": 188300.0,
     "annual_debt_service": 43081.76,
     "annual_property_tax": 4118.0,
+    "avg_var_opex": 4432.0,
     "avg_gross_yield_pct": 7.8,
     "avg_total_opex": 18650.0,
     "avg_noi": 36750.0,
     "avg_cap_rate_pct": 5.18,
     "avg_annual_cash_flow": -6331.76,
     "avg_coc_return_pct": -3.36,
+    "top_util_maint": 9200.0,
+    "top_var_opex": 7600.0,
     "top_gross_yield_pct": 13.38,
     "top_total_opex": 23018.0,
     "top_noi": 71982.0,
@@ -589,14 +671,17 @@
     "top_coc_return_pct": 15.35,
     "top_pm_cap_rate_pct": 7.46,
     "top_pm_coc_return_pct": 5.26,
-    "composite_investor_score": 64.9
+    "palo_alto_prox_score": 66.2,
+    "composite_investor_score": 64.0
   },
   {
     "id": "cottonwood-az",
     "market": "Cottonwood",
     "state": "AZ",
     "national_park": "Sedona Red Rock & Grand Canyon Corridor (Verde Valley)",
-    "drive_from_socal_hrs": 6.25,
+    "drive_from_palo_alto_hrs": 10.75,
+    "distance_from_palo_alto_mi": 700,
+    "travel_note_from_palo_alto": "~10h 45m drive, or 1.75h flight SJC/SFO -> PHX + 1.5h drive up I-17",
     "median_home_price": 535000,
     "avg_annual_revenue": 38100,
     "top_quartile_revenue": 78000,
@@ -618,16 +703,22 @@
       "Walkable to Old Town wineries",
       "Mingus Mountain views"
     ],
+    "data_sources": "AirDNA & Rabbu ($38.1K avg rev, 54-57% optimized occ, $201 ADR, 90/100 demand score; pool-equipped homes gross $78K-$90K+); Rabbu home value range ($515K-$580K -> $535K).",
     "down_payment": 107000.0,
+    "closing_costs": 16050.0,
+    "loan_amount": 428000.0,
     "total_cash_invested": 148050.0,
     "annual_debt_service": 32463.01,
     "annual_property_tax": 3210.0,
+    "avg_var_opex": 3048.0,
     "avg_gross_yield_pct": 7.12,
     "avg_total_opex": 15158.0,
     "avg_noi": 22942.0,
     "avg_cap_rate_pct": 4.29,
     "avg_annual_cash_flow": -9521.01,
     "avg_coc_return_pct": -6.43,
+    "top_util_maint": 7935.0,
+    "top_var_opex": 6240.0,
     "top_gross_yield_pct": 14.58,
     "top_total_opex": 19385.0,
     "top_noi": 58615.0,
@@ -636,14 +727,17 @@
     "top_coc_return_pct": 17.66,
     "top_pm_cap_rate_pct": 8.04,
     "top_pm_coc_return_pct": 7.13,
-    "composite_investor_score": 64.8
+    "palo_alto_prox_score": 61.2,
+    "composite_investor_score": 63.7
   },
   {
     "id": "page-az",
     "market": "Page",
     "state": "AZ",
     "national_park": "Glen Canyon / Lake Powell / Antelope Canyon / Grand Canyon",
-    "drive_from_socal_hrs": 7.5,
+    "drive_from_palo_alto_hrs": 11.5,
+    "distance_from_palo_alto_mi": 755,
+    "travel_note_from_palo_alto": "~11h 30m drive, or flight to PHX/LAS + regional connection/drive",
     "median_home_price": 410000,
     "avg_annual_revenue": 34600,
     "top_quartile_revenue": 54000,
@@ -665,16 +759,22 @@
       "Outdoor BBQ patio",
       "3-4 bedroom layout"
     ],
+    "data_sources": "AirDNA (555 active listings, $34.6K avg rev, 52% occ, $209 ADR); Zillow/Redfin Page median home value (~$410K); Coconino County 0.62% property tax.",
     "down_payment": 82000.0,
+    "closing_costs": 12300.0,
+    "loan_amount": 328000.0,
     "total_cash_invested": 119300.0,
     "annual_debt_service": 24878.2,
     "annual_property_tax": 2542.0,
+    "avg_var_opex": 2768.0,
     "avg_gross_yield_pct": 8.44,
     "avg_total_opex": 13660.0,
     "avg_noi": 20940.0,
     "avg_cap_rate_pct": 5.11,
     "avg_annual_cash_flow": -3938.2,
     "avg_coc_return_pct": -3.3,
+    "top_util_maint": 7475.0,
+    "top_var_opex": 4320.0,
     "top_gross_yield_pct": 13.17,
     "top_total_opex": 16187.0,
     "top_noi": 37813.0,
@@ -683,14 +783,17 @@
     "top_coc_return_pct": 10.84,
     "top_pm_cap_rate_pct": 6.59,
     "top_pm_coc_return_pct": 1.79,
-    "composite_investor_score": 64.1
+    "palo_alto_prox_score": 57.5,
+    "composite_investor_score": 63.1
   },
   {
     "id": "kanab-ut",
     "market": "Kanab",
     "state": "UT",
     "national_park": "Zion, Bryce Canyon & Grand Canyon North Rim Hub",
-    "drive_from_socal_hrs": 6.25,
+    "drive_from_palo_alto_hrs": 10.5,
+    "distance_from_palo_alto_mi": 685,
+    "travel_note_from_palo_alto": "~10h 30m drive, or 1.5h flight SJC/SFO -> LAS + 3h drive",
     "median_home_price": 415000,
     "avg_annual_revenue": 31900,
     "top_quartile_revenue": 52000,
@@ -712,16 +815,22 @@
       "Hot tub",
       "3-4 bedrooms"
     ],
+    "data_sources": "AirDNA (490 active listings, $31.9K avg rev, 51% occ, $190 ADR); Kane County home values ($415K midpoint) and ~15% combined Utah state/local transient room tax.",
     "down_payment": 83000.0,
+    "closing_costs": 12450.0,
+    "loan_amount": 332000.0,
     "total_cash_invested": 120450.0,
     "annual_debt_service": 25181.59,
     "annual_property_tax": 2282.5,
+    "avg_var_opex": 2552.0,
     "avg_gross_yield_pct": 7.69,
     "avg_total_opex": 12934.5,
     "avg_noi": 18965.5,
     "avg_cap_rate_pct": 4.57,
     "avg_annual_cash_flow": -6216.09,
     "avg_coc_return_pct": -5.16,
+    "top_util_maint": 7360.0,
+    "top_var_opex": 4160.0,
     "top_gross_yield_pct": 12.53,
     "top_total_opex": 15502.5,
     "top_noi": 36497.5,
@@ -730,14 +839,17 @@
     "top_coc_return_pct": 9.39,
     "top_pm_cap_rate_pct": 6.29,
     "top_pm_coc_return_pct": 0.76,
-    "composite_investor_score": 61.7
+    "palo_alto_prox_score": 62.5,
+    "composite_investor_score": 60.7
   },
   {
     "id": "flagstaff-az",
     "market": "Flagstaff",
     "state": "AZ",
     "national_park": "Grand Canyon South Rim / Walnut Canyon / Sunset Crater",
-    "drive_from_socal_hrs": 6.5,
+    "drive_from_palo_alto_hrs": 10.75,
+    "distance_from_palo_alto_mi": 705,
+    "travel_note_from_palo_alto": "~10h 45m drive, or flight SJC/SFO -> PHX + 2h drive (or regional flight to FLG)",
     "median_home_price": 650000,
     "avg_annual_revenue": 46900,
     "top_quartile_revenue": 75000,
@@ -759,16 +871,22 @@
       "Ski/gear mudroom",
       "4+ bedrooms"
     ],
+    "data_sources": "AirDNA (1,990 active listings, $46.9K avg rev, 56% occ, ~$142 RevPAR / $230 ADR); Zillow Flagstaff median single-family price (~$650K).",
     "down_payment": 130000.0,
+    "closing_costs": 19500.0,
+    "loan_amount": 520000.0,
     "total_cash_invested": 174500.0,
     "annual_debt_service": 39441.04,
     "annual_property_tax": 4225.0,
+    "avg_var_opex": 3752.0,
     "avg_gross_yield_pct": 7.22,
     "avg_total_opex": 17677.0,
     "avg_noi": 29223.0,
     "avg_cap_rate_pct": 4.5,
     "avg_annual_cash_flow": -10218.04,
     "avg_coc_return_pct": -5.86,
+    "top_util_maint": 8510.0,
+    "top_var_opex": 6000.0,
     "top_gross_yield_pct": 11.54,
     "top_total_opex": 21035.0,
     "top_noi": 53965.0,
@@ -777,14 +895,17 @@
     "top_coc_return_pct": 8.32,
     "top_pm_cap_rate_pct": 5.99,
     "top_pm_coc_return_pct": -0.27,
-    "composite_investor_score": 59.7
+    "palo_alto_prox_score": 61.2,
+    "composite_investor_score": 58.7
   },
   {
     "id": "sedona-az",
     "market": "Sedona",
     "state": "AZ",
     "national_park": "Red Rock Country & Grand Canyon South Corridor",
-    "drive_from_socal_hrs": 6.5,
+    "drive_from_palo_alto_hrs": 11.0,
+    "distance_from_palo_alto_mi": 715,
+    "travel_note_from_palo_alto": "~11h 00m drive, or 1.75h flight SJC/SFO -> PHX + 1.75h drive",
     "median_home_price": 925000,
     "avg_annual_revenue": 63400,
     "top_quartile_revenue": 108000,
@@ -806,16 +927,22 @@
       "Luxury chef kitchen",
       "Non-HOA parcel"
     ],
+    "data_sources": "AirDNA (3,980 active listings, $63.4K avg rev, 57-58% occ, $336 ADR); Zillow/Redfin Sedona median price (~$925K).",
     "down_payment": 185000.0,
+    "closing_costs": 27750.0,
+    "loan_amount": 740000.0,
     "total_cash_invested": 237750.0,
     "annual_debt_service": 56127.64,
     "annual_property_tax": 5550.0,
+    "avg_var_opex": 5072.0,
     "avg_gross_yield_pct": 6.85,
     "avg_total_opex": 22222.0,
     "avg_noi": 41178.0,
     "avg_cap_rate_pct": 4.45,
     "avg_annual_cash_flow": -14949.64,
     "avg_coc_return_pct": -6.29,
+    "top_util_maint": 10120.0,
+    "top_var_opex": 8640.0,
     "top_gross_yield_pct": 11.68,
     "top_total_opex": 27110.0,
     "top_noi": 80890.0,
@@ -824,14 +951,17 @@
     "top_coc_return_pct": 10.42,
     "top_pm_cap_rate_pct": 6.41,
     "top_pm_coc_return_pct": 1.33,
-    "composite_investor_score": 58.9
+    "palo_alto_prox_score": 60.0,
+    "composite_investor_score": 57.9
   },
   {
     "id": "moab-ut",
     "market": "Moab",
     "state": "UT",
     "national_park": "Arches & Canyonlands National Parks",
-    "drive_from_socal_hrs": 9.5,
+    "drive_from_palo_alto_hrs": 12.5,
+    "distance_from_palo_alto_mi": 840,
+    "travel_note_from_palo_alto": "~12h 30m drive, or flight SJC/SFO -> SLC/GJT + drive",
     "median_home_price": 750000,
     "avg_annual_revenue": 55100,
     "top_quartile_revenue": 89000,
@@ -853,16 +983,22 @@
       "Hot tub",
       "4+ bedrooms"
     ],
+    "data_sources": "AirDNA (1,440 active listings, $54.9K-$55.1K avg rev, 57% occ, $299-$305 ADR); Rabbu ($750K avg home price, 4+ BR tier $89K+); Grand County overnight zoning code.",
     "down_payment": 150000.0,
+    "closing_costs": 22500.0,
+    "loan_amount": 600000.0,
     "total_cash_invested": 197500.0,
     "annual_debt_service": 45508.9,
     "annual_property_tax": 4125.0,
+    "avg_var_opex": 4408.0,
     "avg_gross_yield_pct": 7.35,
     "avg_total_opex": 18633.0,
     "avg_noi": 36467.0,
     "avg_cap_rate_pct": 4.86,
     "avg_annual_cash_flow": -9041.9,
     "avg_coc_return_pct": -4.58,
+    "top_util_maint": 9085.0,
+    "top_var_opex": 7120.0,
     "top_gross_yield_pct": 11.87,
     "top_total_opex": 22530.0,
     "top_noi": 66470.0,
@@ -871,14 +1007,17 @@
     "top_coc_return_pct": 10.61,
     "top_pm_cap_rate_pct": 6.49,
     "top_pm_coc_return_pct": 1.6,
-    "composite_investor_score": 58.0
+    "palo_alto_prox_score": 52.5,
+    "composite_investor_score": 57.5
   },
   {
     "id": "la-verkin-zion-ut",
     "market": "La Verkin",
     "state": "UT",
     "national_park": "Zion National Park (20-Min Basecamp)",
-    "drive_from_socal_hrs": 5.6,
+    "drive_from_palo_alto_hrs": 9.8,
+    "distance_from_palo_alto_mi": 640,
+    "travel_note_from_palo_alto": "~9h 50m drive, or 1.5h flight SJC/SFO -> LAS + 2.3h drive",
     "median_home_price": 585000,
     "avg_annual_revenue": 34700,
     "top_quartile_revenue": 58000,
@@ -900,16 +1039,22 @@
       "Game garage",
       "EV charger"
     ],
+    "data_sources": "AirDNA & AirROI ($30.3K-$34.7K avg rev, 48-56% occ -> 52% midpoint, $194-$228 ADR); Rabbu ($565K-$635K home value range -> $585K).",
     "down_payment": 117000.0,
+    "closing_costs": 17550.0,
+    "loan_amount": 468000.0,
     "total_cash_invested": 159550.0,
     "annual_debt_service": 35496.94,
     "annual_property_tax": 3393.0,
+    "avg_var_opex": 2776.0,
     "avg_gross_yield_pct": 5.93,
     "avg_total_opex": 14869.0,
     "avg_noi": 19831.0,
     "avg_cap_rate_pct": 3.39,
     "avg_annual_cash_flow": -15665.94,
     "avg_coc_return_pct": -9.82,
+    "top_util_maint": 7820.0,
+    "top_var_opex": 4640.0,
     "top_gross_yield_pct": 9.91,
     "top_total_opex": 17753.0,
     "top_noi": 40247.0,
@@ -918,7 +1063,8 @@
     "top_coc_return_pct": 2.98,
     "top_pm_cap_rate_pct": 4.9,
     "top_pm_coc_return_pct": -4.29,
-    "composite_investor_score": 51.7
+    "palo_alto_prox_score": 66.0,
+    "composite_investor_score": 50.8
   }
 ];
 
@@ -963,8 +1109,10 @@
           ...m,
           rev,
           grossYield,
+          totalOpex,
           noi,
           capRate,
+          debtService,
           cashFlow,
           coc,
           totalCash
@@ -972,6 +1120,7 @@
       });
 
       computed.sort((a, b) => {
+        if (sortBy === 'drive_asc') return a.drive_from_palo_alto_hrs - b.drive_from_palo_alto_hrs;
         if (sortBy === 'cap') return b.capRate - a.capRate;
         if (sortBy === 'coc') return b.coc - a.coc;
         if (sortBy === 'gross') return b.grossYield - a.grossYield;
@@ -979,12 +1128,17 @@
         return b.composite_investor_score - a.composite_investor_score;
       });
 
+      const closest = [...computed].sort((a, b) => a.drive_from_palo_alto_hrs - b.drive_from_palo_alto_hrs)[0];
       const topCap = [...computed].sort((a, b) => b.capRate - a.capRate)[0];
       const topCoc = [...computed].sort((a, b) => b.coc - a.coc)[0];
       const topRev = [...computed].sort((a, b) => b.rev - a.rev)[0];
-      const lowPrice = [...computed].sort((a, b) => a.median_home_price - b.median_home_price)[0];
 
       document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Closest to Palo Alto</div>
+          <div class="kpi-val">${closest.market}, ${closest.state}</div>
+          <div class="kpi-sub">${closest.drive_from_palo_alto_hrs}h drive (${closest.distance_from_palo_alto_mi} mi) • ${closest.capRate.toFixed(1)}% Cap</div>
+        </div>
         <div class="kpi-card">
           <div class="kpi-label">Highest Cap Rate</div>
           <div class="kpi-val">${topCap.market}, ${topCap.state}</div>
@@ -1000,11 +1154,6 @@
           <div class="kpi-val">${topRev.market}, ${topRev.state}</div>
           <div class="kpi-sub">$${topRev.rev.toLocaleString()}/yr projected revenue</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Lowest Acquisition Price</div>
-          <div class="kpi-val">${lowPrice.market}, ${lowPrice.state}</div>
-          <div class="kpi-sub">$${lowPrice.median_home_price.toLocaleString()} median home price</div>
-        </div>
       `;
 
       const tbody = document.getElementById('marketTableBody');
@@ -1014,12 +1163,14 @@
           <td><strong>${m.market}</strong></td>
           <td><span class="badge badge-${m.state}">${m.state}</span></td>
           <td>${m.national_park}</td>
-          <td class="num">${m.drive_from_socal_hrs}h</td>
+          <td class="num">${m.drive_from_palo_alto_hrs}h (${m.distance_from_palo_alto_mi} mi)</td>
           <td class="num">$${m.median_home_price.toLocaleString()}</td>
           <td class="num">$${m.rev.toLocaleString()}</td>
           <td class="num">${m.grossYield.toFixed(1)}%</td>
+          <td class="num">$${Math.round(m.totalOpex).toLocaleString()}</td>
           <td class="num">$${Math.round(m.noi).toLocaleString()}</td>
           <td class="num pos">${m.capRate.toFixed(1)}%</td>
+          <td class="num">$${Math.round(m.debtService).toLocaleString()}</td>
           <td class="num ${m.cashFlow >= 0 ? 'pos' : 'neg'}">${m.cashFlow >= 0 ? '+' : ''}$${Math.round(m.cashFlow).toLocaleString()}</td>
           <td class="num ${m.coc >= 0 ? 'pos' : 'neg'}">${m.coc >= 0 ? '+' : ''}${m.coc.toFixed(1)}%</td>
           <td>${m.regulatory_risk}</td>
