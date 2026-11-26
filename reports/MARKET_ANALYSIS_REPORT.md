@@ -23,11 +23,14 @@ This study evaluates **16 National Park gateway short-term rental (STR) markets*
 | 9 | **Hurricane (Zion Gateway)** | UT | Zion National Park | 9.75h | $710,000 | $55,400 | $95,000 | 7.8% | 13.4% | 5.2% | **10.1%** | **+15.3%** | Moderate | **64.0** |
 | 10 | **Cottonwood** | AZ | Sedona Red Rock & Grand Canyon Corridor (Verde Valley) | 10.75h | $535,000 | $38,100 | $78,000 | 7.1% | 14.6% | 4.3% | **11.0%** | **+17.7%** | Low | **63.7** |
 | 11 | **Page** | AZ | Glen Canyon / Lake Powell / Antelope Canyon / Grand Canyon | 11.5h | $410,000 | $34,600 | $54,000 | 8.4% | 13.2% | 5.1% | **9.2%** | **+10.8%** | Low | **63.1** |
-| 12 | **Kanab** | UT | Zion, Bryce Canyon & Grand Canyon North Rim Hub | 10.5h | $415,000 | $31,900 | $52,000 | 7.7% | 12.5% | 4.6% | **8.8%** | **+9.4%** | Low | **60.7** |
-| 13 | **Flagstaff** | AZ | Grand Canyon South Rim / Walnut Canyon / Sunset Crater | 10.75h | $650,000 | $46,900 | $75,000 | 7.2% | 11.5% | 4.5% | **8.3%** | **+8.3%** | Low-Moderate | **58.7** |
-| 14 | **Sedona** | AZ | Red Rock Country & Grand Canyon South Corridor | 11.0h | $925,000 | $63,400 | $108,000 | 6.8% | 11.7% | 4.5% | **8.7%** | **+10.4%** | Moderate | **57.9** |
-| 15 | **Moab** | UT | Arches & Canyonlands National Parks | 12.5h | $750,000 | $55,100 | $89,000 | 7.3% | 11.9% | 4.9% | **8.9%** | **+10.6%** | Severe | **57.5** |
-| 16 | **La Verkin** | UT | Zion National Park (20-Min Basecamp) | 9.8h | $585,000 | $34,700 | $58,000 | 5.9% | 9.9% | 3.4% | **6.9%** | **+3.0%** | Moderate | **50.8** |
+| 12 | **Napa Valley (Napa / Calistoga)** | CA | Napa Valley Wine Country & Bale Grist Mill / Bothe-Napa Parks | 1.5h | $900,000 | $68,000 | $125,000 | 7.6% | 13.9% | 4.5% | **10.2%** | **+15.9%** | Severe | **62.0** |
+| 13 | **South Lake Tahoe** | CA | Lake Tahoe Basin & Desolation Wilderness (South Shore) | 3.75h | $950,000 | $74,000 | $118,000 | 7.8% | 12.4% | 4.6% | **8.7%** | **+10.2%** | High | **60.9** |
+| 14 | **Kanab** | UT | Zion, Bryce Canyon & Grand Canyon North Rim Hub | 10.5h | $415,000 | $31,900 | $52,000 | 7.7% | 12.5% | 4.6% | **8.8%** | **+9.4%** | Low | **60.7** |
+| 15 | **Flagstaff** | AZ | Grand Canyon South Rim / Walnut Canyon / Sunset Crater | 10.75h | $650,000 | $46,900 | $75,000 | 7.2% | 11.5% | 4.5% | **8.3%** | **+8.3%** | Low-Moderate | **58.7** |
+| 16 | **Sedona** | AZ | Red Rock Country & Grand Canyon South Corridor | 11.0h | $925,000 | $63,400 | $108,000 | 6.8% | 11.7% | 4.5% | **8.7%** | **+10.4%** | Moderate | **57.9** |
+| 17 | **Moab** | UT | Arches & Canyonlands National Parks | 12.5h | $750,000 | $55,100 | $89,000 | 7.3% | 11.9% | 4.9% | **8.9%** | **+10.6%** | Severe | **57.5** |
+| 18 | **North Lake Tahoe / Tahoe City** | CA | Lake Tahoe Basin (Palisades Tahoe, Northstar & North Shore) | 3.5h | $1,250,000 | $81,000 | $132,000 | 6.5% | 10.6% | 3.6% | **7.3%** | **+4.8%** | Moderate | **55.9** |
+| 19 | **La Verkin** | UT | Zion National Park (20-Min Basecamp) | 9.8h | $585,000 | $34,700 | $58,000 | 5.9% | 9.9% | 3.4% | **6.9%** | **+3.0%** | Moderate | **50.8** |
 
 ---
 
@@ -150,7 +153,25 @@ This study evaluates **16 National Park gateway short-term rental (STR) markets*
 - **Regulatory Profile (Low):** Arizona state preemption applies; straightforward City of Page STR permit and AZ TPT license.
 - **Winning Host Amenities:** Boat/RV parking pad, Mesa & rim views, Outdoor BBQ patio, 3-4 bedroom layout
 
-### 12. Kanab, UT — *Zion, Bryce Canyon & Grand Canyon North Rim Hub*
+### 12. Napa Valley (Napa / Calistoga), CA — *Napa Valley Wine Country & Bale Grist Mill / Bothe-Napa Parks*
+- **From Palo Alto:** ~1h 30m drive via I-80 E & CA-29 N (closest weekend destination to Palo Alto) (~85 mi)
+- **Market Stats:** 685 active listings | **ADR:** $405 | **Occupancy:** 52%
+- **Purchase & Revenue:** $900,000 median price | $68,000 avg rev ($125,000 top-quartile)
+- **Yields & Returns:** 7.6% avg gross yield (13.9% top) | 4.5% avg cap rate (10.2% top) | +15.9% top-quartile Cash-on-Cash return
+- **Data Provenance:** AirDNA City of Napa (685 active listings, $66K-$68K avg rev, 52% occ, $397-$405 ADR) & St. Helena/Calistoga ($122.2K-$131.9K avg rev, $849-$938 ADR); Redfin/Zillow Napa median home price (~$850K-$901K; up-valley $1.58M-$1.61M); City of Napa 101-permit cap.
+- **Regulatory Profile (Severe):** Unincorporated Napa County BANS non-hosted residential/agricultural STRs. City of Napa caps permits at 101 total (41 non-hosted whole-home + 60 hosted homestays) with a closed waitlist. Legal entry requires a hosted homestay permit, commercial/inn zoning, or up-valley resort overlay.
+- **Winning Host Amenities:** Legal commercial/resort zoning or hosted main-house + ADU setup, Vineyard views & outdoor kitchen, Heated pool & hot tub, Wine cellar / tasting patio
+
+### 13. South Lake Tahoe, CA — *Lake Tahoe Basin & Desolation Wilderness (South Shore)*
+- **From Palo Alto:** ~3h 45m drive via I-80 E & US-50 E (year-round Bay Area ski & lake getaway) (~220 mi)
+- **Market Stats:** 1,150 active listings | **ADR:** $495 | **Occupancy:** 50%
+- **Purchase & Revenue:** $950,000 median price | $74,000 avg rev ($118,000 top-quartile)
+- **Yields & Returns:** 7.8% avg gross yield (12.4% top) | 4.6% avg cap rate (8.7% top) | +10.2% top-quartile Cash-on-Cash return
+- **Data Provenance:** AirDNA ($78K trailing active average, 50% median occ, $478-$516 ADR); Rabbu ($54.2K-$74K tiered baseline, $950K-$980K average home value); City of SLT Ordinance 2026-1203 (900 VHR cap).
+- **Regulatory Profile (High):** City of South Lake Tahoe caps residential VHR permits at 900 (currently waitlisted under Ordinance 2026-1203, though 150-ft buffer was removed); Tourist Core/Commercial zones remain uncapped. El Dorado County Tahoe Basin has a 900-permit cap + 500-ft buffer.
+- **Winning Host Amenities:** Tourist Core zoning or active VHR eligibility, 4+ bedrooms with hot tub, Walk to Heavenly Gondola or beach, Heated driveway / snow gear mudroom
+
+### 14. Kanab, UT — *Zion, Bryce Canyon & Grand Canyon North Rim Hub*
 - **From Palo Alto:** ~10h 30m drive, or 1.5h flight SJC/SFO -> LAS + 3h drive (~685 mi)
 - **Market Stats:** 490 active listings | **ADR:** $190 | **Occupancy:** 51%
 - **Purchase & Revenue:** $415,000 median price | $31,900 avg rev ($52,000 top-quartile)
@@ -159,7 +180,7 @@ This study evaluates **16 National Park gateway short-term rental (STR) markets*
 - **Regulatory Profile (Low):** Investor-friendly non-owner-occupied STR licensing in Kanab compared to Springdale's moratorium.
 - **Winning Host Amenities:** Pet-friendly fenced yard (Best Friends Sanctuary guests), Red cliff views, Hot tub, 3-4 bedrooms
 
-### 13. Flagstaff, AZ — *Grand Canyon South Rim / Walnut Canyon / Sunset Crater*
+### 15. Flagstaff, AZ — *Grand Canyon South Rim / Walnut Canyon / Sunset Crater*
 - **From Palo Alto:** ~10h 45m drive, or flight SJC/SFO -> PHX + 2h drive (or regional flight to FLG) (~705 mi)
 - **Market Stats:** 1,990 active listings | **ADR:** $230 | **Occupancy:** 56%
 - **Purchase & Revenue:** $650,000 median price | $46,900 avg rev ($75,000 top-quartile)
@@ -168,7 +189,7 @@ This study evaluates **16 National Park gateway short-term rental (STR) markets*
 - **Regulatory Profile (Low-Moderate):** AZ state preemption protects STR operation; City of Flagstaff requires STR license, neighbor notice, and TPT.
 - **Winning Host Amenities:** A-frame or ponderosa pine cabin, Hot tub, Ski/gear mudroom, 4+ bedrooms
 
-### 14. Sedona, AZ — *Red Rock Country & Grand Canyon South Corridor*
+### 16. Sedona, AZ — *Red Rock Country & Grand Canyon South Corridor*
 - **From Palo Alto:** ~11h 00m drive, or 1.75h flight SJC/SFO -> PHX + 1.75h drive (~715 mi)
 - **Market Stats:** 3,980 active listings | **ADR:** $336 | **Occupancy:** 57%
 - **Purchase & Revenue:** $925,000 median price | $63,400 avg rev ($108,000 top-quartile)
@@ -177,7 +198,7 @@ This study evaluates **16 National Park gateway short-term rental (STR) markets*
 - **Regulatory Profile (Moderate):** Protected from municipal bans by AZ SB 1168, but strict city nuisance enforcement and many private HOAs prohibit STRs.
 - **Winning Host Amenities:** Unobstructed Red Rock views, Heated pool & spa, Luxury chef kitchen, Non-HOA parcel
 
-### 15. Moab, UT — *Arches & Canyonlands National Parks*
+### 17. Moab, UT — *Arches & Canyonlands National Parks*
 - **From Palo Alto:** ~12h 30m drive, or flight SJC/SFO -> SLC/GJT + drive (~840 mi)
 - **Market Stats:** 1,440 active listings | **ADR:** $302 | **Occupancy:** 56%
 - **Purchase & Revenue:** $750,000 median price | $55,100 avg rev ($89,000 top-quartile)
@@ -186,7 +207,16 @@ This study evaluates **16 National Park gateway short-term rental (STR) markets*
 - **Regulatory Profile (Severe):** Strict ban on new STRs in standard residential zones; you MUST acquire a property in an overnight accommodations overlay or with a transferable commercial permit.
 - **Winning Host Amenities:** Transferable overnight zoning permit, Secure bike/off-road Jeep garage, Hot tub, 4+ bedrooms
 
-### 16. La Verkin, UT — *Zion National Park (20-Min Basecamp)*
+### 18. North Lake Tahoe / Tahoe City, CA — *Lake Tahoe Basin (Palisades Tahoe, Northstar & North Shore)*
+- **From Palo Alto:** ~3h 30m drive via I-80 E (direct interstate access from Palo Alto/Bay Area) (~215 mi)
+- **Market Stats:** 2,450 active listings | **ADR:** $525 | **Occupancy:** 48%
+- **Purchase & Revenue:** $1,250,000 median price | $81,000 avg rev ($132,000 top-quartile)
+- **Yields & Returns:** 6.5% avg gross yield (10.6% top) | 3.6% avg cap rate (7.3% top) | +4.8% top-quartile Cash-on-Cash return
+- **Data Provenance:** AirDNA & Airbtics North Lake Tahoe ($81K active avg rev, 37-49% occ, $426-$567 ADR; Truckee 5+ BR tier $115K-$132K+); Placer County Eastern Tahoe STR Program (3,900 permit cap, ~3,400 issued).
+- **Regulatory Profile (Moderate):** Unincorporated Eastern Placer County caps STRs at 3,900 permits (~3,400+ active in 2026, leaving several hundred permit slots open with NO waitlist yet). Permits do not auto-transfer on sale, so apply immediately at closing.
+- **Winning Host Amenities:** 4-5+ bedroom luxury alpine chalet, Hot tub & sauna, Proximity to Palisades/Northstar lifts or lake pier, EV charger & garage
+
+### 19. La Verkin, UT — *Zion National Park (20-Min Basecamp)*
 - **From Palo Alto:** ~9h 50m drive, or 1.5h flight SJC/SFO -> LAS + 2.3h drive (~640 mi)
 - **Market Stats:** 145 active listings | **ADR:** $212 | **Occupancy:** 52%
 - **Purchase & Revenue:** $585,000 median price | $34,700 avg rev ($58,000 top-quartile)

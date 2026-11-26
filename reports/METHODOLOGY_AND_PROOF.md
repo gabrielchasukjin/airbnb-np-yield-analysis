@@ -108,11 +108,14 @@ This document provides the complete mathematical formulas, expense assumptions, 
 | 9 | **Hurricane (Zion Gateway), UT** | $710,000 | $188,300 | $43,082 | $4,118 | $2,100 | $18,650 | $36,750 | 5.18% | $23,018 | $71,982 | **10.14%** | **$+28,900** | **+15.35%** |
 | 10 | **Cottonwood, AZ** | $535,000 | $148,050 | $32,463 | $3,210 | $2,000 | $15,158 | $22,942 | 4.29% | $19,385 | $58,615 | **10.96%** | **$+26,152** | **+17.66%** |
 | 11 | **Page, AZ** | $410,000 | $119,300 | $24,878 | $2,542 | $1,850 | $13,660 | $20,940 | 5.11% | $16,187 | $37,813 | **9.22%** | **$+12,935** | **+10.84%** |
-| 12 | **Kanab, UT** | $415,000 | $120,450 | $25,182 | $2,282 | $1,700 | $12,934 | $18,966 | 4.57% | $15,502 | $36,498 | **8.79%** | **$+11,316** | **+9.39%** |
-| 13 | **Flagstaff, AZ** | $650,000 | $174,500 | $39,441 | $4,225 | $2,300 | $17,677 | $29,223 | 4.50% | $21,035 | $53,965 | **8.30%** | **$+14,524** | **+8.32%** |
-| 14 | **Sedona, AZ** | $925,000 | $237,750 | $56,128 | $5,550 | $2,800 | $22,222 | $41,178 | 4.45% | $27,110 | $80,890 | **8.74%** | **$+24,762** | **+10.42%** |
-| 15 | **Moab, UT** | $750,000 | $197,500 | $45,509 | $4,125 | $2,200 | $18,633 | $36,467 | 4.86% | $22,530 | $66,470 | **8.86%** | **$+20,961** | **+10.61%** |
-| 16 | **La Verkin, UT** | $585,000 | $159,550 | $35,497 | $3,393 | $1,900 | $14,869 | $19,831 | 3.39% | $17,753 | $40,247 | **6.88%** | **$+4,750** | **+2.98%** |
+| 12 | **Napa Valley (Napa / Calistoga), CA** | $900,000 | $232,000 | $54,611 | $10,080 | $3,600 | $27,620 | $40,380 | 4.49% | $33,455 | $91,545 | **10.17%** | **$+36,934** | **+15.92%** |
+| 13 | **South Lake Tahoe, CA** | $950,000 | $243,500 | $57,645 | $10,640 | $4,800 | $30,560 | $43,440 | 4.57% | $35,460 | $82,540 | **8.69%** | **$+24,895** | **+10.22%** |
+| 14 | **Kanab, UT** | $415,000 | $120,450 | $25,182 | $2,282 | $1,700 | $12,934 | $18,966 | 4.57% | $15,502 | $36,498 | **8.79%** | **$+11,316** | **+9.39%** |
+| 15 | **Flagstaff, AZ** | $650,000 | $174,500 | $39,441 | $4,225 | $2,300 | $17,677 | $29,223 | 4.50% | $21,035 | $53,965 | **8.30%** | **$+14,524** | **+8.32%** |
+| 16 | **Sedona, AZ** | $925,000 | $237,750 | $56,128 | $5,550 | $2,800 | $22,222 | $41,178 | 4.45% | $27,110 | $80,890 | **8.74%** | **$+24,762** | **+10.42%** |
+| 17 | **Moab, UT** | $750,000 | $197,500 | $45,509 | $4,125 | $2,200 | $18,633 | $36,467 | 4.86% | $22,530 | $66,470 | **8.86%** | **$+20,961** | **+10.61%** |
+| 18 | **North Lake Tahoe / Tahoe City, CA** | $1,250,000 | $312,500 | $75,848 | $14,000 | $5,200 | $35,480 | $45,520 | 3.64% | $41,030 | $90,970 | **7.28%** | **$+15,122** | **+4.84%** |
+| 19 | **La Verkin, UT** | $585,000 | $159,550 | $35,497 | $3,393 | $1,900 | $14,869 | $19,831 | 3.39% | $17,753 | $40,247 | **6.88%** | **$+4,750** | **+2.98%** |
 
 ---
 
@@ -162,22 +165,34 @@ This document provides the complete mathematical formulas, expense assumptions, 
 - **Travel from Palo Alto:** ~11h 30m drive, or flight to PHX/LAS + regional connection/drive (~755 miles)
 - **Data Sources & Verification:** AirDNA (555 active listings, $34.6K avg rev, 52% occ, $209 ADR); Zillow/Redfin Page median home value (~$410K); Coconino County 0.62% property tax.
 
-### 12. Kanab, UT (Zion, Bryce Canyon & Grand Canyon North Rim Hub)
+### 12. Napa Valley (Napa / Calistoga), CA (Napa Valley Wine Country & Bale Grist Mill / Bothe-Napa Parks)
+- **Travel from Palo Alto:** ~1h 30m drive via I-80 E & CA-29 N (closest weekend destination to Palo Alto) (~85 miles)
+- **Data Sources & Verification:** AirDNA City of Napa (685 active listings, $66K-$68K avg rev, 52% occ, $397-$405 ADR) & St. Helena/Calistoga ($122.2K-$131.9K avg rev, $849-$938 ADR); Redfin/Zillow Napa median home price (~$850K-$901K; up-valley $1.58M-$1.61M); City of Napa 101-permit cap.
+
+### 13. South Lake Tahoe, CA (Lake Tahoe Basin & Desolation Wilderness (South Shore))
+- **Travel from Palo Alto:** ~3h 45m drive via I-80 E & US-50 E (year-round Bay Area ski & lake getaway) (~220 miles)
+- **Data Sources & Verification:** AirDNA ($78K trailing active average, 50% median occ, $478-$516 ADR); Rabbu ($54.2K-$74K tiered baseline, $950K-$980K average home value); City of SLT Ordinance 2026-1203 (900 VHR cap).
+
+### 14. Kanab, UT (Zion, Bryce Canyon & Grand Canyon North Rim Hub)
 - **Travel from Palo Alto:** ~10h 30m drive, or 1.5h flight SJC/SFO -> LAS + 3h drive (~685 miles)
 - **Data Sources & Verification:** AirDNA (490 active listings, $31.9K avg rev, 51% occ, $190 ADR); Kane County home values ($415K midpoint) and ~15% combined Utah state/local transient room tax.
 
-### 13. Flagstaff, AZ (Grand Canyon South Rim / Walnut Canyon / Sunset Crater)
+### 15. Flagstaff, AZ (Grand Canyon South Rim / Walnut Canyon / Sunset Crater)
 - **Travel from Palo Alto:** ~10h 45m drive, or flight SJC/SFO -> PHX + 2h drive (or regional flight to FLG) (~705 miles)
 - **Data Sources & Verification:** AirDNA (1,990 active listings, $46.9K avg rev, 56% occ, ~$142 RevPAR / $230 ADR); Zillow Flagstaff median single-family price (~$650K).
 
-### 14. Sedona, AZ (Red Rock Country & Grand Canyon South Corridor)
+### 16. Sedona, AZ (Red Rock Country & Grand Canyon South Corridor)
 - **Travel from Palo Alto:** ~11h 00m drive, or 1.75h flight SJC/SFO -> PHX + 1.75h drive (~715 miles)
 - **Data Sources & Verification:** AirDNA (3,980 active listings, $63.4K avg rev, 57-58% occ, $336 ADR); Zillow/Redfin Sedona median price (~$925K).
 
-### 15. Moab, UT (Arches & Canyonlands National Parks)
+### 17. Moab, UT (Arches & Canyonlands National Parks)
 - **Travel from Palo Alto:** ~12h 30m drive, or flight SJC/SFO -> SLC/GJT + drive (~840 miles)
 - **Data Sources & Verification:** AirDNA (1,440 active listings, $54.9K-$55.1K avg rev, 57% occ, $299-$305 ADR); Rabbu ($750K avg home price, 4+ BR tier $89K+); Grand County overnight zoning code.
 
-### 16. La Verkin, UT (Zion National Park (20-Min Basecamp))
+### 18. North Lake Tahoe / Tahoe City, CA (Lake Tahoe Basin (Palisades Tahoe, Northstar & North Shore))
+- **Travel from Palo Alto:** ~3h 30m drive via I-80 E (direct interstate access from Palo Alto/Bay Area) (~215 miles)
+- **Data Sources & Verification:** AirDNA & Airbtics North Lake Tahoe ($81K active avg rev, 37-49% occ, $426-$567 ADR; Truckee 5+ BR tier $115K-$132K+); Placer County Eastern Tahoe STR Program (3,900 permit cap, ~3,400 issued).
+
+### 19. La Verkin, UT (Zion National Park (20-Min Basecamp))
 - **Travel from Palo Alto:** ~9h 50m drive, or 1.5h flight SJC/SFO -> LAS + 2.3h drive (~640 miles)
 - **Data Sources & Verification:** AirDNA & AirROI ($30.3K-$34.7K avg rev, 48-56% occ -> 52% midpoint, $194-$228 ADR); Rabbu ($565K-$635K home value range -> $585K).
