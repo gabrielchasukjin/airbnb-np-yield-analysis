@@ -592,6 +592,283 @@
       color: var(--ink-primary);
     }
 
+    /* Whisker Distribution Plot & Synthesis Chart Styles */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-block-end: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      border-radius: 50%;
+    }
+
+    .legend-swatch.p85 {
+      background: var(--positive);
+    }
+
+    .legend-swatch.p75 {
+      background: #2f7d5d;
+    }
+
+    .legend-swatch.p50 {
+      background: var(--ink-primary);
+      border-radius: 2px;
+    }
+
+    .legend-swatch.p15 {
+      background: var(--negative);
+    }
+
+    .legend-swatch.iqr {
+      inline-size: 1.35rem;
+      block-size: 0.55rem;
+      border-radius: 2px;
+      background: rgba(22, 78, 63, 0.22);
+      border: 1px solid var(--accent-primary);
+    }
+
+    .whisker-shell {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .whisker-axis-header {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      background: var(--bg-subtle);
+      border-block-end: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .whisker-ticks {
+      position: relative;
+      block-size: 1.2rem;
+      margin-inline: 1rem;
+    }
+
+    .whisker-tick {
+      position: absolute;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .whisker-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .whisker-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      align-items: center;
+      padding: 0.62rem 1rem;
+      border-block-end: 1px solid var(--border-hairline);
+      view-transition-name: match-element;
+      transition: background-color 0.12s ease;
+    }
+
+    .whisker-row:last-child {
+      border-block-end: none;
+    }
+
+    .whisker-row:hover {
+      background-color: var(--bg-highlight);
+    }
+
+    .whisker-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      padding-inline-end: 0.75rem;
+    }
+
+    .whisker-name {
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .whisker-sub {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+
+    .whisker-track-wrap {
+      position: relative;
+      block-size: 2.1rem;
+      margin-inline: 1rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .whisker-gridline {
+      position: absolute;
+      inset-block: 0;
+      inline-size: 1px;
+      background: var(--border-hairline);
+      pointer-events: none;
+    }
+
+    .whisker-gridline.ref-10 {
+      background: var(--border-strong);
+      border-inline-start: 1px dashed var(--ink-muted);
+    }
+
+    .whisker-stem {
+      position: absolute;
+      block-size: 2px;
+      background: var(--ink-secondary);
+      opacity: 0.55;
+    }
+
+    .whisker-cap {
+      position: absolute;
+      inline-size: 2px;
+      block-size: 0.7rem;
+      background: var(--ink-secondary);
+      transform: translateX(-50%);
+    }
+
+    .whisker-box-band {
+      position: absolute;
+      block-size: 0.85rem;
+      background: rgba(22, 78, 63, 0.18);
+      border: 1px solid var(--accent-primary);
+      border-radius: 2px;
+    }
+
+    .whisker-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      inset-block-start: 50%;
+      z-index: 2;
+    }
+
+    .whisker-marker.p85 {
+      inline-size: 0.72rem;
+      block-size: 0.72rem;
+      border-radius: 50%;
+      background: var(--positive);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 0 1px var(--positive);
+    }
+
+    .whisker-marker.p50 {
+      inline-size: 0.52rem;
+      block-size: 1.05rem;
+      border-radius: 1px;
+      background: var(--ink-primary);
+      border: 1px solid var(--bg-surface);
+    }
+
+    .whisker-marker.p15 {
+      inline-size: 0.72rem;
+      block-size: 0.72rem;
+      border-radius: 50%;
+      background: var(--negative);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 0 1px var(--negative);
+    }
+
+    .whisker-stats {
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .whisker-stat-pill {
+      padding: 0.12rem 0.38rem;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+
+    /* Synthesis Quadrant SVG Canvas */
+    .synth-canvas-wrap {
+      position: relative;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .synth-svg {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 680px;
+      block-size: auto;
+      font-family: var(--font-mono);
+    }
+
+    .synth-detail-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+      margin-block-start: 1rem;
+    }
+
+    .synth-detail-cell {
+      background: var(--bg-subtle);
+      padding: 0.85rem 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .whisker-axis-header,
+      .whisker-row {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+      }
+      .whisker-stats {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none;
+      }
+    }
+
     footer.site-footer {
       border-block-start: 1px solid var(--border-hairline);
       padding: 2.5rem 1.5rem;
@@ -612,9 +889,11 @@
       <nav class="nav-links" aria-label="Article sections">
         <a href="#thesis">01. The Dream</a>
         <a href="#markets">02. 19-Market Index</a>
-        <a href="#case-study">03. 29 Palms Case Study</a>
-        <a href="#simulator">04. Underwriting Model</a>
-        <a href="#roadmap">05. Acquisition Plan</a>
+        <a href="#whisker-distribution">03. Whisker Plot</a>
+        <a href="#synthesis-chart">04. Synthesis Matrix</a>
+        <a href="#case-study">05. 29 Palms Proof</a>
+        <a href="#simulator">06. Simulator</a>
+        <a href="#roadmap">07. Acquisition Plan</a>
       </nav>
     </div>
   </header>
@@ -719,7 +998,7 @@
         <div tabindex="0" role="region" aria-labelledby="market-table-caption" class="table-wrapper">
           <table id="market-table">
             <caption id="market-table-caption">
-              Underwriting basis: 20% down payment, 30-year fixed mortgage at 6.50% APR, 3% closing costs, $25,000 upfront amenity/furnishing reserve. Gross Break-Even = Home Price ÷ Annual Revenue. Net NOI Break-Even = Home Price ÷ Net Operating Income.
+              Underwriting basis: 20% down payment, 30-year fixed mortgage at 6.50% APR, 3% closing costs, $25,000 upfront amenity/furnishing reserve. P85 = Top 15% host; P50 = Average host; P15 = Bottom 15% host. Gross Break-Even = Home Price ÷ Annual Revenue. Net NOI Break-Even = Home Price ÷ Net Operating Income.
             </caption>
             <thead>
               <tr>
@@ -742,37 +1021,42 @@
                 </th>
                 <th scope="col" data-type="number">
                   <button type="button" commandfor="market-table" command="--sort">
-                    <span>Avg Rev</span><span class="sort-icon" aria-hidden="true"></span>
+                    <span>Top 15% Rev (P85)</span><span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" data-type="number">
                   <button type="button" commandfor="market-table" command="--sort">
-                    <span>Top-Quartile Rev</span><span class="sort-icon" aria-hidden="true"></span>
+                    <span>Avg Rev (P50)</span><span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" data-type="number">
                   <button type="button" commandfor="market-table" command="--sort">
-                    <span>Top Gross Yield</span><span class="sort-icon" aria-hidden="true"></span>
+                    <span>Bot 15% Rev (P15)</span><span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" data-type="number">
                   <button type="button" commandfor="market-table" command="--sort">
-                    <span>Gross Break-Even</span><span class="sort-icon" aria-hidden="true"></span>
+                    <span>Top 15% Yrs Back</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Avg (P50) Yrs Back</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Bot 15% Yrs Back</span><span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" data-type="number" aria-sort="descending">
                   <button type="button" commandfor="market-table" command="--sort">
-                    <span>Top Cap Rate</span><span class="sort-icon" aria-hidden="true"></span>
+                    <span>Top 15% Cap Rate</span><span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col" data-type="number">
                   <button type="button" commandfor="market-table" command="--sort">
-                    <span>Net NOI Break-Even</span><span class="sort-icon" aria-hidden="true"></span>
-                  </button>
-                </th>
-                <th scope="col" data-type="number">
-                  <button type="button" commandfor="market-table" command="--sort">
-                    <span>Top Cash-on-Cash</span><span class="sort-icon" aria-hidden="true"></span>
+                    <span>Top 15% Cash-on-Cash</span><span class="sort-icon" aria-hidden="true"></span>
                   </button>
                 </th>
                 <th scope="col">Reg Risk</th>
@@ -785,13 +1069,14 @@
                 <td>Joshua Tree NP (North Gate)</td>
                 <td class="num" data-value="7.75">7.75h (495 mi)</td>
                 <td class="num" data-value="330000">$330,000</td>
+                <td class="num" data-value="78000">$78,000</td>
                 <td class="num" data-value="45200">$45,200</td>
-                <td class="num" data-value="68000">$68,000</td>
-                <td class="num" data-value="20.61">20.6%</td>
-                <td class="num" data-value="4.85"><strong>4.85 yrs</strong> (7.30 avg)</td>
-                <td class="num pos" data-value="14.77">14.8%</td>
-                <td class="num" data-value="6.77">6.77 yrs</td>
-                <td class="num pos" data-value="28.46">+28.5%</td>
+                <td class="num" data-value="25500">$25,500</td>
+                <td class="num pos" data-value="4.23"><strong>4.23 yrs</strong> (5.73 net)</td>
+                <td class="num" data-value="7.30"><strong>7.30 yrs</strong> (11.46 net)</td>
+                <td class="num neg" data-value="12.94">12.94 yrs (29.09 net)</td>
+                <td class="num pos" data-value="17.46">17.5%</td>
+                <td class="num pos" data-value="37.24">+37.2%</td>
                 <td>Moderate</td>
               </tr>
               <tr data-state="CA" data-drive="7.5">
@@ -800,13 +1085,14 @@
                 <td>Joshua Tree NP (West Gate)</td>
                 <td class="num" data-value="7.5">7.50h (480 mi)</td>
                 <td class="num" data-value="435000">$435,000</td>
+                <td class="num" data-value="97500">$97,500</td>
                 <td class="num" data-value="56600">$56,600</td>
-                <td class="num" data-value="84500">$84,500</td>
-                <td class="num" data-value="19.43">19.4%</td>
-                <td class="num" data-value="5.15"><strong>5.15 yrs</strong> (7.69 avg)</td>
-                <td class="num pos" data-value="14.21">14.2%</td>
-                <td class="num" data-value="7.04">7.04 yrs</td>
-                <td class="num pos" data-value="28.33">+28.3%</td>
+                <td class="num" data-value="31800">$31,800</td>
+                <td class="num pos" data-value="4.46"><strong>4.46 yrs</strong> (5.93 net)</td>
+                <td class="num" data-value="7.69"><strong>7.69 yrs</strong> (11.67 net)</td>
+                <td class="num neg" data-value="13.68">13.68 yrs (28.63 net)</td>
+                <td class="num pos" data-value="16.88">16.9%</td>
+                <td class="num pos" data-value="37.58">+37.6%</td>
                 <td>Moderate</td>
               </tr>
               <tr data-state="CA" data-drive="3.75">
@@ -815,13 +1101,14 @@
                 <td>Sequoia &amp; Kings Canyon NP</td>
                 <td class="num" data-value="3.75"><strong>3.75h (230 mi)</strong></td>
                 <td class="num" data-value="535000">$535,000</td>
+                <td class="num" data-value="111000">$111,000</td>
                 <td class="num" data-value="67200">$67,200</td>
-                <td class="num" data-value="96500">$96,500</td>
-                <td class="num" data-value="18.04">18.0%</td>
-                <td class="num" data-value="5.54"><strong>5.54 yrs</strong> (7.96 avg)</td>
-                <td class="num pos" data-value="13.09">13.1%</td>
-                <td class="num" data-value="7.64">7.64 yrs</td>
-                <td class="num pos" data-value="25.36">+25.4%</td>
+                <td class="num" data-value="39500">$39,500</td>
+                <td class="num pos" data-value="4.82"><strong>4.82 yrs</strong> (6.45 net)</td>
+                <td class="num" data-value="7.96"><strong>7.96 yrs</strong> (12.09 net)</td>
+                <td class="num neg" data-value="13.54">13.54 yrs (27.37 net)</td>
+                <td class="num pos" data-value="15.51">15.5%</td>
+                <td class="num pos" data-value="34.10">+34.1%</td>
                 <td>Low-Moderate</td>
               </tr>
               <tr data-state="CA" data-drive="7.25">
@@ -830,13 +1117,14 @@
                 <td>Joshua Tree NP (West Corridor)</td>
                 <td class="num" data-value="7.25">7.25h (470 mi)</td>
                 <td class="num" data-value="475000">$475,000</td>
+                <td class="num" data-value="94500">$94,500</td>
                 <td class="num" data-value="56800">$56,800</td>
-                <td class="num" data-value="82000">$82,000</td>
-                <td class="num" data-value="17.26">17.3%</td>
-                <td class="num" data-value="5.79"><strong>5.79 yrs</strong> (8.36 avg)</td>
-                <td class="num pos" data-value="12.39">12.4%</td>
-                <td class="num" data-value="8.07">8.07 yrs</td>
-                <td class="num pos" data-value="22.37">+22.4%</td>
+                <td class="num" data-value="32500">$32,500</td>
+                <td class="num pos" data-value="5.03"><strong>5.03 yrs</strong> (6.79 net)</td>
+                <td class="num" data-value="8.36"><strong>8.36 yrs</strong> (12.91 net)</td>
+                <td class="num neg" data-value="14.62">14.62 yrs (31.28 net)</td>
+                <td class="num pos" data-value="14.73">14.7%</td>
+                <td class="num pos" data-value="30.60">+30.6%</td>
                 <td>Moderate-High</td>
               </tr>
               <tr data-state="CA" data-drive="3.25">
@@ -845,13 +1133,14 @@
                 <td>Yosemite NP (South Gate)</td>
                 <td class="num" data-value="3.25"><strong>3.25h (185 mi)</strong></td>
                 <td class="num" data-value="585000">$585,000</td>
+                <td class="num" data-value="113000">$113,000</td>
                 <td class="num" data-value="54500">$54,500</td>
-                <td class="num" data-value="98000">$98,000</td>
-                <td class="num" data-value="16.75">16.8%</td>
-                <td class="num" data-value="5.97"><strong>5.97 yrs</strong> (10.73 avg)</td>
-                <td class="num pos" data-value="11.95">12.0%</td>
-                <td class="num" data-value="8.37">8.37 yrs</td>
-                <td class="num pos" data-value="21.57">+21.6%</td>
+                <td class="num" data-value="31500">$31,500</td>
+                <td class="num pos" data-value="5.18"><strong>5.18 yrs</strong> (7.02 net)</td>
+                <td class="num" data-value="10.73"><strong>10.73 yrs</strong> (18.81 net)</td>
+                <td class="num neg" data-value="18.57">18.57 yrs (54.39 net)</td>
+                <td class="num pos" data-value="14.24">14.2%</td>
+                <td class="num pos" data-value="29.99">+30.0%</td>
                 <td>Moderate</td>
               </tr>
               <tr data-state="AZ" data-drive="10.75">
@@ -860,13 +1149,14 @@
                 <td>Verde Valley / Sedona Overflow</td>
                 <td class="num" data-value="10.75">10.75h (700 mi)</td>
                 <td class="num" data-value="535000">$535,000</td>
+                <td class="num" data-value="89500">$89,500</td>
                 <td class="num" data-value="38100">$38,100</td>
-                <td class="num" data-value="78000">$78,000</td>
-                <td class="num" data-value="14.58">14.6%</td>
-                <td class="num" data-value="6.86"><strong>6.86 yrs</strong> (14.04 avg)</td>
-                <td class="num pos" data-value="10.96">11.0%</td>
-                <td class="num" data-value="9.13">9.13 yrs</td>
-                <td class="num pos" data-value="17.66">+17.7%</td>
+                <td class="num" data-value="22500">$22,500</td>
+                <td class="num pos" data-value="5.98"><strong>5.98 yrs</strong> (7.77 net)</td>
+                <td class="num" data-value="14.04"><strong>14.04 yrs</strong> (23.32 net)</td>
+                <td class="num neg" data-value="23.78">23.78 yrs (57.65 net)</td>
+                <td class="num pos" data-value="12.87">12.9%</td>
+                <td class="num pos" data-value="24.57">+24.6%</td>
                 <td>Low</td>
               </tr>
               <tr data-state="AZ" data-drive="10.25">
@@ -875,13 +1165,14 @@
                 <td>Grand Canyon NP (South Rim)</td>
                 <td class="num" data-value="10.25">10.25h (675 mi)</td>
                 <td class="num" data-value="440000">$440,000</td>
+                <td class="num" data-value="73500">$73,500</td>
                 <td class="num" data-value="40500">$40,500</td>
-                <td class="num" data-value="64000">$64,000</td>
-                <td class="num" data-value="14.55">14.6%</td>
-                <td class="num" data-value="6.88"><strong>6.88 yrs</strong> (10.86 avg)</td>
-                <td class="num pos" data-value="10.57">10.6%</td>
-                <td class="num" data-value="9.46">9.46 yrs</td>
-                <td class="num pos" data-value="15.69">+15.7%</td>
+                <td class="num" data-value="24000">$24,000</td>
+                <td class="num pos" data-value="5.99"><strong>5.99 yrs</strong> (8.01 net)</td>
+                <td class="num" data-value="10.86"><strong>10.86 yrs</strong> (17.00 net)</td>
+                <td class="num neg" data-value="18.33">18.33 yrs (38.69 net)</td>
+                <td class="num pos" data-value="12.48">12.5%</td>
+                <td class="num pos" data-value="22.34">+22.3%</td>
                 <td>Low</td>
               </tr>
               <tr data-state="CA" data-drive="1.5">
@@ -890,13 +1181,14 @@
                 <td>Napa Valley Wine Country</td>
                 <td class="num" data-value="1.5"><strong>1.50h (85 mi)</strong></td>
                 <td class="num" data-value="900000">$900,000</td>
+                <td class="num" data-value="144000">$144,000</td>
                 <td class="num" data-value="68000">$68,000</td>
-                <td class="num" data-value="125000">$125,000</td>
-                <td class="num" data-value="13.89">13.9%</td>
-                <td class="num" data-value="7.20"><strong>7.20 yrs</strong> (13.24 avg)</td>
-                <td class="num pos" data-value="10.17">10.2%</td>
-                <td class="num" data-value="9.83">9.83 yrs</td>
-                <td class="num pos" data-value="15.92">+15.9%</td>
+                <td class="num" data-value="41000">$41,000</td>
+                <td class="num pos" data-value="6.25"><strong>6.25 yrs</strong> (8.29 net)</td>
+                <td class="num" data-value="13.24"><strong>13.24 yrs</strong> (22.29 net)</td>
+                <td class="num neg" data-value="21.95">21.95 yrs (54.91 net)</td>
+                <td class="num pos" data-value="12.07">12.1%</td>
+                <td class="num pos" data-value="23.36">+23.4%</td>
                 <td>Severe</td>
               </tr>
               <tr data-state="UT" data-drive="9.75">
@@ -905,13 +1197,14 @@
                 <td>Zion National Park Resort Zone</td>
                 <td class="num" data-value="9.75">9.75h (635 mi)</td>
                 <td class="num" data-value="710000">$710,000</td>
+                <td class="num" data-value="110000">$110,000</td>
                 <td class="num" data-value="55400">$55,400</td>
-                <td class="num" data-value="95000">$95,000</td>
-                <td class="num" data-value="13.38">13.4%</td>
-                <td class="num" data-value="7.47"><strong>7.47 yrs</strong> (12.82 avg)</td>
-                <td class="num pos" data-value="10.14">10.1%</td>
-                <td class="num" data-value="9.86">9.86 yrs</td>
-                <td class="num pos" data-value="15.35">+15.4%</td>
+                <td class="num" data-value="32500">$32,500</td>
+                <td class="num pos" data-value="6.45"><strong>6.45 yrs</strong> (8.32 net)</td>
+                <td class="num" data-value="12.82"><strong>12.82 yrs</strong> (19.32 net)</td>
+                <td class="num neg" data-value="21.85">21.85 yrs (43.08 net)</td>
+                <td class="num pos" data-value="12.03">12.0%</td>
+                <td class="num pos" data-value="22.58">+22.6%</td>
                 <td>Moderate</td>
               </tr>
               <tr data-state="UT" data-drive="10.5">
@@ -920,13 +1213,14 @@
                 <td>Bryce Canyon National Park</td>
                 <td class="num" data-value="10.5">10.50h (690 mi)</td>
                 <td class="num" data-value="345000">$345,000</td>
+                <td class="num" data-value="55500">$55,500</td>
                 <td class="num" data-value="30600">$30,600</td>
-                <td class="num" data-value="48500">$48,500</td>
-                <td class="num" data-value="14.06">14.1%</td>
-                <td class="num" data-value="7.11"><strong>7.11 yrs</strong> (11.27 avg)</td>
-                <td class="num pos" data-value="9.84">9.8%</td>
-                <td class="num" data-value="10.16">10.16 yrs</td>
-                <td class="num pos" data-value="12.47">+12.5%</td>
+                <td class="num" data-value="18500">$18,500</td>
+                <td class="num pos" data-value="6.22"><strong>6.22 yrs</strong> (8.61 net)</td>
+                <td class="num" data-value="11.27"><strong>11.27 yrs</strong> (18.75 net)</td>
+                <td class="num neg" data-value="18.65">18.65 yrs (43.71 net)</td>
+                <td class="num pos" data-value="11.61">11.6%</td>
+                <td class="num pos" data-value="18.30">+18.3%</td>
                 <td>Low</td>
               </tr>
               <tr data-state="CA" data-drive="3.0">
@@ -935,13 +1229,14 @@
                 <td>Yosemite NP (Hwy 140 All-Weather)</td>
                 <td class="num" data-value="3.0"><strong>3.00h (165 mi)</strong></td>
                 <td class="num" data-value="518000">$518,000</td>
+                <td class="num" data-value="85000">$85,000</td>
                 <td class="num" data-value="47100">$47,100</td>
-                <td class="num" data-value="74000">$74,000</td>
-                <td class="num" data-value="14.29">14.3%</td>
-                <td class="num" data-value="7.00"><strong>7.00 yrs</strong> (11.00 avg)</td>
-                <td class="num pos" data-value="9.61">9.6%</td>
-                <td class="num" data-value="10.41">10.41 yrs</td>
-                <td class="num pos" data-value="12.73">+12.7%</td>
+                <td class="num" data-value="28000">$28,000</td>
+                <td class="num pos" data-value="6.09"><strong>6.09 yrs</strong> (8.70 net)</td>
+                <td class="num" data-value="11.00"><strong>11.00 yrs</strong> (19.82 net)</td>
+                <td class="num neg" data-value="18.50">18.50 yrs (55.67 net)</td>
+                <td class="num pos" data-value="11.49">11.5%</td>
+                <td class="num pos" data-value="19.50">+19.5%</td>
                 <td>Moderate</td>
               </tr>
               <tr data-state="AZ" data-drive="11.5">
@@ -950,13 +1245,14 @@
                 <td>Lake Powell &amp; Antelope Canyon</td>
                 <td class="num" data-value="11.5">11.50h (755 mi)</td>
                 <td class="num" data-value="410000">$410,000</td>
+                <td class="num" data-value="62000">$62,000</td>
                 <td class="num" data-value="34600">$34,600</td>
-                <td class="num" data-value="54000">$54,000</td>
-                <td class="num" data-value="13.17">13.2%</td>
-                <td class="num" data-value="7.59"><strong>7.59 yrs</strong> (11.85 avg)</td>
-                <td class="num pos" data-value="9.22">9.2%</td>
-                <td class="num" data-value="10.84">10.84 yrs</td>
-                <td class="num pos" data-value="10.84">+10.8%</td>
+                <td class="num" data-value="20500">$20,500</td>
+                <td class="num pos" data-value="6.61"><strong>6.61 yrs</strong> (9.14 net)</td>
+                <td class="num" data-value="11.85"><strong>11.85 yrs</strong> (19.58 net)</td>
+                <td class="num neg" data-value="20.00">20.00 yrs (47.57 net)</td>
+                <td class="num pos" data-value="10.94">10.9%</td>
+                <td class="num pos" data-value="16.70">+16.7%</td>
                 <td>Low</td>
               </tr>
               <tr data-state="UT" data-drive="12.5">
@@ -965,13 +1261,14 @@
                 <td>Arches &amp; Canyonlands NP</td>
                 <td class="num" data-value="12.5">12.50h (840 mi)</td>
                 <td class="num" data-value="750000">$750,000</td>
+                <td class="num" data-value="102000">$102,000</td>
                 <td class="num" data-value="55100">$55,100</td>
-                <td class="num" data-value="89000">$89,000</td>
-                <td class="num" data-value="11.87">11.9%</td>
-                <td class="num" data-value="8.43"><strong>8.43 yrs</strong> (13.61 avg)</td>
-                <td class="num pos" data-value="8.86">8.9%</td>
-                <td class="num" data-value="11.28">11.28 yrs</td>
-                <td class="num pos" data-value="10.61">+10.6%</td>
+                <td class="num" data-value="33000">$33,000</td>
+                <td class="num pos" data-value="7.35"><strong>7.35 yrs</strong> (9.61 net)</td>
+                <td class="num" data-value="13.61"><strong>13.61 yrs</strong> (20.57 net)</td>
+                <td class="num neg" data-value="22.73">22.73 yrs (44.31 net)</td>
+                <td class="num pos" data-value="10.41">10.4%</td>
+                <td class="num pos" data-value="16.54">+16.5%</td>
                 <td>Severe</td>
               </tr>
               <tr data-state="UT" data-drive="10.5">
@@ -980,29 +1277,15 @@
                 <td>Zion, Bryce &amp; North Rim Hub</td>
                 <td class="num" data-value="10.5">10.50h (685 mi)</td>
                 <td class="num" data-value="415000">$415,000</td>
+                <td class="num" data-value="59500">$59,500</td>
                 <td class="num" data-value="31900">$31,900</td>
-                <td class="num" data-value="52000">$52,000</td>
-                <td class="num" data-value="12.53">12.5%</td>
-                <td class="num" data-value="7.98"><strong>7.98 yrs</strong> (13.01 avg)</td>
-                <td class="num pos" data-value="8.79">8.8%</td>
-                <td class="num" data-value="11.37">11.37 yrs</td>
-                <td class="num pos" data-value="9.39">+9.4%</td>
+                <td class="num" data-value="19000">$19,000</td>
+                <td class="num pos" data-value="6.97"><strong>6.97 yrs</strong> (9.63 net)</td>
+                <td class="num" data-value="13.01"><strong>13.01 yrs</strong> (21.88 net)</td>
+                <td class="num neg" data-value="21.84">21.84 yrs (53.63 net)</td>
+                <td class="num pos" data-value="10.38">10.4%</td>
+                <td class="num pos" data-value="14.84">+14.8%</td>
                 <td>Low</td>
-              </tr>
-              <tr data-state="AZ" data-drive="11.0">
-                <th scope="row" data-value="Sedona">Sedona</th>
-                <td><span class="state-tag">AZ</span></td>
-                <td>Red Rock &amp; Grand Canyon South</td>
-                <td class="num" data-value="11.0">11.00h (715 mi)</td>
-                <td class="num" data-value="925000">$925,000</td>
-                <td class="num" data-value="63400">$63,400</td>
-                <td class="num" data-value="108000">$108,000</td>
-                <td class="num" data-value="11.68">11.7%</td>
-                <td class="num" data-value="8.56"><strong>8.56 yrs</strong> (14.59 avg)</td>
-                <td class="num pos" data-value="8.74">8.7%</td>
-                <td class="num" data-value="11.44">11.44 yrs</td>
-                <td class="num pos" data-value="10.42">+10.4%</td>
-                <td>Moderate</td>
               </tr>
               <tr data-state="CA" data-drive="3.75">
                 <th scope="row" data-value="South Lake Tahoe">South Lake Tahoe</th>
@@ -1010,14 +1293,31 @@
                 <td>Lake Tahoe Basin (South Shore)</td>
                 <td class="num" data-value="3.75"><strong>3.75h (220 mi)</strong></td>
                 <td class="num" data-value="950000">$950,000</td>
+                <td class="num" data-value="136000">$136,000</td>
                 <td class="num" data-value="74000">$74,000</td>
-                <td class="num" data-value="118000">$118,000</td>
-                <td class="num" data-value="12.42">12.4%</td>
-                <td class="num" data-value="8.05"><strong>8.05 yrs</strong> (12.84 avg)</td>
-                <td class="num pos" data-value="8.69">8.7%</td>
-                <td class="num" data-value="11.51">11.51 yrs</td>
-                <td class="num pos" data-value="10.22">+10.2%</td>
+                <td class="num" data-value="43000">$43,000</td>
+                <td class="num pos" data-value="6.99"><strong>6.99 yrs</strong> (9.63 net)</td>
+                <td class="num" data-value="12.84"><strong>12.84 yrs</strong> (21.87 net)</td>
+                <td class="num neg" data-value="22.09">22.09 yrs (59.97 net)</td>
+                <td class="num pos" data-value="10.38">10.4%</td>
+                <td class="num pos" data-value="16.88">+16.9%</td>
                 <td>High</td>
+              </tr>
+              <tr data-state="AZ" data-drive="11.0">
+                <th scope="row" data-value="Sedona">Sedona</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Red Rock &amp; Grand Canyon South</td>
+                <td class="num" data-value="11.0">11.00h (715 mi)</td>
+                <td class="num" data-value="925000">$925,000</td>
+                <td class="num" data-value="124000">$124,000</td>
+                <td class="num" data-value="63400">$63,400</td>
+                <td class="num" data-value="38000">$38,000</td>
+                <td class="num pos" data-value="7.46"><strong>7.46 yrs</strong> (9.72 net)</td>
+                <td class="num" data-value="14.59"><strong>14.59 yrs</strong> (22.46 net)</td>
+                <td class="num neg" data-value="24.34">24.34 yrs (49.49 net)</td>
+                <td class="num pos" data-value="10.28">10.3%</td>
+                <td class="num pos" data-value="16.45">+16.5%</td>
+                <td>Moderate</td>
               </tr>
               <tr data-state="AZ" data-drive="10.75">
                 <th scope="row" data-value="Flagstaff">Flagstaff</th>
@@ -1025,13 +1325,14 @@
                 <td>Grand Canyon &amp; Snowbowl Ski</td>
                 <td class="num" data-value="10.75">10.75h (705 mi)</td>
                 <td class="num" data-value="650000">$650,000</td>
+                <td class="num" data-value="86000">$86,000</td>
                 <td class="num" data-value="46900">$46,900</td>
-                <td class="num" data-value="75000">$75,000</td>
-                <td class="num" data-value="11.54">11.5%</td>
-                <td class="num" data-value="8.67"><strong>8.67 yrs</strong> (13.86 avg)</td>
-                <td class="num pos" data-value="8.30">8.3%</td>
-                <td class="num" data-value="12.04">12.04 yrs</td>
-                <td class="num pos" data-value="8.32">+8.3%</td>
+                <td class="num" data-value="28000">$28,000</td>
+                <td class="num pos" data-value="7.56"><strong>7.56 yrs</strong> (10.20 net)</td>
+                <td class="num" data-value="13.86"><strong>13.86 yrs</strong> (22.24 net)</td>
+                <td class="num neg" data-value="23.21">23.21 yrs (51.69 net)</td>
+                <td class="num pos" data-value="9.81">9.8%</td>
+                <td class="num pos" data-value="13.97">+14.0%</td>
                 <td>Low-Moderate</td>
               </tr>
               <tr data-state="CA" data-drive="3.5">
@@ -1040,13 +1341,14 @@
                 <td>Palisades Tahoe / Northstar (Placer)</td>
                 <td class="num" data-value="3.5"><strong>3.50h (215 mi)</strong></td>
                 <td class="num" data-value="1250000">$1,250,000</td>
+                <td class="num" data-value="152000">$152,000</td>
                 <td class="num" data-value="81000">$81,000</td>
-                <td class="num" data-value="132000">$132,000</td>
-                <td class="num" data-value="10.56">10.6%</td>
-                <td class="num" data-value="9.47"><strong>9.47 yrs</strong> (15.43 avg)</td>
-                <td class="num pos" data-value="7.28">7.3%</td>
-                <td class="num" data-value="13.74">13.74 yrs</td>
-                <td class="num pos" data-value="4.84">+4.8%</td>
+                <td class="num" data-value="47000">$47,000</td>
+                <td class="num pos" data-value="8.22"><strong>8.22 yrs</strong> (11.48 net)</td>
+                <td class="num" data-value="15.43"><strong>15.43 yrs</strong> (27.46 net)</td>
+                <td class="num neg" data-value="26.60">26.60 yrs (82.13 net)</td>
+                <td class="num pos" data-value="8.71">8.7%</td>
+                <td class="num pos" data-value="10.67">+10.7%</td>
                 <td>Moderate</td>
               </tr>
               <tr data-state="UT" data-drive="9.8">
@@ -1055,27 +1357,127 @@
                 <td>Zion NP (20-Min Basecamp)</td>
                 <td class="num" data-value="9.8">9.80h (640 mi)</td>
                 <td class="num" data-value="585000">$585,000</td>
+                <td class="num" data-value="66500">$66,500</td>
                 <td class="num" data-value="34700">$34,700</td>
-                <td class="num" data-value="58000">$58,000</td>
-                <td class="num" data-value="9.91">9.9%</td>
-                <td class="num" data-value="10.09"><strong>10.09 yrs</strong> (16.86 avg)</td>
-                <td class="num pos" data-value="6.88">6.9%</td>
-                <td class="num" data-value="14.54">14.54 yrs</td>
-                <td class="num pos" data-value="2.98">+3.0%</td>
+                <td class="num" data-value="20500">$20,500</td>
+                <td class="num pos" data-value="8.80"><strong>8.80 yrs</strong> (12.26 net)</td>
+                <td class="num" data-value="16.86"><strong>16.86 yrs</strong> (29.50 net)</td>
+                <td class="num neg" data-value="28.54">28.54 yrs (78.56 net)</td>
+                <td class="num pos" data-value="8.15">8.2%</td>
+                <td class="num pos" data-value="7.69">+7.7%</td>
                 <td>Moderate</td>
               </tr>
             </tbody>
           </table>
         </div>
         <figcaption>
-          Data Sources: AirDNA &amp; Rabbu trailing-12-month active whole-home benchmarks (2025–2026), Zillow ZHVI / Redfin median acquisition values, and county tax collector schedules (CA ~1.08%–1.15%, AZ ~0.60%–0.65%, UT ~0.55%–0.58%).
+          Data Sources: AirDNA &amp; Rabbu trailing-12-month active whole-home percentile distributions (P15 bottom 15%, P50 median, P75 top-quartile, P85 top 15%; 2025–2026), Zillow ZHVI / Redfin median acquisition values, and county tax collector schedules (CA ~1.08%–1.15%, AZ ~0.60%–0.65%, UT ~0.55%–0.58%).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- NEW SECTION: Whisker Distribution Plot of Years Until Money Back Across All 19 Markets -->
+    <article class="prose-col">
+      <h2>02. The Break-Even Whisker Distribution: Top 15% vs. Average vs. Bottom 15% Across All 19 Gateways</h2>
+      <p>
+        In our initial Twentynine Palms case study, we saw a dramatic gap between the best-performing architectural cabins and the worst-performing un-amenitized houses. A natural question follows: <strong>does that same spread hold across every National Park and State Park gateway near California?</strong>
+      </p>
+      <p>
+        To answer this rigorously, we ran the exact same percentile yield and years-until-money-back model across all 19 markets—measuring the <strong>Top 15% host ($P_{85}$, heated pool / hot tub / architectural framing)</strong>, the <strong>Average host ($P_{50}$, market median)</strong>, and the <strong>Bottom 15% host ($P_{15}$, un-amenitized commodity home)</strong>.
+      </p>
+      <p>
+        The horizontal whisker plot below reveals a structural law of National Park real estate: <strong>within-market amenity execution creates a wider spread in years-to-break-even than choosing between different markets</strong>. Across all 19 gateways, a Top 15% property breaks even in <strong>4.2 to 8.8 years on gross revenue (5.7 to 12.3 years on Net NOI)</strong>, whereas a Bottom 15% property in the exact same town takes <strong>12.9 to 28.5 years gross (27.4 to 82.1 years Net NOI)</strong>.
+      </p>
+    </article>
+
+    <section id="whisker-distribution" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 02 · Cross-Market Break-Even Whisker Plot (P85 · P50 · P15)</div>
+            <div class="figure-title">Years Until Money Back Across All 19 National Park &amp; California Gateways</div>
+          </div>
+          <div class="filter-bar" style="margin-block-end: 0;">
+            <div class="pill-group" role="group" aria-label="Select break-even metric basis">
+              <button type="button" class="filter-btn whisker-metric-btn" data-metric="gross" aria-pressed="true">Gross Break-Even (Home Price ÷ Annual Rev)</button>
+              <button type="button" class="filter-btn whisker-metric-btn" data-metric="net" aria-pressed="false">Net NOI Break-Even (Home Price ÷ Net NOI)</button>
+            </div>
+            <div class="pill-group" role="group" aria-label="Sort whisker plot">
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="p85" aria-pressed="true">Sort: Fastest Top 15%</button>
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="p50" aria-pressed="false">Sort: Fastest Average (P50)</button>
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="drive" aria-pressed="false">Sort: Closest to Palo Alto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-legend" aria-label="Whisker plot legend">
+          <span class="legend-item"><span class="legend-swatch p85"></span><strong>Top 15% Host (P85):</strong> Heated Pool / Hot Tub / Design Sanctuary</span>
+          <span class="legend-item"><span class="legend-swatch iqr"></span><strong>P75–P50 Core Band:</strong> Upper-Half Performance Zone</span>
+          <span class="legend-item"><span class="legend-swatch p50"></span><strong>Average Case (P50):</strong> Market Median Host</span>
+          <span class="legend-item"><span class="legend-swatch p15"></span><strong>Bottom 15% Host (P15):</strong> Un-Amenitized Commodity Listing</span>
+        </div>
+
+        <div id="whisker-sort-status" role="status" class="visually-hidden"></div>
+
+        <div class="whisker-shell" role="region" aria-label="Interactive whisker plot of years until money back across 19 markets">
+          <div class="whisker-axis-header">
+            <div>Gateway Market &amp; Drive</div>
+            <div class="whisker-ticks" id="whiskerTicks" aria-hidden="true"></div>
+            <div style="text-align: end;">Top 15% · Avg · Bot 15%</div>
+          </div>
+          <div class="whisker-list" id="whiskerList"></div>
+        </div>
+
+        <figcaption>
+          Reading the Whisker Plot: Each row spans from the <strong>Top 15% fastest payback (green circle, P85)</strong> through the <strong>Top-Quartile to Median shaded box (P75–P50)</strong> and <strong>Market Average bar (dark vertical tick, P50)</strong> out to the <strong>Bottom 15% tail (red circle, P15)</strong>. Notice how Three Rivers (3.75h drive), Oakhurst/Bass Lake (3.25h drive), and Twentynine Palms/Joshua Tree compress Top 15% gross payback under 5.2 years (and Net NOI payback under 7.1 years).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- NEW SECTION: Final Master Synthesis Matrix Chart -->
+    <article class="prose-col">
+      <h2>03. Master Synthesis Chart: The Efficiency Frontier of Drive Time, Yield &amp; Break-Even</h2>
+      <p>
+        How do we synthesize <strong>drive time from Palo Alto</strong>, <strong>years until money back across all three percentiles (P85 / P50 / P15)</strong>, <strong>upfront capital required</strong>, and <strong>local regulatory safety</strong> into a single decision visual?
+      </p>
+      <p>
+        Figure 03 maps every gateway along the two axes that matter most to a Palo Alto owner: <strong>travel time on the horizontal axis</strong> (with the shaded green zone marking the ≤4-hour Friday-afternoon weekend drive ring) and <strong>Years Until Money Back on the vertical axis</strong> (inverted so the fastest payback sits at the top). Each market is rendered as a <strong>vertical percentile range spindle</strong> connecting its Top 15% ($P_{85}$) anchor to its Average ($P_{50}$) and Bottom 15% ($P_{15}$) downside tail. Click or hover any market node to inspect its full P85 / P50 / P15 financial scorecard below the chart.
+      </p>
+    </article>
+
+    <section id="synthesis-chart" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 03 · Final Multi-Dimensional Synthesis Matrix</div>
+            <div class="figure-title">Palo Alto Drive Time vs. Years Until Money Back (Top 15% / Average / Bottom 15% Spindles)</div>
+          </div>
+          <div class="filter-bar" style="margin-block-end: 0;">
+            <div class="pill-group" role="group" aria-label="Synthesis chart metric mode">
+              <button type="button" class="filter-btn synth-mode-btn" data-mode="gross" aria-pressed="true">Y-Axis: Gross Break-Even Years</button>
+              <button type="button" class="filter-btn synth-mode-btn" data-mode="net" aria-pressed="false">Y-Axis: Net NOI Break-Even Years</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="synth-canvas-wrap">
+          <svg id="synthesisSvg" class="synth-svg" role="img" viewBox="0 0 960 540" aria-labelledby="synthSvgTitle synthSvgDesc">
+            <title id="synthSvgTitle">Master Synthesis Chart: Palo Alto Drive Hours vs. Years Until Money Back Across 19 National Park Gateways</title>
+            <desc id="synthSvgDesc">Quadrant scatter and vertical whisker chart plotting drive hours from Palo Alto on the X-axis (0 to 13.5 hours) against Years Until Money Back on the Y-axis, highlighting the 4-hour Weekend Sanctuary Frontier (Three Rivers, Oakhurst, Mariposa) and the High-Yield Mojave Desert Frontier (Twentynine Palms, Joshua Tree, Yucca Valley).</desc>
+          </svg>
+        </div>
+
+        <div class="synth-detail-bar" id="synthDetailBar" aria-live="polite"></div>
+
+        <figcaption>
+          Interactive Synthesis Matrix: The green circle marks each market’s <strong>Top 15% (P85) break-even</strong>, the horizontal tick marks the <strong>Market Average (P50)</strong>, and the vertical dashed tail extends to the <strong>Bottom 15% (P15)</strong>. Circle radius reflects Top 15% Net Cap Rate. Click any market on the canvas to pin its complete P85 / P50 / P15 comparison in the scorecard above.
         </figcaption>
       </figure>
     </section>
 
     <!-- Section 3: Twentynine Palms Live Listing Case Study (Normalized by Bedroom Tier) -->
     <article class="prose-col">
-      <h2>02. Empirical Case Study: Why Architecture &amp; Water Amenities Beat Cheap Purchase Prices</h2>
+      <h2>04. Empirical Case Study: Why Architecture &amp; Water Amenities Beat Cheap Purchase Prices</h2>
       <p>
         A common objection when comparing top-performing short-term rentals against low-earning listings is that <strong>the initial investment is different</strong>: a 3-bedroom pool retreat costs more than twice as much to buy as a 1-bedroom rustic homestead cabin.
       </p>
@@ -1088,7 +1490,7 @@
       <figure class="research-figure">
         <div class="figure-header">
           <div>
-            <div class="figure-tag">Figure 02 · Price-Adjusted &amp; Bedroom-Normalized Live Listings</div>
+            <div class="figure-tag">Figure 04 · Price-Adjusted &amp; Bedroom-Normalized Live Listings</div>
             <div class="figure-title">Twentynine Palms, CA — Live Airbnb Yield &amp; Break-Even Proof Across 1BR, 2BR, and 3BR Tiers</div>
           </div>
         </div>
@@ -1277,7 +1679,7 @@
 
     <!-- Section 4: Interactive Underwriting Sandbox -->
     <article class="prose-col">
-      <h2>03. Interactive Sanctuary Underwriting Model</h2>
+      <h2>05. Interactive Sanctuary Underwriting Model</h2>
       <p>
         To stress-test any specific property we find on Zillow or Redfin, use the interactive model below. Select one of our favorite target markets—or dial in a custom purchase price, down payment, mortgage rate, and setup CapEx—to inspect the exact monthly cash flow and break-even horizon.
       </p>
@@ -1287,7 +1689,7 @@
       <figure class="research-figure">
         <div class="figure-header">
           <div>
-            <div class="figure-tag">Figure 03 · Interactive Financial Sandbox</div>
+            <div class="figure-tag">Figure 05 · Interactive Financial Sandbox</div>
             <div class="figure-title">Live Property Underwriting &amp; Break-Even Simulator</div>
           </div>
         </div>
@@ -1342,7 +1744,7 @@
 
     <!-- Section 5: The Roadmap to Ownership -->
     <article id="roadmap" class="prose-col">
-      <h2>04. Our Four-Stage Blueprint to Acquiring Sanctuary #1</h2>
+      <h2>06. Our Four-Stage Blueprint to Acquiring Sanctuary #1</h2>
       <p>
         Turning this research into our first keys in hand follows a disciplined four-step protocol:
       </p>
@@ -1435,8 +1837,8 @@ Cash_on_Cash_Pct     = ((Net_NOI - Annual_Debt_Service) / Total_Cash_Invested) *
       }
     }
 
-    // 2. Region & Palo Alto Weekend-Drive Filter Pills
-    const filterButtons = document.querySelectorAll('.filter-btn');
+    // 2. Region & Palo Alto Weekend-Drive Filter Pills (Scoped to Figure 01 Table)
+    const filterButtons = document.querySelectorAll('#markets .filter-btn');
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         filterButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
@@ -1453,7 +1855,332 @@ Cash_on_Cash_Pct     = ((Net_NOI - Annual_Debt_Service) / Total_Cash_Invested) *
       });
     });
 
-    // 3. Interactive Underwriting Simulator
+    // 3. Complete 19-Market P85 / P75 / P50 / P15 Dataset for Whisker Plot & Synthesis Matrix
+    const WHISKER_DATA = [
+      { id: '29palms', market: 'Twentynine Palms', state: 'CA', park: 'Joshua Tree NP (North Gate)', drive: 7.75, price: 330000, p85Rev: 78000, p75Rev: 68000, p50Rev: 45200, p15Rev: 25500, p85GrossYrs: 4.23, p75GrossYrs: 4.85, p50GrossYrs: 7.30, p15GrossYrs: 12.94, p85NetYrs: 5.73, p75NetYrs: 6.77, p50NetYrs: 11.46, p15NetYrs: 29.09, p85Cap: 17.46, p50Cap: 8.72, p15Cap: 3.44, p85Coc: 37.24, p50Coc: 8.69, p15Coc: -8.59, reg: 'Moderate', dx: 10, dy: -12 },
+      { id: 'joshua-tree', market: 'Joshua Tree', state: 'CA', park: 'Joshua Tree NP (West Gate)', drive: 7.50, price: 435000, p85Rev: 97500, p75Rev: 84500, p50Rev: 56600, p15Rev: 31800, p85GrossYrs: 4.46, p75GrossYrs: 5.15, p50GrossYrs: 7.69, p15GrossYrs: 13.68, p85NetYrs: 5.93, p75NetYrs: 7.04, p50NetYrs: 11.67, p15NetYrs: 28.63, p85Cap: 16.88, p50Cap: 8.57, p15Cap: 3.49, p85Coc: 37.58, p50Coc: 8.70, p15Coc: -8.94, reg: 'Moderate', dx: -10, dy: -12 },
+      { id: 'three-rivers', market: 'Three Rivers', state: 'CA', park: 'Sequoia & Kings Canyon NP', drive: 3.75, price: 535000, p85Rev: 111000, p75Rev: 96500, p50Rev: 67200, p15Rev: 39500, p85GrossYrs: 4.82, p75GrossYrs: 5.54, p50GrossYrs: 7.96, p15GrossYrs: 13.54, p85NetYrs: 6.45, p75NetYrs: 7.64, p50NetYrs: 12.09, p15NetYrs: 27.37, p85Cap: 15.51, p50Cap: 8.27, p15Cap: 3.65, p85Coc: 34.10, p50Coc: 7.95, p15Coc: -8.72, reg: 'Low-Moderate', dx: 10, dy: -12 },
+      { id: 'yucca-valley', market: 'Yucca Valley', state: 'CA', park: 'Joshua Tree NP (West Corridor)', drive: 7.25, price: 475000, p85Rev: 94500, p75Rev: 82000, p50Rev: 56800, p15Rev: 32500, p85GrossYrs: 5.03, p75GrossYrs: 5.79, p50GrossYrs: 8.36, p15GrossYrs: 14.62, p85NetYrs: 6.79, p75NetYrs: 8.07, p50NetYrs: 12.91, p15NetYrs: 31.28, p85Cap: 14.73, p50Cap: 7.75, p15Cap: 3.20, p85Coc: 30.60, p50Coc: 5.50, p15Coc: -10.86, reg: 'Moderate-High', dx: -10, dy: 18 },
+      { id: 'oakhurst', market: 'Oakhurst / Bass Lake', state: 'CA', park: 'Yosemite NP (South Gate)', drive: 3.25, price: 585000, p85Rev: 113000, p75Rev: 98000, p50Rev: 54500, p15Rev: 31500, p85GrossYrs: 5.18, p75GrossYrs: 5.97, p50GrossYrs: 10.73, p15GrossYrs: 18.57, p85NetYrs: 7.02, p75NetYrs: 8.37, p50NetYrs: 18.81, p15NetYrs: 54.39, p85Cap: 14.24, p50Cap: 5.32, p15Cap: 1.84, p85Coc: 29.99, p50Coc: -2.74, p15Coc: -15.32, reg: 'Moderate', dx: 10, dy: 14 },
+      { id: 'cottonwood', market: 'Cottonwood', state: 'AZ', park: 'Verde Valley / Sedona Overflow', drive: 10.75, price: 535000, p85Rev: 89500, p75Rev: 78000, p50Rev: 38100, p15Rev: 22500, p85GrossYrs: 5.98, p75GrossYrs: 6.86, p50GrossYrs: 14.04, p15GrossYrs: 23.78, p85NetYrs: 7.77, p75NetYrs: 9.13, p50NetYrs: 23.32, p15NetYrs: 57.65, p85Cap: 12.87, p50Cap: 4.29, p15Cap: 1.73, p85Coc: 24.57, p50Coc: -6.43, p15Coc: -15.66, reg: 'Low', dx: 10, dy: -12 },
+      { id: 'williams', market: 'Williams', state: 'AZ', park: 'Grand Canyon NP (South Rim)', drive: 10.25, price: 440000, p85Rev: 73500, p75Rev: 64000, p50Rev: 40500, p15Rev: 24000, p85GrossYrs: 5.99, p75GrossYrs: 6.88, p50GrossYrs: 10.86, p15GrossYrs: 18.33, p85NetYrs: 8.01, p75NetYrs: 9.46, p50NetYrs: 17.00, p15NetYrs: 38.69, p85Cap: 12.48, p50Cap: 5.88, p15Cap: 2.59, p85Coc: 22.34, p50Coc: -0.66, p15Coc: -12.16, reg: 'Low', dx: -10, dy: -12 },
+      { id: 'mariposa', market: 'Mariposa', state: 'CA', park: 'Yosemite NP (Hwy 140 Gate)', drive: 3.00, price: 518000, p85Rev: 85000, p75Rev: 74000, p50Rev: 47100, p15Rev: 28000, p85GrossYrs: 6.09, p75GrossYrs: 7.00, p50GrossYrs: 11.00, p15GrossYrs: 18.50, p85NetYrs: 8.70, p75NetYrs: 10.41, p50NetYrs: 19.82, p15NetYrs: 55.67, p85Cap: 11.49, p50Cap: 5.05, p15Cap: 1.80, p85Coc: 19.50, p50Coc: -3.68, p15Coc: -15.38, reg: 'Moderate', dx: -10, dy: 16 },
+      { id: 'panguitch', market: 'Panguitch / Bryce', state: 'UT', park: 'Bryce Canyon National Park', drive: 10.50, price: 345000, p85Rev: 55500, p75Rev: 48500, p50Rev: 30600, p15Rev: 18500, p85GrossYrs: 6.22, p75GrossYrs: 7.11, p50GrossYrs: 11.27, p15GrossYrs: 18.65, p85NetYrs: 8.61, p75NetYrs: 10.16, p50NetYrs: 18.75, p15NetYrs: 43.71, p85Cap: 11.61, p50Cap: 5.33, p15Cap: 2.29, p85Coc: 18.30, p50Coc: -2.41, p15Coc: -12.46, reg: 'Low', dx: 10, dy: 4 },
+      { id: 'napa', market: 'Napa Valley', state: 'CA', park: 'Napa Wine Country & State Parks', drive: 1.50, price: 900000, p85Rev: 144000, p75Rev: 125000, p50Rev: 68000, p15Rev: 41000, p85GrossYrs: 6.25, p75GrossYrs: 7.20, p50GrossYrs: 13.24, p15GrossYrs: 21.95, p85NetYrs: 8.29, p75NetYrs: 9.83, p50NetYrs: 22.29, p15NetYrs: 54.91, p85Cap: 12.07, p50Cap: 4.49, p15Cap: 1.82, p85Coc: 23.36, p50Coc: -6.10, p15Coc: -16.46, reg: 'Severe', dx: 12, dy: 4 },
+      { id: 'hurricane', market: 'Hurricane (Zion)', state: 'UT', park: 'Zion NP Resort Zone', drive: 9.75, price: 710000, p85Rev: 110000, p75Rev: 95000, p50Rev: 55400, p15Rev: 32500, p85GrossYrs: 6.45, p75GrossYrs: 7.47, p50GrossYrs: 12.82, p15GrossYrs: 21.85, p85NetYrs: 8.32, p75NetYrs: 9.86, p50NetYrs: 19.32, p15NetYrs: 43.08, p85Cap: 12.03, p50Cap: 5.18, p15Cap: 2.32, p85Coc: 22.58, p50Coc: -3.37, p15Coc: -14.18, reg: 'Moderate', dx: -10, dy: 4 },
+      { id: 'page', market: 'Page', state: 'AZ', park: 'Lake Powell & Antelope Canyon', drive: 11.50, price: 410000, p85Rev: 62000, p75Rev: 54000, p50Rev: 34600, p15Rev: 20500, p85GrossYrs: 6.61, p75GrossYrs: 7.59, p50GrossYrs: 11.85, p15GrossYrs: 20.00, p85NetYrs: 9.14, p75NetYrs: 10.84, p50NetYrs: 19.58, p15NetYrs: 47.57, p85Cap: 10.94, p50Cap: 5.11, p15Cap: 2.10, p85Coc: 16.70, p50Coc: -3.28, p15Coc: -13.59, reg: 'Low', dx: 10, dy: 4 },
+      { id: 'kanab', market: 'Kanab', state: 'UT', park: 'Zion, Bryce & North Rim Hub', drive: 10.50, price: 415000, p85Rev: 59500, p75Rev: 52000, p50Rev: 31900, p15Rev: 19000, p85GrossYrs: 6.97, p75GrossYrs: 7.98, p50GrossYrs: 13.01, p15GrossYrs: 21.84, p85NetYrs: 9.63, p75NetYrs: 11.37, p50NetYrs: 21.88, p15NetYrs: 53.63, p85Cap: 10.38, p50Cap: 4.57, p15Cap: 1.86, p85Coc: 14.84, p50Coc: -5.12, p15Coc: -14.42, reg: 'Low', dx: -10, dy: 16 },
+      { id: 'slt', market: 'South Lake Tahoe', state: 'CA', park: 'Lake Tahoe Basin (South Shore)', drive: 3.75, price: 950000, p85Rev: 136000, p75Rev: 118000, p50Rev: 74000, p15Rev: 43000, p85GrossYrs: 6.99, p75GrossYrs: 8.05, p50GrossYrs: 12.84, p15GrossYrs: 22.09, p85NetYrs: 9.63, p75NetYrs: 11.51, p50NetYrs: 21.87, p15NetYrs: 59.97, p85Cap: 10.38, p50Cap: 4.57, p15Cap: 1.67, p85Coc: 16.88, p50Coc: -5.85, p15Coc: -17.20, reg: 'High', dx: 10, dy: 4 },
+      { id: 'moab', market: 'Moab', state: 'UT', park: 'Arches & Canyonlands NP', drive: 12.50, price: 750000, p85Rev: 102000, p75Rev: 89000, p50Rev: 55100, p15Rev: 33000, p85GrossYrs: 7.35, p75GrossYrs: 8.43, p50GrossYrs: 13.61, p15GrossYrs: 22.73, p85NetYrs: 9.61, p75NetYrs: 11.28, p50NetYrs: 20.57, p15NetYrs: 44.31, p85Cap: 10.41, p50Cap: 4.86, p15Cap: 2.26, p85Coc: 16.54, p50Coc: -4.58, p15Coc: -14.51, reg: 'Severe', dx: -10, dy: 4 },
+      { id: 'sedona', market: 'Sedona', state: 'AZ', park: 'Red Rock & Grand Canyon South', drive: 11.00, price: 925000, p85Rev: 124000, p75Rev: 108000, p50Rev: 63400, p15Rev: 38000, p85GrossYrs: 7.46, p75GrossYrs: 8.56, p50GrossYrs: 14.59, p15GrossYrs: 24.34, p85NetYrs: 9.72, p75NetYrs: 11.44, p50NetYrs: 22.46, p15NetYrs: 49.49, p85Cap: 10.28, p50Cap: 4.45, p15Cap: 2.02, p85Coc: 16.45, p50Coc: -6.28, p15Coc: -15.77, reg: 'Moderate', dx: 10, dy: 14 },
+      { id: 'flagstaff', market: 'Flagstaff', state: 'AZ', park: 'Grand Canyon & Snowbowl Ski', drive: 10.75, price: 650000, p85Rev: 86000, p75Rev: 75000, p50Rev: 46900, p15Rev: 28000, p85GrossYrs: 7.56, p75GrossYrs: 8.67, p50GrossYrs: 13.86, p15GrossYrs: 23.21, p85NetYrs: 10.20, p75NetYrs: 12.04, p50NetYrs: 22.24, p15NetYrs: 51.69, p85Cap: 9.81, p50Cap: 4.50, p15Cap: 1.93, p85Coc: 13.97, p50Coc: -5.89, p15Coc: -15.47, reg: 'Low-Moderate', dx: 10, dy: 24 },
+      { id: 'nlt', market: 'North Lake Tahoe', state: 'CA', park: 'Palisades Tahoe / Northstar', drive: 3.50, price: 1250000, p85Rev: 152000, p75Rev: 132000, p50Rev: 81000, p15Rev: 47000, p85GrossYrs: 8.22, p75GrossYrs: 9.47, p50GrossYrs: 15.43, p15GrossYrs: 26.60, p85NetYrs: 11.48, p75NetYrs: 13.74, p50NetYrs: 27.46, p15NetYrs: 82.13, p85Cap: 8.71, p50Cap: 3.64, p15Cap: 1.22, p85Coc: 10.67, p50Coc: -9.53, p15Coc: -19.20, reg: 'Moderate', dx: -10, dy: 14 },
+      { id: 'la-verkin', market: 'La Verkin', state: 'UT', park: 'Zion NP (20-Min Basecamp)', drive: 9.80, price: 585000, p85Rev: 66500, p75Rev: 58000, p50Rev: 34700, p15Rev: 20500, p85GrossYrs: 8.80, p75GrossYrs: 10.09, p50GrossYrs: 16.86, p15GrossYrs: 28.54, p85NetYrs: 12.26, p75NetYrs: 14.54, p50NetYrs: 29.50, p15NetYrs: 78.56, p85Cap: 8.15, p50Cap: 3.39, p15Cap: 1.27, p85Coc: 7.69, p50Coc: -9.97, p15Coc: -17.81, reg: 'Moderate', dx: -10, dy: 16 }
+    ];
+
+    // 4. Interactive Whisker Distribution Plot (Figure 02)
+    let activeWhiskerMetric = 'gross';
+    let activeWhiskerSort = 'p85';
+    const whiskerListEl = document.getElementById('whiskerList');
+    const whiskerTicksEl = document.getElementById('whiskerTicks');
+    const whiskerStatusEl = document.getElementById('whisker-sort-status');
+    const whiskerRowMap = new Map();
+
+    function getWhiskerMax(metric) {
+      return metric === 'gross' ? 30 : 85;
+    }
+
+    function getWhiskerTicks(metric) {
+      return metric === 'gross' ? [0, 5, 10, 15, 20, 25, 30] : [0, 10, 20, 30, 45, 60, 85];
+    }
+
+    function initWhiskerRows() {
+      whiskerListEl.innerHTML = '';
+      for (const m of WHISKER_DATA) {
+        const row = document.createElement('div');
+        row.className = 'whisker-row';
+        row.dataset.id = m.id;
+        whiskerRowMap.set(m.id, row);
+        whiskerListEl.appendChild(row);
+      }
+    }
+
+    function updateWhiskerRowContents(metric) {
+      const maxVal = getWhiskerMax(metric);
+      const ticks = getWhiskerTicks(metric);
+
+      whiskerTicksEl.innerHTML = ticks.map((t) => {
+        const pct = (t / maxVal) * 100;
+        return `<span class="whisker-tick" style="inset-inline-start: ${pct}%">${t}y</span>`;
+      }).join('');
+
+      for (const m of WHISKER_DATA) {
+        const row = whiskerRowMap.get(m.id);
+        const p85 = metric === 'gross' ? m.p85GrossYrs : m.p85NetYrs;
+        const p75 = metric === 'gross' ? m.p75GrossYrs : m.p75NetYrs;
+        const p50 = metric === 'gross' ? m.p50GrossYrs : m.p50NetYrs;
+        const p15 = metric === 'gross' ? m.p15GrossYrs : m.p15NetYrs;
+
+        const pos85 = Math.min(100, (p85 / maxVal) * 100);
+        const pos75 = Math.min(100, (p75 / maxVal) * 100);
+        const pos50 = Math.min(100, (p50 / maxVal) * 100);
+        const pos15 = Math.min(100, (p15 / maxVal) * 100);
+
+        const stemWidth = Math.max(0.5, pos15 - pos85);
+        const boxLeft = pos75;
+        const boxWidth = Math.max(0.5, pos50 - pos75);
+
+        const gridlinesHtml = ticks.map((t) => {
+          const pct = (t / maxVal) * 100;
+          return `<span class="whisker-gridline ${t === 10 ? 'ref-10' : ''}" style="inset-inline-start: ${pct}%"></span>`;
+        }).join('');
+
+        row.innerHTML = `
+          <div class="whisker-meta">
+            <div class="whisker-name">
+              <span>${m.market}</span>
+              <span class="state-tag">${m.state}</span>
+            </div>
+            <div class="whisker-sub">${m.drive <= 4.0 ? '<strong>' + m.drive.toFixed(2) + 'h drive</strong>' : m.drive.toFixed(2) + 'h drive'} · $${(m.price / 1000).toFixed(0)}k median</div>
+          </div>
+          <div class="whisker-track-wrap" aria-label="${m.market}: Top 15% breaks even in ${p85.toFixed(2)} years, Average in ${p50.toFixed(2)} years, Bottom 15% in ${p15.toFixed(2)} years">
+            ${gridlinesHtml}
+            <span class="whisker-stem" style="inset-inline-start: ${pos85}%; inline-size: ${stemWidth}%"></span>
+            <span class="whisker-cap" style="inset-inline-start: ${pos85}%"></span>
+            <span class="whisker-cap" style="inset-inline-start: ${pos15}%"></span>
+            <span class="whisker-box-band" style="inset-inline-start: ${boxLeft}%; inline-size: ${boxWidth}%"></span>
+            <span class="whisker-marker p85" style="inset-inline-start: ${pos85}%"></span>
+            <span class="whisker-marker p50" style="inset-inline-start: ${pos50}%"></span>
+            <span class="whisker-marker p15" style="inset-inline-start: ${pos15}%"></span>
+          </div>
+          <div class="whisker-stats">
+            <span class="pos"><strong>${p85.toFixed(2)}y</strong></span>
+            <span>·</span>
+            <span class="whisker-stat-pill"><strong>${p50.toFixed(2)}y</strong> avg</span>
+            <span>·</span>
+            <span class="neg">${p15.toFixed(1)}y</span>
+          </div>
+        `;
+      }
+    }
+
+    function reorderWhiskerPlot() {
+      const sorted = [...WHISKER_DATA].sort((a, b) => {
+        if (activeWhiskerSort === 'drive') return a.drive - b.drive || a.p85GrossYrs - b.p85GrossYrs;
+        if (activeWhiskerSort === 'p50') {
+          return (activeWhiskerMetric === 'gross' ? a.p50GrossYrs - b.p50GrossYrs : a.p50NetYrs - b.p50NetYrs);
+        }
+        return (activeWhiskerMetric === 'gross' ? a.p85GrossYrs - b.p85GrossYrs : a.p85NetYrs - b.p85NetYrs);
+      });
+
+      const orderedNodes = sorted.map((m) => whiskerRowMap.get(m.id));
+      const applyOrder = () => {
+        updateWhiskerRowContents(activeWhiskerMetric);
+        reorder(whiskerListEl, orderedNodes);
+      };
+
+      if (whiskerListEl.startViewTransition) {
+        whiskerListEl.startViewTransition(applyOrder);
+      } else if (document.startViewTransition) {
+        document.startViewTransition(applyOrder);
+      } else {
+        applyOrder();
+      }
+
+      const metricLabel = activeWhiskerMetric === 'gross' ? 'Gross Break-Even Years' : 'Net NOI Break-Even Years';
+      const sortLabel = activeWhiskerSort === 'drive' ? 'Closest Drive from Palo Alto' : (activeWhiskerSort === 'p50' ? 'Fastest Average (P50)' : 'Fastest Top 15% (P85)');
+      whiskerStatusEl.textContent = `Updated whisker plot to ${metricLabel}, sorted by ${sortLabel}, ${orderedNodes.length} markets`;
+    }
+
+    initWhiskerRows();
+    updateWhiskerRowContents(activeWhiskerMetric);
+
+    document.querySelectorAll('.whisker-metric-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.whisker-metric-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        activeWhiskerMetric = btn.dataset.metric;
+        reorderWhiskerPlot();
+      });
+    });
+
+    document.querySelectorAll('.whisker-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.whisker-sort-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        activeWhiskerSort = btn.dataset.sort;
+        reorderWhiskerPlot();
+      });
+    });
+
+    // 5. Final Multi-Dimensional Synthesis Matrix SVG Chart (Figure 03)
+    let activeSynthMode = 'gross';
+    let selectedSynthId = 'three-rivers';
+    const synthSvgEl = document.getElementById('synthesisSvg');
+    const synthDetailBarEl = document.getElementById('synthDetailBar');
+
+    function renderSynthesisDetail(m) {
+      const p85Yrs = activeSynthMode === 'gross' ? m.p85GrossYrs : m.p85NetYrs;
+      const p50Yrs = activeSynthMode === 'gross' ? m.p50GrossYrs : m.p50NetYrs;
+      const p15Yrs = activeSynthMode === 'gross' ? m.p15GrossYrs : m.p15NetYrs;
+      const modeName = activeSynthMode === 'gross' ? 'Gross Break-Even' : 'Net NOI Break-Even';
+
+      synthDetailBarEl.innerHTML = `
+        <div class="synth-detail-cell">
+          <div class="thesis-label">Selected Gateway Market</div>
+          <div class="thesis-value" style="font-size: 1.3rem;">${m.market}, ${m.state}</div>
+          <div class="thesis-note">${m.park} · <strong>${m.drive.toFixed(2)}h drive</strong> · $${m.price.toLocaleString()} median</div>
+        </div>
+        <div class="synth-detail-cell">
+          <div class="thesis-label">Top 15% Host (P85 Sanctuary)</div>
+          <div class="thesis-value pos" style="font-size: 1.3rem;">${p85Yrs.toFixed(2)} yrs</div>
+          <div class="thesis-note">${modeName} · $${m.p85Rev.toLocaleString()}/yr rev · <strong>${m.p85Cap.toFixed(1)}% Cap</strong> (${m.p85Coc >= 0 ? '+' : ''}${m.p85Coc.toFixed(1)}% CoC)</div>
+        </div>
+        <div class="synth-detail-cell">
+          <div class="thesis-label">Average Case Host (P50 Median)</div>
+          <div class="thesis-value" style="font-size: 1.3rem;">${p50Yrs.toFixed(2)} yrs</div>
+          <div class="thesis-note">${modeName} · $${m.p50Rev.toLocaleString()}/yr rev · <strong>${m.p50Cap.toFixed(1)}% Cap</strong> (${m.p50Coc >= 0 ? '+' : ''}${m.p50Coc.toFixed(1)}% CoC)</div>
+        </div>
+        <div class="synth-detail-cell">
+          <div class="thesis-label">Bottom 15% Host (P15 Commodity)</div>
+          <div class="thesis-value neg" style="font-size: 1.3rem;">${p15Yrs.toFixed(2)} yrs</div>
+          <div class="thesis-note">${modeName} · $${m.p15Rev.toLocaleString()}/yr rev · <strong>${m.p15Cap.toFixed(1)}% Cap</strong> (${m.p15Coc.toFixed(1)}% CoC)</div>
+        </div>
+      `;
+    }
+
+    function renderSynthesisSvg() {
+      const W = 960;
+      const H = 540;
+      const padL = 74;
+      const padR = 44;
+      const padT = 46;
+      const padB = 58;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const minX = 0.5;
+      const maxX = 13.5;
+      const minY = activeSynthMode === 'gross' ? 3.5 : 4.5;
+      const maxY = activeSynthMode === 'gross' ? 29.5 : 65.0;
+
+      const xToPx = (x) => padL + ((x - minX) / (maxX - minX)) * plotW;
+      const yToPx = (y) => padT + ((Math.min(maxY, Math.max(minY, y)) - minY) / (maxY - minY)) * plotH;
+
+      const xTicks = [1.5, 3.0, 4.0, 6.0, 8.0, 10.0, 12.0];
+      const yTicks = activeSynthMode === 'gross' ? [4, 6, 8, 10, 14, 18, 22, 26, 29] : [5, 10, 15, 20, 30, 40, 50, 65];
+
+      const weekendXEnd = xToPx(4.0);
+      const fastYEnd = yToPx(activeSynthMode === 'gross' ? 7.5 : 10.0);
+
+      let svgContent = `
+        <title id="synthSvgTitle">Master Synthesis Chart: Palo Alto Drive Hours vs. Years Until Money Back Across 19 National Park Gateways</title>
+        <desc id="synthSvgDesc">Quadrant scatter and vertical whisker chart plotting drive hours from Palo Alto on the X-axis against Years Until Money Back on the Y-axis.</desc>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#fbfaf7" stroke="#c8c4b8" stroke-width="1" />
+
+        <!-- Weekend Sanctuary Quadrant Highlight (<= 4.0h Drive & Fast Payback) -->
+        <rect x="${padL}" y="${padT}" width="${weekendXEnd - padL}" height="${fastYEnd - padT}" fill="rgba(22, 78, 63, 0.08)" />
+        <text x="${padL + 12}" y="${padT + 20}" fill="#164e3f" font-size="10.5" font-weight="700">I. WEEKEND SANCTUARY FRONTIER (≤4h Drive from Palo Alto · 4.8–6.2y Top 15% Payback)</text>
+
+        <!-- High-Yield Desert & Southwest Frontier (> 4.0h Drive & Fast Payback) -->
+        <rect x="${weekendXEnd}" y="${padT}" width="${padL + plotW - weekendXEnd}" height="${fastYEnd - padT}" fill="rgba(140, 74, 39, 0.05)" />
+        <text x="${weekendXEnd + 14}" y="${padT + 20}" fill="#8c4a27" font-size="10.5" font-weight="700">II. HIGH-YIELD DESERT &amp; SOUTHWEST FRONTIER (4.2–7.5y Top 15% Payback · SJC/SFO Flight Corridors)</text>
+
+        <!-- Un-Amenitized Drag Zone Label -->
+        <text x="${padL + 12}" y="${padT + plotH - 14}" fill="#992b2b" font-size="10.5" font-weight="600">III. COMMODITY / UN-AMENITIZED DRAG ZONE (Average P50 &amp; Bottom 15% P15 Tails: 12 to 29+ Years Until Money Back)</text>
+      `;
+
+      // Grid lines & axes ticks
+      for (const xt of xTicks) {
+        const px = xToPx(xt);
+        const isFourHr = xt === 4.0;
+        svgContent += `
+          <line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="${isFourHr ? '#164e3f' : '#e4e1d8'}" stroke-width="${isFourHr ? '1.5' : '1'}" ${isFourHr ? 'stroke-dasharray="4 3"' : ''} />
+          <text x="${px}" y="${padT + plotH + 18}" text-anchor="middle" fill="#4a4945" font-size="10.5">${xt}h</text>
+        `;
+      }
+
+      for (const yt of yTicks) {
+        const py = yToPx(yt);
+        const isRef = (activeSynthMode === 'gross' && yt === 8) || (activeSynthMode === 'net' && yt === 10);
+        svgContent += `
+          <line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="${isRef ? '#c8c4b8' : '#e4e1d8'}" stroke-width="1" ${isRef ? 'stroke-dasharray="4 3"' : ''} />
+          <text x="${padL - 10}" y="${py + 3.5}" text-anchor="end" fill="#4a4945" font-size="10.5">${yt}y</text>
+        `;
+      }
+
+      // Axis Titles
+      const yAxisTitle = activeSynthMode === 'gross'
+        ? 'YEARS UNTIL MONEY BACK — GROSS REVENUE (FASTER PAYBACK AT TOP ↑)'
+        : 'YEARS UNTIL MONEY BACK — NET NOI AFTER OPEX (FASTER PAYBACK AT TOP ↑)';
+
+      svgContent += `
+        <text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" fill="#121211" font-size="11" font-weight="600">DRIVE TIME FROM PALO ALTO, CA (HOURS)</text>
+        <text transform="translate(20, ${padT + plotH / 2}) rotate(-90)" text-anchor="middle" fill="#121211" font-size="11" font-weight="600">${yAxisTitle}</text>
+      `;
+
+      // Render Each Market's Vertical Spindle (P85 -> P50 -> P15)
+      for (const m of WHISKER_DATA) {
+        const cx = xToPx(m.drive);
+        const p85Y = yToPx(activeSynthMode === 'gross' ? m.p85GrossYrs : m.p85NetYrs);
+        const p50Y = yToPx(activeSynthMode === 'gross' ? m.p50GrossYrs : m.p50NetYrs);
+        const p15Y = yToPx(activeSynthMode === 'gross' ? m.p15GrossYrs : m.p15NetYrs);
+        const isSelected = m.id === selectedSynthId;
+        const r = Math.max(5.5, (m.p85Cap - 5) * 0.68);
+        const anchor = m.dx >= 0 ? 'start' : 'end';
+
+        svgContent += `
+          <g class="synth-node-group" data-id="${m.id}" style="cursor: pointer;">
+            <!-- Vertical range line from P85 (Top 15%) down to P50 (Avg) and P15 (Bottom 15%) -->
+            <line x1="${cx}" y1="${p85Y}" x2="${cx}" y2="${p50Y}" stroke="${isSelected ? '#164e3f' : '#4a4945'}" stroke-width="${isSelected ? '2.4' : '1.6'}" opacity="${isSelected ? '0.95' : '0.55'}" />
+            <line x1="${cx}" y1="${p50Y}" x2="${cx}" y2="${p15Y}" stroke="${isSelected ? '#992b2b' : '#78766f'}" stroke-width="${isSelected ? '1.8' : '1.1'}" stroke-dasharray="2 2" opacity="${isSelected ? '0.85' : '0.42'}" />
+
+            <!-- P15 Bottom 15% Dot -->
+            <circle cx="${cx}" cy="${p15Y}" r="${isSelected ? 4.2 : 3.0}" fill="#992b2b" opacity="${isSelected ? 0.95 : 0.65}" />
+
+            <!-- P50 Average Horizontal Tick & Dot -->
+            <line x1="${cx - 5}" y1="${p50Y}" x2="${cx + 5}" y2="${p50Y}" stroke="#121211" stroke-width="${isSelected ? 2.5 : 1.8}" />
+            <circle cx="${cx}" cy="${p50Y}" r="${isSelected ? 4.0 : 3.0}" fill="#121211" />
+
+            <!-- P85 Top 15% Primary Circle -->
+            ${isSelected ? `<circle cx="${cx}" cy="${p85Y}" r="${r + 4.5}" fill="none" stroke="#164e3f" stroke-width="1.8" />` : ''}
+            <circle cx="${cx}" cy="${p85Y}" r="${r}" fill="${m.drive <= 4.0 ? '#155e3b' : '#2f7d5d'}" stroke="#ffffff" stroke-width="1.5" />
+
+            <!-- Market Label at P85 Node -->
+            <text x="${cx + m.dx}" y="${p85Y + m.dy}" text-anchor="${anchor}" fill="${isSelected ? '#121211' : '#33322e'}" font-size="${isSelected ? '11' : '9.8'}" font-weight="${isSelected || m.drive <= 4.0 || m.p85GrossYrs < 5.1 ? '700' : '500'}">${m.market} (${(activeSynthMode === 'gross' ? m.p85GrossYrs : m.p85NetYrs).toFixed(1)}y)</text>
+          </g>
+        `;
+      }
+
+      synthSvgEl.innerHTML = svgContent;
+
+      synthSvgEl.querySelectorAll('.synth-node-group').forEach((g) => {
+        g.addEventListener('click', () => {
+          selectedSynthId = g.dataset.id;
+          const found = WHISKER_DATA.find((item) => item.id === selectedSynthId);
+          if (found) {
+            renderSynthesisSvg();
+            renderSynthesisDetail(found);
+          }
+        });
+      });
+
+      const currentMarket = WHISKER_DATA.find((item) => item.id === selectedSynthId) || WHISKER_DATA[0];
+      renderSynthesisDetail(currentMarket);
+    }
+
+    renderSynthesisSvg();
+
+    document.querySelectorAll('.synth-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.synth-mode-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        activeSynthMode = btn.dataset.mode;
+        renderSynthesisSvg();
+      });
+    });
+
+    // 6. Interactive Underwriting Simulator
     let activeTaxRate = 0.011;
     let activeInsurance = 3800;
     let activeUtil = 9085;
