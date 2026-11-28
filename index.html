@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Note 01: The Architecture of a Self-Sustaining Sanctuary — National Park STR Research</title>
+  <style>
+    :root {
+      --bg-canvas: #fbfaf7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --bg-highlight: #eef3f0;
+      --ink-primary: #121211;
+      --ink-secondary: #4a4945;
+      --ink-muted: #78766f;
+      --border-hairline: #e4e1d8;
+      --border-strong: #c8c4b8;
+      --accent-primary: #164e3f;
+      --accent-warm: #8c4a27;
+      --positive: #155e3b;
+      --negative: #992b2b;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Newsreader", "Iowan Old Style", "Apple Garamond", Baskerville, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      line-height: 1.68;
+      text-align: start;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Minimalist Top Navigation (pi.website inspired) */
+    .site-nav {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 30;
+      background: rgba(251, 250, 247, 0.92);
+      backdrop-filter: blur(10px);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    .nav-inner {
+      max-width: 74rem;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-symbol {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.25rem;
+    }
+
+    /* Editorial Single-Column Prose + Wide Figure Breakouts */
+    .article-shell {
+      padding: 3.5rem 1.5rem 6rem;
+    }
+
+    .prose-col {
+      max-width: 64ch;
+      margin: 0 auto;
+    }
+
+    .wide-col {
+      max-width: 74rem;
+      margin: 2.75rem auto;
+    }
+
+    .meta-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-block-end: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.35rem + 2.4vw, 3.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      margin: 0 0 1.25rem;
+      text-wrap: balance;
+    }
+
+    .lead-dek {
+      font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.32rem);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin-block-end: 2rem;
+      text-wrap: pretty;
+    }
+
+    .author-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-block: 1rem;
+      border-block: 1px solid var(--border-hairline);
+      margin-block-end: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.1rem);
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      font-weight: 500;
+      margin: 3.25rem 0 1rem;
+      padding-block-start: 1.5rem;
+      border-block-start: 1px solid var(--border-hairline);
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      line-height: 1.35;
+      font-weight: 600;
+      margin: 2rem 0 0.6rem;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0 0 1.35rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    p strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    blockquote.editorial-quote {
+      margin: 2rem 0;
+      padding: 1.25rem 1.5rem;
+      border-inline-start: 2px solid var(--accent-primary);
+      background: var(--bg-subtle);
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      text-wrap: pretty;
+    }
+
+    .blockquote-caption {
+      display: block;
+      margin-block-start: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-style: normal;
+    }
+
+    /* Technical Figure Boxes */
+    figure.research-figure {
+      margin: 2.5rem 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 1.5rem;
+    }
+
+    .figure-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-block-end: 1.25rem;
+      padding-block-end: 0.85rem;
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    .figure-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .figure-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--ink-primary);
+    }
+
+    figcaption {
+      margin-block-start: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* Key Thesis Metrics Grid */
+    .thesis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+      margin: 2rem 0;
+    }
+
+    .thesis-cell {
+      background: var(--bg-surface);
+      padding: 1.25rem;
+    }
+
+    .thesis-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-block-end: 0.35rem;
+    }
+
+    .thesis-value {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .thesis-note {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-block-start: 0.35rem;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-block-end: 1rem;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-btn {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      padding: 0.4rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn:focus-visible {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      border-color: var(--ink-primary);
+    }
+
+    /* Accessible Sortable & Sticky Responsive Data Table */
+    .visually-hidden {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(640px, 82vh);
+      container-type: inline-size;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    table {
+      width: 100%;
+      min-inline-size: 980px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.85rem;
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 3;
+      background: var(--bg-subtle);
+    }
+
+    th,
+    td {
+      padding: 0.7rem 0.9rem;
+      border-block-end: 1px solid var(--border-hairline);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      text-wrap: balance;
+      white-space: nowrap;
+    }
+
+    thead th:has(> button) {
+      padding: 0;
+    }
+
+    thead th > button {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      inline-size: 100%;
+      min-block-size: 2.5rem;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+    }
+
+    thead th[data-type="number"] > button {
+      justify-content: flex-end;
+    }
+
+    thead th > button:hover {
+      color: var(--ink-primary);
+      background: rgba(18, 18, 17, 0.04);
+    }
+
+    thead th > button:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: -2px;
+    }
+
+    .sort-icon {
+      display: inline-block;
+      font-size: 0.7rem;
+      opacity: 0.35;
+    }
+
+    thead th[aria-sort="ascending"] .sort-icon::after {
+      content: "▲";
+    }
+
+    thead th[aria-sort="descending"] .sort-icon::after {
+      content: "▼";
+    }
+
+    thead th:not([aria-sort]) .sort-icon::after {
+      content: "↕";
+    }
+
+    thead th[aria-sort] .sort-icon {
+      opacity: 1;
+      color: var(--accent-primary);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--bg-surface);
+      font-weight: 600;
+      color: var(--ink-primary);
+      border-inline-end: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+      background-color: var(--bg-highlight);
+    }
+
+    .num {
+      text-align: end;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pos {
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    .neg {
+      color: var(--negative);
+      font-weight: 600;
+    }
+
+    .state-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+    }
+
+    .listing-link {
+      color: var(--accent-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.2rem;
+      font-weight: 600;
+    }
+
+    .listing-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Underwriting Calculator (Editorial Style) */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .calc-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      background: var(--bg-subtle);
+      padding: 1.35rem;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-row label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .field-row select,
+    .field-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+    }
+
+    .field-row select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.55rem 0.7rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .calc-card {
+      background: var(--bg-surface);
+      padding: 1.15rem;
+    }
+
+    /* Formula Block */
+    pre.formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    footer.site-footer {
+      border-block-start: 1px solid var(--border-hairline);
+      padding: 2.5rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-symbol">π⌂</span>
+        <span>Sanctuary Capital · Field Notes</span>
+      </a>
+      <nav class="nav-links" aria-label="Article sections">
+        <a href="#thesis">01. The Dream</a>
+        <a href="#markets">02. 19-Market Index</a>
+        <a href="#case-study">03. 29 Palms Case Study</a>
+        <a href="#simulator">04. Underwriting Model</a>
+        <a href="#roadmap">05. Acquisition Plan</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="article-shell">
+    <!-- Hero / Monograph Header -->
+    <article class="prose-col">
+      <div class="meta-eyebrow">
+        <span>Research Monograph 01</span>
+        <span>·</span>
+        <span>Palo Alto, California</span>
+        <span>·</span>
+        <time datetime="2026-11-27">November 2026</time>
+      </div>
+
+      <h1>The Architecture of a Self-Sustaining Sanctuary: Owning a National Park Home</h1>
+
+      <p class="lead-dek">
+        A quantitative and architectural study on acquiring our first short-term rental sanctuary within reach of Palo Alto—evaluating 19 National Park and California destination gateways by purchase price, trailing host revenue, amenity CapEx, and true years to break even.
+      </p>
+
+      <div class="author-bar">
+        <span>Base Point: Palo Alto, CA (Silicon Valley)</span>
+        <span>Scope: CA · UT · AZ Gateways (N = 19 Markets)</span>
+      </div>
+
+      <section id="thesis">
+        <p>
+          The dream of owning a retreat outside the city—a minimalist cabin framed by giant sequoias, a stargazing desert house bordering Joshua Tree, or an alpine timber home near Yosemite and Tahoe—often stalls on a single question: <strong>can the place we love also carry its own weight financially?</strong>
+        </p>
+        <p>
+          Most buyers approach vacation homes from one of two extremes. Either they buy purely with emotion and absorb tens of thousands of dollars in annual carrying costs, or they chase cheap properties on a spreadsheet that sit vacant half the year. Our thesis is that <strong>hospitality design and financial yield are the exact same variable</strong>. In National Park gateways, travelers do not book a commodity bedroom; they book an experience with the landscape—a skylight over the bed, a heated pool in the Mojave summer, or a hot tub on five private dark-sky acres.
+        </p>
+
+        <blockquote class="editorial-quote">
+          “In desert and mountain gateway markets, fixed operating costs punish un-amenitized homes. An extra $30,000 in thoughtful outdoor hospitality—a pool, hot tub, fire pit, and stargazing deck—cuts the break-even timeline of a home nearly in half.”
+          <span class="blockquote-caption">— Key Empirical Finding from the Twentynine Palms Bedroom-Normalized Study</span>
+        </blockquote>
+      </section>
+    </article>
+
+    <!-- Figure 1: Top-Level Benchmark Highlights -->
+    <div class="wide-col">
+      <div class="thesis-grid" aria-label="Core benchmark findings">
+        <div class="thesis-cell">
+          <div class="thesis-label">Best Weekend Drive (3.75h)</div>
+          <div class="thesis-value">Three Rivers, CA</div>
+          <div class="thesis-note">Sequoia NP Gate · $535k median price · $96.5k top-quartile rev · <strong>13.1% Net Cap Rate</strong></div>
+        </div>
+        <div class="thesis-cell">
+          <div class="thesis-label">Fastest Gross Break-Even</div>
+          <div class="thesis-value">4.85 – 5.21 yrs</div>
+          <div class="thesis-note">Twentynine Palms, CA · $330k–$365k basis · $68k–$70k top-quartile rev · <strong>+27.7% Cash-on-Cash</strong></div>
+        </div>
+        <div class="thesis-cell">
+          <div class="thesis-label">Closest Yosemite Gate (3.25h)</div>
+          <div class="thesis-value">Oakhurst / Bass Lake</div>
+          <div class="thesis-note">Yosemite South Gate · $585k median price · $98.0k top-quartile rev · <strong>12.0% Net Cap Rate</strong></div>
+        </div>
+        <div class="thesis-cell">
+          <div class="thesis-label">Best Out-of-State Preemption</div>
+          <div class="thesis-value">Williams & Cottonwood, AZ</div>
+          <div class="thesis-note">Protected by AZ SB 1168 · $440k–$535k price · <strong>10.6%–11.0% Net Cap Rate</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <article class="prose-col">
+      <h2>01. Mapping the Trade-Off: Drive Time from Palo Alto vs. Yield</h2>
+      <p>
+        Starting from <strong>Palo Alto</strong> defines three distinct investment rings. The first ring is the <strong>1.5-to-3.75-hour Northern & Central California weekend radius</strong>: Napa Valley (1.5h), Mariposa (3.0h), Oakhurst/Bass Lake (3.25h), North Lake Tahoe (3.5h), South Lake Tahoe (3.75h), and Three Rivers / Sequoia National Park (3.75h). These are properties we can drive to on a Friday afternoon after work.
+      </p>
+      <p>
+        The second ring is the <strong>Southern California Mojave Desert corridor</strong> (Yucca Valley, Joshua Tree, and Twentynine Palms at 7.25–7.75 hours by car, or a 90-minute nonstop flight from SJC/SFO into Palm Springs). Because acquisition costs in Twentynine Palms and Joshua Tree sit between <strong>$330,000 and $435,000</strong> while drawing year-round drive-to tourism from 22 million Southern California residents, they deliver the highest percentage cap rates (<strong>14.2%–14.8%</strong>) and fastest break-even timelines in the West.
+      </p>
+      <p>
+        The third ring spans the <strong>Southwest National Park hubs in Utah and Arizona</strong> (Zion/Hurricane, Bryce/Panguitch, Kanab, Moab, Grand Canyon/Williams, Cottonwood, Sedona, and Page)—accessible via direct flights from SJC/SFO to Las Vegas (`LAS`) or Phoenix (`PHX`).
+      </p>
+    </article>
+
+    <!-- Figure 2: Complete 19-Market Sortable Data Table -->
+    <section id="markets" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 01 · Cross-Market Empirical Index</div>
+            <div class="figure-title">19 National Park & California Destination Gateways (Click Any Column Header to Sort)</div>
+          </div>
+          <div class="filter-bar">
+            <div class="pill-group" role="group" aria-label="Filter markets by region">
+              <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">All 19 Markets</button>
+              <button type="button" class="filter-btn" data-filter="WEEKEND" aria-pressed="false">≤ 4h Drive from Palo Alto</button>
+              <button type="button" class="filter-btn" data-filter="CA" aria-pressed="false">California (9)</button>
+              <button type="button" class="filter-btn" data-filter="AZ" aria-pressed="false">Arizona (5)</button>
+              <button type="button" class="filter-btn" data-filter="UT" aria-pressed="false">Utah (5)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="market-sort-status" role="status" class="visually-hidden"></div>
+
+        <div tabindex="0" role="region" aria-labelledby="market-table-caption" class="table-wrapper">
+          <table id="market-table">
+            <caption id="market-table-caption">
+              Underwriting basis: 20% down payment, 30-year fixed mortgage at 6.50% APR, 3% closing costs, $25,000 upfront amenity/furnishing reserve. Gross Break-Even = Home Price ÷ Annual Revenue. Net NOI Break-Even = Home Price ÷ Net Operating Income.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Market</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">State</th>
+                <th scope="col">Gateway / Destination</th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Palo Alto Drive</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Home Price</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Avg Rev</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top-Quartile Rev</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top Gross Yield</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Gross Break-Even</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number" aria-sort="descending">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top Cap Rate</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Net NOI Break-Even</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top Cash-on-Cash</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">Reg Risk</th>
+              </tr>
+            </thead>
+            <tbody id="market-tbody">
+              <tr data-state="CA" data-drive="7.75">
+                <th scope="row" data-value="Twentynine Palms">Twentynine Palms</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Joshua Tree NP (North Gate)</td>
+                <td class="num" data-value="7.75">7.75h (495 mi)</td>
+                <td class="num" data-value="330000">$330,000</td>
+                <td class="num" data-value="45200">$45,200</td>
+                <td class="num" data-value="68000">$68,000</td>
+                <td class="num" data-value="20.61">20.6%</td>
+                <td class="num" data-value="4.85"><strong>4.85 yrs</strong> (7.30 avg)</td>
+                <td class="num pos" data-value="14.77">14.8%</td>
+                <td class="num" data-value="6.77">6.77 yrs</td>
+                <td class="num pos" data-value="28.46">+28.5%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="7.5">
+                <th scope="row" data-value="Joshua Tree">Joshua Tree</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Joshua Tree NP (West Gate)</td>
+                <td class="num" data-value="7.5">7.50h (480 mi)</td>
+                <td class="num" data-value="435000">$435,000</td>
+                <td class="num" data-value="56600">$56,600</td>
+                <td class="num" data-value="84500">$84,500</td>
+                <td class="num" data-value="19.43">19.4%</td>
+                <td class="num" data-value="5.15"><strong>5.15 yrs</strong> (7.69 avg)</td>
+                <td class="num pos" data-value="14.21">14.2%</td>
+                <td class="num" data-value="7.04">7.04 yrs</td>
+                <td class="num pos" data-value="28.33">+28.3%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.75">
+                <th scope="row" data-value="Three Rivers">Three Rivers</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Sequoia &amp; Kings Canyon NP</td>
+                <td class="num" data-value="3.75"><strong>3.75h (230 mi)</strong></td>
+                <td class="num" data-value="535000">$535,000</td>
+                <td class="num" data-value="67200">$67,200</td>
+                <td class="num" data-value="96500">$96,500</td>
+                <td class="num" data-value="18.04">18.0%</td>
+                <td class="num" data-value="5.54"><strong>5.54 yrs</strong> (7.96 avg)</td>
+                <td class="num pos" data-value="13.09">13.1%</td>
+                <td class="num" data-value="7.64">7.64 yrs</td>
+                <td class="num pos" data-value="25.36">+25.4%</td>
+                <td>Low-Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="7.25">
+                <th scope="row" data-value="Yucca Valley">Yucca Valley</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Joshua Tree NP (West Corridor)</td>
+                <td class="num" data-value="7.25">7.25h (470 mi)</td>
+                <td class="num" data-value="475000">$475,000</td>
+                <td class="num" data-value="56800">$56,800</td>
+                <td class="num" data-value="82000">$82,000</td>
+                <td class="num" data-value="17.26">17.3%</td>
+                <td class="num" data-value="5.79"><strong>5.79 yrs</strong> (8.36 avg)</td>
+                <td class="num pos" data-value="12.39">12.4%</td>
+                <td class="num" data-value="8.07">8.07 yrs</td>
+                <td class="num pos" data-value="22.37">+22.4%</td>
+                <td>Moderate-High</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.25">
+                <th scope="row" data-value="Oakhurst / Bass Lake">Oakhurst / Bass Lake</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Yosemite NP (South Gate)</td>
+                <td class="num" data-value="3.25"><strong>3.25h (185 mi)</strong></td>
+                <td class="num" data-value="585000">$585,000</td>
+                <td class="num" data-value="54500">$54,500</td>
+                <td class="num" data-value="98000">$98,000</td>
+                <td class="num" data-value="16.75">16.8%</td>
+                <td class="num" data-value="5.97"><strong>5.97 yrs</strong> (10.73 avg)</td>
+                <td class="num pos" data-value="11.95">12.0%</td>
+                <td class="num" data-value="8.37">8.37 yrs</td>
+                <td class="num pos" data-value="21.57">+21.6%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="AZ" data-drive="10.75">
+                <th scope="row" data-value="Cottonwood">Cottonwood</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Verde Valley / Sedona Overflow</td>
+                <td class="num" data-value="10.75">10.75h (700 mi)</td>
+                <td class="num" data-value="535000">$535,000</td>
+                <td class="num" data-value="38100">$38,100</td>
+                <td class="num" data-value="78000">$78,000</td>
+                <td class="num" data-value="14.58">14.6%</td>
+                <td class="num" data-value="6.86"><strong>6.86 yrs</strong> (14.04 avg)</td>
+                <td class="num pos" data-value="10.96">11.0%</td>
+                <td class="num" data-value="9.13">9.13 yrs</td>
+                <td class="num pos" data-value="17.66">+17.7%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="AZ" data-drive="10.25">
+                <th scope="row" data-value="Williams">Williams</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Grand Canyon NP (South Rim)</td>
+                <td class="num" data-value="10.25">10.25h (675 mi)</td>
+                <td class="num" data-value="440000">$440,000</td>
+                <td class="num" data-value="40500">$40,500</td>
+                <td class="num" data-value="64000">$64,000</td>
+                <td class="num" data-value="14.55">14.6%</td>
+                <td class="num" data-value="6.88"><strong>6.88 yrs</strong> (10.86 avg)</td>
+                <td class="num pos" data-value="10.57">10.6%</td>
+                <td class="num" data-value="9.46">9.46 yrs</td>
+                <td class="num pos" data-value="15.69">+15.7%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="CA" data-drive="1.5">
+                <th scope="row" data-value="Napa Valley">Napa Valley (Napa / Calistoga)</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Napa Valley Wine Country</td>
+                <td class="num" data-value="1.5"><strong>1.50h (85 mi)</strong></td>
+                <td class="num" data-value="900000">$900,000</td>
+                <td class="num" data-value="68000">$68,000</td>
+                <td class="num" data-value="125000">$125,000</td>
+                <td class="num" data-value="13.89">13.9%</td>
+                <td class="num" data-value="7.20"><strong>7.20 yrs</strong> (13.24 avg)</td>
+                <td class="num pos" data-value="10.17">10.2%</td>
+                <td class="num" data-value="9.83">9.83 yrs</td>
+                <td class="num pos" data-value="15.92">+15.9%</td>
+                <td>Severe</td>
+              </tr>
+              <tr data-state="UT" data-drive="9.75">
+                <th scope="row" data-value="Hurricane (Zion)">Hurricane (Zion Gateway)</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Zion National Park Resort Zone</td>
+                <td class="num" data-value="9.75">9.75h (635 mi)</td>
+                <td class="num" data-value="710000">$710,000</td>
+                <td class="num" data-value="55400">$55,400</td>
+                <td class="num" data-value="95000">$95,000</td>
+                <td class="num" data-value="13.38">13.4%</td>
+                <td class="num" data-value="7.47"><strong>7.47 yrs</strong> (12.82 avg)</td>
+                <td class="num pos" data-value="10.14">10.1%</td>
+                <td class="num" data-value="9.86">9.86 yrs</td>
+                <td class="num pos" data-value="15.35">+15.4%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="UT" data-drive="10.5">
+                <th scope="row" data-value="Panguitch">Panguitch / Bryce Gateway</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Bryce Canyon National Park</td>
+                <td class="num" data-value="10.5">10.50h (690 mi)</td>
+                <td class="num" data-value="345000">$345,000</td>
+                <td class="num" data-value="30600">$30,600</td>
+                <td class="num" data-value="48500">$48,500</td>
+                <td class="num" data-value="14.06">14.1%</td>
+                <td class="num" data-value="7.11"><strong>7.11 yrs</strong> (11.27 avg)</td>
+                <td class="num pos" data-value="9.84">9.8%</td>
+                <td class="num" data-value="10.16">10.16 yrs</td>
+                <td class="num pos" data-value="12.47">+12.5%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.0">
+                <th scope="row" data-value="Mariposa">Mariposa</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Yosemite NP (Hwy 140 All-Weather)</td>
+                <td class="num" data-value="3.0"><strong>3.00h (165 mi)</strong></td>
+                <td class="num" data-value="518000">$518,000</td>
+                <td class="num" data-value="47100">$47,100</td>
+                <td class="num" data-value="74000">$74,000</td>
+                <td class="num" data-value="14.29">14.3%</td>
+                <td class="num" data-value="7.00"><strong>7.00 yrs</strong> (11.00 avg)</td>
+                <td class="num pos" data-value="9.61">9.6%</td>
+                <td class="num" data-value="10.41">10.41 yrs</td>
+                <td class="num pos" data-value="12.73">+12.7%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="AZ" data-drive="11.5">
+                <th scope="row" data-value="Page">Page</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Lake Powell &amp; Antelope Canyon</td>
+                <td class="num" data-value="11.5">11.50h (755 mi)</td>
+                <td class="num" data-value="410000">$410,000</td>
+                <td class="num" data-value="34600">$34,600</td>
+                <td class="num" data-value="54000">$54,000</td>
+                <td class="num" data-value="13.17">13.2%</td>
+                <td class="num" data-value="7.59"><strong>7.59 yrs</strong> (11.85 avg)</td>
+                <td class="num pos" data-value="9.22">9.2%</td>
+                <td class="num" data-value="10.84">10.84 yrs</td>
+                <td class="num pos" data-value="10.84">+10.8%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="UT" data-drive="12.5">
+                <th scope="row" data-value="Moab">Moab</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Arches &amp; Canyonlands NP</td>
+                <td class="num" data-value="12.5">12.50h (840 mi)</td>
+                <td class="num" data-value="750000">$750,000</td>
+                <td class="num" data-value="55100">$55,100</td>
+                <td class="num" data-value="89000">$89,000</td>
+                <td class="num" data-value="11.87">11.9%</td>
+                <td class="num" data-value="8.43"><strong>8.43 yrs</strong> (13.61 avg)</td>
+                <td class="num pos" data-value="8.86">8.9%</td>
+                <td class="num" data-value="11.28">11.28 yrs</td>
+                <td class="num pos" data-value="10.61">+10.6%</td>
+                <td>Severe</td>
+              </tr>
+              <tr data-state="UT" data-drive="10.5">
+                <th scope="row" data-value="Kanab">Kanab</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Zion, Bryce &amp; North Rim Hub</td>
+                <td class="num" data-value="10.5">10.50h (685 mi)</td>
+                <td class="num" data-value="415000">$415,000</td>
+                <td class="num" data-value="31900">$31,900</td>
+                <td class="num" data-value="52000">$52,000</td>
+                <td class="num" data-value="12.53">12.5%</td>
+                <td class="num" data-value="7.98"><strong>7.98 yrs</strong> (13.01 avg)</td>
+                <td class="num pos" data-value="8.79">8.8%</td>
+                <td class="num" data-value="11.37">11.37 yrs</td>
+                <td class="num pos" data-value="9.39">+9.4%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="AZ" data-drive="11.0">
+                <th scope="row" data-value="Sedona">Sedona</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Red Rock &amp; Grand Canyon South</td>
+                <td class="num" data-value="11.0">11.00h (715 mi)</td>
+                <td class="num" data-value="925000">$925,000</td>
+                <td class="num" data-value="63400">$63,400</td>
+                <td class="num" data-value="108000">$108,000</td>
+                <td class="num" data-value="11.68">11.7%</td>
+                <td class="num" data-value="8.56"><strong>8.56 yrs</strong> (14.59 avg)</td>
+                <td class="num pos" data-value="8.74">8.7%</td>
+                <td class="num" data-value="11.44">11.44 yrs</td>
+                <td class="num pos" data-value="10.42">+10.4%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.75">
+                <th scope="row" data-value="South Lake Tahoe">South Lake Tahoe</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Lake Tahoe Basin (South Shore)</td>
+                <td class="num" data-value="3.75"><strong>3.75h (220 mi)</strong></td>
+                <td class="num" data-value="950000">$950,000</td>
+                <td class="num" data-value="74000">$74,000</td>
+                <td class="num" data-value="118000">$118,000</td>
+                <td class="num" data-value="12.42">12.4%</td>
+                <td class="num" data-value="8.05"><strong>8.05 yrs</strong> (12.84 avg)</td>
+                <td class="num pos" data-value="8.69">8.7%</td>
+                <td class="num" data-value="11.51">11.51 yrs</td>
+                <td class="num pos" data-value="10.22">+10.2%</td>
+                <td>High</td>
+              </tr>
+              <tr data-state="AZ" data-drive="10.75">
+                <th scope="row" data-value="Flagstaff">Flagstaff</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Grand Canyon &amp; Snowbowl Ski</td>
+                <td class="num" data-value="10.75">10.75h (705 mi)</td>
+                <td class="num" data-value="650000">$650,000</td>
+                <td class="num" data-value="46900">$46,900</td>
+                <td class="num" data-value="75000">$75,000</td>
+                <td class="num" data-value="11.54">11.5%</td>
+                <td class="num" data-value="8.67"><strong>8.67 yrs</strong> (13.86 avg)</td>
+                <td class="num pos" data-value="8.30">8.3%</td>
+                <td class="num" data-value="12.04">12.04 yrs</td>
+                <td class="num pos" data-value="8.32">+8.3%</td>
+                <td>Low-Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.5">
+                <th scope="row" data-value="North Lake Tahoe / Tahoe City">North Lake Tahoe / Tahoe City</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Palisades Tahoe / Northstar (Placer)</td>
+                <td class="num" data-value="3.5"><strong>3.50h (215 mi)</strong></td>
+                <td class="num" data-value="1250000">$1,250,000</td>
+                <td class="num" data-value="81000">$81,000</td>
+                <td class="num" data-value="132000">$132,000</td>
+                <td class="num" data-value="10.56">10.6%</td>
+                <td class="num" data-value="9.47"><strong>9.47 yrs</strong> (15.43 avg)</td>
+                <td class="num pos" data-value="7.28">7.3%</td>
+                <td class="num" data-value="13.74">13.74 yrs</td>
+                <td class="num pos" data-value="4.84">+4.8%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="UT" data-drive="9.8">
+                <th scope="row" data-value="La Verkin">La Verkin</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Zion NP (20-Min Basecamp)</td>
+                <td class="num" data-value="9.8">9.80h (640 mi)</td>
+                <td class="num" data-value="585000">$585,000</td>
+                <td class="num" data-value="34700">$34,700</td>
+                <td class="num" data-value="58000">$58,000</td>
+                <td class="num" data-value="9.91">9.9%</td>
+                <td class="num" data-value="10.09"><strong>10.09 yrs</strong> (16.86 avg)</td>
+                <td class="num pos" data-value="6.88">6.9%</td>
+                <td class="num" data-value="14.54">14.54 yrs</td>
+                <td class="num pos" data-value="2.98">+3.0%</td>
+                <td>Moderate</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>
+          Data Sources: AirDNA &amp; Rabbu trailing-12-month active whole-home benchmarks (2025–2026), Zillow ZHVI / Redfin median acquisition values, and county tax collector schedules (CA ~1.08%–1.15%, AZ ~0.60%–0.65%, UT ~0.55%–0.58%).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 3: Twentynine Palms Live Listing Case Study (Normalized by Bedroom Tier) -->
+    <article class="prose-col">
+      <h2>02. Empirical Case Study: Why Architecture &amp; Water Amenities Beat Cheap Purchase Prices</h2>
+      <p>
+        A common objection when comparing top-performing short-term rentals against low-earning listings is that <strong>the initial investment is different</strong>: a 3-bedroom pool retreat costs more than twice as much to buy as a 1-bedroom rustic homestead cabin.
+      </p>
+      <p>
+        To test whether cheap, un-amenitized cabins actually produce a better return per dollar invested, we pulled <strong>live Airbnb listings in Twentynine Palms, CA (ZIP 92277 — Joshua Tree North Entrance)</strong> and normalized every single one by its specific bedroom-tier purchase price and amenity setup CapEx.
+      </p>
+    </article>
+
+    <section id="case-study" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 02 · Price-Adjusted &amp; Bedroom-Normalized Live Listings</div>
+            <div class="figure-title">Twentynine Palms, CA — Live Airbnb Yield &amp; Break-Even Proof Across 1BR, 2BR, and 3BR Tiers</div>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="case-study-caption" class="table-wrapper">
+          <table>
+            <caption id="case-study-caption">
+              Click any property title to open the live Airbnb listing. Gross Break-Even = Est. Home Price ÷ Est. Annual Revenue (All-In Basis shown in parentheses). Net NOI Break-Even = Est. Home Price ÷ Net NOI after all operating expenses.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Tier &amp; Live Airbnb Listing</th>
+                <th scope="col">Layout</th>
+                <th scope="col" class="num">Est. Home Price</th>
+                <th scope="col" class="num">Setup CapEx</th>
+                <th scope="col" class="num">All-In Basis</th>
+                <th scope="col" class="num">Annual Rev</th>
+                <th scope="col" class="num">Gross Yield</th>
+                <th scope="col" class="num">Gross Break-Even (Price / All-In)</th>
+                <th scope="col" class="num">Net NOI</th>
+                <th scope="col" class="num">Net Cap Rate (Price / All-In)</th>
+                <th scope="col" class="num">Net NOI Break-Even</th>
+                <th scope="col" class="num">Net Cash Flow</th>
+                <th scope="col" class="num">Cash-on-Cash</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  Top #1: <a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a>
+                </th>
+                <td>1 BR Brutalist + Skylight + Pool</td>
+                <td class="num">$365,000</td>
+                <td class="num">$20,000</td>
+                <td class="num">$385,000</td>
+                <td class="num"><strong>$70,000</strong></td>
+                <td class="num pos">19.18%</td>
+                <td class="num"><strong>5.21 yrs</strong> (5.50 yrs)</td>
+                <td class="num">$50,902</td>
+                <td class="num pos">13.95% / 13.22%</td>
+                <td class="num"><strong>7.17 yrs</strong></td>
+                <td class="num pos">+$28,754</td>
+                <td class="num pos">+27.66%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Top #2: <a class="listing-link" href="https://www.airbnb.com/rooms/764523010115948510" target="_blank" rel="noopener">Infinite Stars House</a>
+                </th>
+                <td>3 BR + Heated Pool + Spa + Game Rm</td>
+                <td class="num">$435,000</td>
+                <td class="num">$30,000</td>
+                <td class="num">$465,000</td>
+                <td class="num"><strong>$78,000</strong></td>
+                <td class="num pos">17.93%</td>
+                <td class="num"><strong>5.58 yrs</strong> (5.96 yrs)</td>
+                <td class="num">$55,657</td>
+                <td class="num pos">12.79% / 11.97%</td>
+                <td class="num"><strong>7.82 yrs</strong></td>
+                <td class="num pos">+$29,262</td>
+                <td class="num pos">+22.50%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Top #3: <a class="listing-link" href="https://www.airbnb.com/rooms/1041385251245634125" target="_blank" rel="noopener">The 30th Palm</a>
+                </th>
+                <td>3+ BR 5-Acre Ranch + Pool + Theater</td>
+                <td class="num">$525,000</td>
+                <td class="num">$35,000</td>
+                <td class="num">$560,000</td>
+                <td class="num"><strong>$80,000</strong></td>
+                <td class="num pos">15.24%</td>
+                <td class="num"><strong>6.56 yrs</strong> (7.00 yrs)</td>
+                <td class="num">$55,362</td>
+                <td class="num pos">10.55% / 9.89%</td>
+                <td class="num"><strong>9.48 yrs</strong></td>
+                <td class="num pos">+$23,506</td>
+                <td class="num pos">+15.09%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Mid-Tier 3BR: <a class="listing-link" href="https://www.airbnb.com/rooms/51250984" target="_blank" rel="noopener">House of the Three Palms</a>
+                </th>
+                <td>3 BR + Hot Tub &amp; Soaking Tubs (No Pool)</td>
+                <td class="num">$330,000</td>
+                <td class="num">$25,000</td>
+                <td class="num">$355,000</td>
+                <td class="num"><strong>$52,000</strong></td>
+                <td class="num pos">15.76%</td>
+                <td class="num"><strong>6.35 yrs</strong> (6.83 yrs)</td>
+                <td class="num">$34,645</td>
+                <td class="num pos">10.50% / 9.76%</td>
+                <td class="num"><strong>9.53 yrs</strong></td>
+                <td class="num pos">+$14,621</td>
+                <td class="num pos">+14.49%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Low #1 (1BR): <a class="listing-link" href="https://www.airbnb.com/rooms/53029858" target="_blank" rel="noopener">JoshuaTreeTatlandia Cabin</a>
+                </th>
+                <td>1 BR Rustic Homestead (No Pool/Spa)</td>
+                <td class="num">$185,000</td>
+                <td class="num">$10,000</td>
+                <td class="num">$195,000</td>
+                <td class="num">$17,000</td>
+                <td class="num">9.19%</td>
+                <td class="num"><strong>10.88 yrs</strong> (11.47 yrs)</td>
+                <td class="num">$7,212</td>
+                <td class="num">3.90% / 3.70%</td>
+                <td class="num"><strong>25.65 yrs</strong></td>
+                <td class="num neg">-$4,014</td>
+                <td class="num neg">-7.64%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Low #2 (1BR): <a class="listing-link" href="https://www.airbnb.com/rooms/39751437" target="_blank" rel="noopener">Sunshine Cabin</a>
+                </th>
+                <td>1 BR Studio on 5 Acres (No Pool/Spa)</td>
+                <td class="num">$205,000</td>
+                <td class="num">$10,000</td>
+                <td class="num">$215,000</td>
+                <td class="num">$19,500</td>
+                <td class="num">9.51%</td>
+                <td class="num"><strong>10.51 yrs</strong> (11.03 yrs)</td>
+                <td class="num">$9,132</td>
+                <td class="num">4.45% / 4.25%</td>
+                <td class="num"><strong>22.45 yrs</strong></td>
+                <td class="num neg">-$3,307</td>
+                <td class="num neg">-5.79%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Low #3 (2BR): <a class="listing-link" href="https://www.airbnb.com/rooms/1613933905793669676" target="_blank" rel="noopener">Desert Queen Cabin</a>
+                </th>
+                <td>2 BR / 1 BA Downtown Lot (No Pool)</td>
+                <td class="num">$245,000</td>
+                <td class="num">$12,000</td>
+                <td class="num">$257,000</td>
+                <td class="num">$24,000</td>
+                <td class="num">9.80%</td>
+                <td class="num"><strong>10.21 yrs</strong> (10.71 yrs)</td>
+                <td class="num">$11,912</td>
+                <td class="num">4.86% / 4.64%</td>
+                <td class="num"><strong>20.57 yrs</strong></td>
+                <td class="num neg">-$2,954</td>
+                <td class="num neg">-4.32%</td>
+              </tr>
+              <tr>
+                <th scope="row">Low #4 (3BR Baseline): Standard Tract 3BR</th>
+                <td>3 BR / 2 BA In-Town Street (No Pool/Spa)</td>
+                <td class="num">$295,000</td>
+                <td class="num">$15,000</td>
+                <td class="num">$310,000</td>
+                <td class="num">$28,500</td>
+                <td class="num">9.66%</td>
+                <td class="num"><strong>10.35 yrs</strong> (10.88 yrs)</td>
+                <td class="num">$14,327</td>
+                <td class="num">4.86% / 4.62%</td>
+                <td class="num"><strong>20.59 yrs</strong></td>
+                <td class="num neg">-$3,573</td>
+                <td class="num neg">-4.31%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>
+          Notice the 1BR-to-1BR comparison: <a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a> (1BR brutalist suite with skylight bed &amp; heated pool, $365k value) breaks even in <strong>5.21 years gross (7.17 years net NOI)</strong> and pays back its entire $103,950 upfront cash investment in <strong>3.62 years</strong>, whereas <a class="listing-link" href="https://www.airbnb.com/rooms/39751437" target="_blank" rel="noopener">Sunshine Cabin</a> (1BR without pool/hot tub, $205k value) takes <strong>10.51 years gross (22.45 years net NOI)</strong>.
+        </figcaption>
+      </figure>
+    </section>
+
+    <article class="prose-col">
+      <h3>Visual &amp; Architectural Teardown: Why a 1-Bedroom (<a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a>) Out-Earns a 2-Bedroom (<a class="listing-link" href="https://www.airbnb.com/rooms/1613933905793669676" target="_blank" rel="noopener">Desert Queen Cabin</a>) by nearly 3×</h3>
+      <p>
+        Both listings sleep up to 4 guests in Twentynine Palms, and <a class="listing-link" href="https://www.airbnb.com/rooms/1613933905793669676" target="_blank" rel="noopener">Desert Queen Cabin</a> ($245,000 est. price) actually has <strong>two full bedrooms</strong> compared to <a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a>’s ($365,000 est. price) <strong>one bedroom + queen futon</strong>. Yet The Milky Way Cabin generates roughly <strong>$70,000/yr (13.95% Net Cap Rate, 5.21-yr break-even)</strong> vs. Desert Queen Cabin’s <strong>~$24,000/yr (4.86% Net Cap Rate, 10.21-yr break-even)</strong>. Looking directly at their listing photos explains why:
+      </p>
+      <p>
+        <strong>1. The Hero Thumbnail Hook (Bespoke Brutalism vs. Suburban Drywall):</strong> On Airbnb’s search grid, you have 1.5 seconds to win the click. The Milky Way Cabin’s photos showcase <strong>board-formed raw concrete walls, warm cedar/hardwood ceilings, custom steel framing, and a massive frameless glass skylight directly above the king bed</strong> shot at twilight. It looks like a boutique architectural hotel you cannot experience at home. By contrast, Desert Queen Cabin’s photos show a clean, well-kept mid-century suburban house with standard painted drywall, off-the-shelf furniture, and standard residential windows—nice and comfortable, but visually similar to thousands of regular suburban homes.
+      </p>
+      <p>
+        <strong>2. Framing the Desert Landscape vs. Framing a Neighborhood Street:</strong> When travelers drive 2.5–7.5 hours to Joshua Tree National Park, they are paying for <em>immersion in the Mojave landscape</em>. In The Milky Way Cabin’s gallery, every window and patio shot frames raw desert scrub, distant mountains, and open sky with zero visible neighbors, plus an outdoor rain shower built into the concrete and wood deck. Desert Queen Cabin sits on a downtown Twentynine Palms residential street block—convenient to grocery stores and diners, but lacking the cinematic horizon and seclusion that justify $300+/night rates.
+      </p>
+      <p>
+        <strong>3. The Heated Pool &amp; Indoor-Outdoor Resort Staging (Solving the 105°F Summer):</strong> The Milky Way Cabin’s photos prominently feature a <strong>sleek heated swimming pool and architectural fire-pit lounge</strong>. From June through September, when Twentynine Palms hits 100°F–108°F, Airbnb search volume shifts almost entirely to the <code>Pool</code> filter—allowing The Milky Way Cabin to stay 65%–75% booked year-round (380+ reviews at 4.98★) AND charge an extra $50+$25/night for pool heating. Desert Queen Cabin has no pool or hot tub, which compresses both its summer occupancy and its peak-season nightly rate ($125–$165/night vs. $275–$365/night).
+      </p>
+    </article>
+
+    <!-- Section 4: Interactive Underwriting Sandbox -->
+    <article class="prose-col">
+      <h2>03. Interactive Sanctuary Underwriting Model</h2>
+      <p>
+        To stress-test any specific property we find on Zillow or Redfin, use the interactive model below. Select one of our favorite target markets—or dial in a custom purchase price, down payment, mortgage rate, and setup CapEx—to inspect the exact monthly cash flow and break-even horizon.
+      </p>
+    </article>
+
+    <section id="simulator" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 03 · Interactive Financial Sandbox</div>
+            <div class="figure-title">Live Property Underwriting &amp; Break-Even Simulator</div>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-controls">
+            <div class="field-row">
+              <label for="presetMarket"><span>Load Market Preset</span></label>
+              <select id="presetMarket">
+                <option value="365000|70000|20000|0.0115|2100|7200">Twentynine Palms — 1BR Architectural + Pool ($365k)</option>
+                <option value="435000|78000|30000|0.0115|2500|8600">Twentynine Palms — 3BR Heated Pool + Spa ($435k)</option>
+                <option value="535000|96500|25000|0.0110|3800|9085" selected>Three Rivers (Sequoia NP, 3.75h) — Top-Quartile ($535k)</option>
+                <option value="585000|98000|25000|0.0110|4500|9315">Oakhurst / Bass Lake (Yosemite, 3.25h) — 4+ BR ($585k)</option>
+                <option value="518000|74000|25000|0.0108|4200|8510">Mariposa (Yosemite Hwy 140, 3.0h) — Top-Quartile ($518k)</option>
+                <option value="950000|118000|25000|0.0112|4800|10580">South Lake Tahoe (3.75h) — Tourist Core 4BR ($950k)</option>
+                <option value="900000|125000|25000|0.0112|3600|9775">Napa Valley (1.5h) — Permitted Vineyard Home ($900k)</option>
+                <option value="440000|64000|25000|0.0062|1950|7705">Williams, AZ (Grand Canyon South Rim) — Cabin ($440k)</option>
+                <option value="710000|95000|25000|0.0058|2100|9200">Hurricane, UT (Zion Resort Overlay) — 5+ BR ($710k)</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <label for="simPrice"><span>Home Purchase Price</span><strong id="simPriceVal">$535,000</strong></label>
+              <input type="range" id="simPrice" min="150000" max="1500000" step="5000" value="535000" />
+            </div>
+
+            <div class="field-row">
+              <label for="simRev"><span>Projected Annual Gross Revenue</span><strong id="simRevVal">$96,500</strong></label>
+              <input type="range" id="simRev" min="15000" max="180000" step="1000" value="96500" />
+            </div>
+
+            <div class="field-row">
+              <label for="simCapex"><span>Upfront Amenity &amp; Setup CapEx</span><strong id="simCapexVal">$25,000</strong></label>
+              <input type="range" id="simCapex" min="5000" max="100000" step="2500" value="25000" />
+            </div>
+
+            <div class="field-row">
+              <label for="simDown"><span>Down Payment (%)</span><strong id="simDownVal">20%</strong></label>
+              <input type="range" id="simDown" min="10" max="100" step="5" value="20" />
+            </div>
+
+            <div class="field-row">
+              <label for="simRate"><span>30-Yr Mortgage Interest Rate (%)</span><strong id="simRateVal">6.50%</strong></label>
+              <input type="range" id="simRate" min="3.5" max="9.5" step="0.25" value="6.5" />
+            </div>
+          </div>
+
+          <div class="calc-results" id="simOutput"></div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Section 5: The Roadmap to Ownership -->
+    <article id="roadmap" class="prose-col">
+      <h2>04. Our Four-Stage Blueprint to Acquiring Sanctuary #1</h2>
+      <p>
+        Turning this research into our first keys in hand follows a disciplined four-step protocol:
+      </p>
+
+      <h3>Stage 1 · Choose Between the 3.5-Hour Weekend Ring and the High-Yield Desert Ring</h3>
+      <p>
+        If personal weekend frequency from Palo Alto is our primary objective, <strong>Three Rivers (Sequoia NP, 3.75h)</strong> and <strong>Oakhurst / Bass Lake (Yosemite South Gate, 3.25h)</strong> offer the strongest balance of proximity and cash flow (<strong>12.0%–13.1% top-quartile cap rates</strong>). If minimizing upfront cash ($100k–$130k total cash in) and maximizing percentage yield (<strong>13.9%–14.8% cap rate</strong>, <strong>5.2–5.6 year gross break-even</strong>) is the priority, <strong>Twentynine Palms / Joshua Tree</strong> is the clear mathematical winner.
+      </p>
+
+      <h3>Stage 2 · Parcel-Level Permit &amp; Insurance Verification Before Removing Contingencies</h3>
+      <p>
+        Never rely on citywide assumptions. In <strong>Twentynine Palms / San Bernardino County</strong>, verify municipal vs. unincorporated county parcel status (county limits owners to 2 permits). In <strong>Sierra Nevada foothill gateways (Three Rivers, Mariposa, Oakhurst)</strong>, secure binding California FAIR Plan + Difference-in-Conditions (DIC) fire insurance quotes ($3,800–$4,500/yr) during the inspection window. In <strong>Lake Tahoe</strong>, target Eastern Placer County (where slots remain under the 3,900-permit cap) or the South Lake Tahoe Tourist Core.
+      </p>
+
+      <h3>Stage 3 · Deploy the $25k–$30k Experiential Amenity Stack Before Day 1</h3>
+      <p>
+        As Figure 02 proves, the highest-ROI dollars in the entire transaction are the <strong>$25,000–$30,000</strong> allocated to outdoor water and stargazing amenities: a heated pool or plunge/cowboy pool for 100°F+ summer months, a dedicated hot tub and fire pit under dark-sky lighting, Starlink Wi-Fi for remote workers, and editorial photography.
+      </p>
+
+      <h3>Stage 4 · Automated Remote Self-Management from Palo Alto</h3>
+      <p>
+        By pairing smart locks (Schlage Encode), dynamic pricing (PriceLabs / Wheelhouse), automated messaging, and a dedicated local cleaner paid directly via pass-through guest cleaning fees, we retain the <strong>20% gross revenue margin</strong> typically lost to traditional property managers—adding <strong>+$13,000 to +$19,000/yr</strong> directly to net cash flow.
+      </p>
+
+      <pre class="formula-box"><code># Deterministic Underwriting Equations Used Across This Site
+Total_Cash_Invested  = (Home_Price * Down_Pct) + (Home_Price * 0.03) + Setup_CapEx
+Gross_Yield_Pct      = (Annual_Revenue / Home_Price) * 100
+Gross_Break_Even_Yrs = Home_Price / Annual_Revenue
+Net_NOI              = Annual_Revenue - (Property_Tax + Insurance + Utilities_Maint + 0.08 * Annual_Revenue)
+Net_Cap_Rate_Pct     = (Net_NOI / Home_Price) * 100
+Net_NOI_Break_Even   = Home_Price / Net_NOI
+Cash_on_Cash_Pct     = ((Net_NOI - Annual_Debt_Service) / Total_Cash_Invested) * 100</code></pre>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div>Sanctuary Capital · Palo Alto, CA · Open-Source Research Repository: <a class="listing-link" href="https://github.com/gabrielchasukjin/airbnb-np-yield-analysis" target="_blank" rel="noopener">github.com/gabrielchasukjin/airbnb-np-yield-analysis</a></div>
+  </footer>
+
+  <script>
+    // 1. Accessible Sortable Table Implementation (following modern-web-guidance sortable-table)
+    const table = document.getElementById('market-table');
+    const tbody = document.getElementById('market-tbody');
+    const statusEl = document.getElementById('market-sort-status');
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+    function reorder(container, orderedRows) {
+      for (const row of orderedRows) {
+        if (typeof container.moveBefore === 'function') {
+          container.moveBefore(row, null);
+        } else {
+          container.appendChild(row);
+        }
+      }
+    }
+
+    function sortRows(rows, index, type, direction) {
+      const factor = direction === 'ascending' ? 1 : -1;
+      const readVal = (row) => {
+        const cell = row.cells[index];
+        return cell.dataset.value ?? cell.textContent.trim();
+      };
+      return rows.sort((a, b) =>
+        factor * (type === 'number' ? Number(readVal(a)) - Number(readVal(b)) : collator.compare(readVal(a), readVal(b)))
+      );
+    }
+
+    function sortBy(button) {
+      const th = button.closest('th');
+      if (!th) return;
+      const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+
+      for (const header of table.tHead.rows[0].cells) {
+        header.removeAttribute('aria-sort');
+      }
+      th.setAttribute('aria-sort', direction);
+
+      const rows = sortRows([...tbody.rows], th.cellIndex, th.dataset.type, direction);
+      reorder(tbody, rows);
+      statusEl.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${rows.length} rows`;
+    }
+
+    table.addEventListener('command', (event) => {
+      if (event.command === '--sort') sortBy(event.source);
+    });
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
+        button.addEventListener('click', () => sortBy(button));
+      }
+    }
+
+    // 2. Region & Palo Alto Weekend-Drive Filter Pills
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        const mode = btn.dataset.filter;
+        for (const row of tbody.rows) {
+          const st = row.dataset.state;
+          const drive = parseFloat(row.dataset.drive || '99');
+          let visible = true;
+          if (mode === 'WEEKEND') visible = drive <= 4.0;
+          else if (mode !== 'ALL') visible = st === mode;
+          row.hidden = !visible;
+        }
+      });
+    });
+
+    // 3. Interactive Underwriting Simulator
+    let activeTaxRate = 0.011;
+    let activeInsurance = 3800;
+    let activeUtil = 9085;
+
+    const presetEl = document.getElementById('presetMarket');
+    const priceEl = document.getElementById('simPrice');
+    const revEl = document.getElementById('simRev');
+    const capexEl = document.getElementById('simCapex');
+    const downEl = document.getElementById('simDown');
+    const rateEl = document.getElementById('simRate');
+
+    function calcAnnualDebt(principal, annualRatePct, years = 30) {
+      if (principal <= 0) return 0;
+      const r = (annualRatePct / 100) / 12;
+      const n = years * 12;
+      if (r === 0) return principal / years;
+      return (principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) * 12;
+    }
+
+    function updateSimulator() {
+      const price = Number(priceEl.value);
+      const rev = Number(revEl.value);
+      const capex = Number(capexEl.value);
+      const downPct = Number(downEl.value);
+      const ratePct = Number(rateEl.value);
+
+      document.getElementById('simPriceVal').textContent = '$' + price.toLocaleString();
+      document.getElementById('simRevVal').textContent = '$' + rev.toLocaleString();
+      document.getElementById('simCapexVal').textContent = '$' + capex.toLocaleString();
+      document.getElementById('simDownVal').textContent = downPct + '%';
+      document.getElementById('simRateVal').textContent = ratePct.toFixed(2) + '%';
+
+      const downPayment = price * (downPct / 100);
+      const closingCosts = price * 0.03;
+      const allInBasis = price + capex;
+      const totalCashIn = downPayment + closingCosts + capex;
+      const loanAmount = Math.max(0, price - downPayment);
+      const annualMortgage = calcAnnualDebt(loanAmount, ratePct, 30);
+
+      const propTax = price * activeTaxRate;
+      const varOpex = rev * 0.08;
+      const totalOpex = propTax + activeInsurance + activeUtil + varOpex;
+      const noi = rev - totalOpex;
+
+      const grossYield = (rev / price) * 100;
+      const grossBreakEvenPrice = price / rev;
+      const grossBreakEvenAllIn = allInBasis / rev;
+
+      const capRatePrice = (noi / price) * 100;
+      const capRateAllIn = (noi / allInBasis) * 100;
+      const netBreakEvenYears = noi > 0 ? (price / noi).toFixed(2) + ' yrs' : 'N/A (NOI ≤ 0)';
+
+      const netCashFlow = noi - annualMortgage;
+      const monthlyCashFlow = netCashFlow / 12;
+      const cocPct = (netCashFlow / totalCashIn) * 100;
+      const cashInPayback = netCashFlow > 0 ? (totalCashIn / netCashFlow).toFixed(2) + ' yrs' : 'Never (Cash Flow ≤ 0)';
+
+      document.getElementById('simOutput').innerHTML = `
+        <div class="calc-card">
+          <div class="thesis-label">Gross Yield &amp; Break-Even</div>
+          <div class="thesis-value">${grossYield.toFixed(1)}%</div>
+          <div class="thesis-note"><strong>${grossBreakEvenPrice.toFixed(2)} yrs</strong> on price (${grossBreakEvenAllIn.toFixed(2)} yrs all-in)</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Net Cap Rate &amp; NOI Break-Even</div>
+          <div class="thesis-value">${capRatePrice.toFixed(2)}%</div>
+          <div class="thesis-note">${capRateAllIn.toFixed(2)}% all-in cap · <strong>${netBreakEvenYears}</strong> net payback</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Net Operating Income (NOI)</div>
+          <div class="thesis-value">$${Math.round(noi).toLocaleString()}/yr</div>
+          <div class="thesis-note">After $${Math.round(totalOpex).toLocaleString()}/yr total OpEx</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Total Upfront Cash Needed</div>
+          <div class="thesis-value">$${Math.round(totalCashIn).toLocaleString()}</div>
+          <div class="thesis-note">$${Math.round(downPayment).toLocaleString()} down + $${Math.round(closingCosts).toLocaleString()} close + $${capex.toLocaleString()} setup</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Net Cash Flow (After Debt)</div>
+          <div class="thesis-value ${netCashFlow >= 0 ? 'pos' : 'neg'}">${netCashFlow >= 0 ? '+' : ''}$${Math.round(netCashFlow).toLocaleString()}/yr</div>
+          <div class="thesis-note"><strong>${monthlyCashFlow >= 0 ? '+' : ''}$${Math.round(monthlyCashFlow).toLocaleString()}/mo</strong> after $${Math.round(annualMortgage / 12).toLocaleString()}/mo mortgage</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Cash-on-Cash &amp; Cash Payback</div>
+          <div class="thesis-value ${cocPct >= 0 ? 'pos' : 'neg'}">${cocPct >= 0 ? '+' : ''}${cocPct.toFixed(1)}%</div>
+          <div class="thesis-note">Upfront cash recovered in <strong>${cashInPayback}</strong></div>
+        </div>
+      `;
+    }
+
+    presetEl.addEventListener('change', () => {
+      const [p, r, c, tax, ins, util] = presetEl.value.split('|').map(Number);
+      priceEl.value = p;
+      revEl.value = r;
+      capexEl.value = c;
+      activeTaxRate = tax;
+      activeInsurance = ins;
+      activeUtil = util;
+      updateSimulator();
+    });
+
+    [priceEl, revEl, capexEl, downEl, rateEl].forEach((el) => {
+      el.addEventListener('input', updateSimulator);
+    });
+
+    updateSimulator();
+  </script>
+</body>
+</html>

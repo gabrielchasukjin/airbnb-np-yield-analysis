@@ -3,1240 +3,1469 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>National Park STR (Airbnb) Yield Analyzer — Palo Alto Base</title>
+  <title>Field Note 01: The Architecture of a Self-Sustaining Sanctuary — National Park STR Research</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --card: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #4ade80;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --border: #334155;
+      --bg-canvas: #fbfaf7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --bg-highlight: #eef3f0;
+      --ink-primary: #121211;
+      --ink-secondary: #4a4945;
+      --ink-muted: #78766f;
+      --border-hairline: #e4e1d8;
+      --border-strong: #c8c4b8;
+      --accent-primary: #164e3f;
+      --accent-warm: #8c4a27;
+      --positive: #155e3b;
+      --negative: #992b2b;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Newsreader", "Iowan Old Style", "Apple Garamond", Baskerville, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px;
-      line-height: 1.5;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      line-height: 1.68;
+      text-align: start;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1440px; margin: 0 auto; }
-    h1 { margin: 0 0 8px; font-size: 1.85rem; }
-    .subtitle { color: var(--muted); margin-bottom: 24px; }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      background: var(--panel);
-      padding: 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
+
+    /* Minimalist Top Navigation (pi.website inspired) */
+    .site-nav {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 30;
+      background: rgba(251, 250, 247, 0.92);
+      backdrop-filter: blur(10px);
+      border-block-end: 1px solid var(--border-hairline);
     }
-    .control-group { display: flex; flex-direction: column; gap: 6px; }
-    .control-group label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .control-group select, .control-group input {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
+
+    .nav-inner {
+      max-width: 74rem;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 600;
       font-size: 0.95rem;
+      letter-spacing: -0.01em;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+
+    .brand-symbol {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-primary);
     }
-    .kpi-card {
-      background: var(--panel);
-      padding: 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      flex-wrap: wrap;
     }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
-    .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-    .table-wrap {
-      background: var(--panel);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      overflow-x: auto;
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      transition: color 0.15s ease;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: rgba(15, 23, 42, 0.6); color: var(--muted); font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
-    tr:hover { background: rgba(56, 189, 248, 0.06); }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.25rem;
+    }
+
+    /* Editorial Single-Column Prose + Wide Figure Breakouts */
+    .article-shell {
+      padding: 3.5rem 1.5rem 6rem;
+    }
+
+    .prose-col {
+      max-width: 64ch;
+      margin: 0 auto;
+    }
+
+    .wide-col {
+      max-width: 74rem;
+      margin: 2.75rem auto;
+    }
+
+    .meta-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-block-end: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 1.35rem + 2.4vw, 3.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      margin: 0 0 1.25rem;
+      text-wrap: balance;
+    }
+
+    .lead-dek {
+      font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.32rem);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin-block-end: 2rem;
+      text-wrap: pretty;
+    }
+
+    .author-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-block: 1rem;
+      border-block: 1px solid var(--border-hairline);
+      margin-block-end: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.1rem);
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      font-weight: 500;
+      margin: 3.25rem 0 1rem;
+      padding-block-start: 1.5rem;
+      border-block-start: 1px solid var(--border-hairline);
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      line-height: 1.35;
+      font-weight: 600;
+      margin: 2rem 0 0.6rem;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0 0 1.35rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    p strong {
+      color: var(--ink-primary);
       font-weight: 600;
     }
-    .badge-CA { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
-    .badge-UT { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
-    .badge-AZ { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
-    .pos { color: var(--green); font-weight: 600; }
-    .neg { color: var(--red); font-weight: 600; }
+
+    blockquote.editorial-quote {
+      margin: 2rem 0;
+      padding: 1.25rem 1.5rem;
+      border-inline-start: 2px solid var(--accent-primary);
+      background: var(--bg-subtle);
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      text-wrap: pretty;
+    }
+
+    .blockquote-caption {
+      display: block;
+      margin-block-start: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-style: normal;
+    }
+
+    /* Technical Figure Boxes */
+    figure.research-figure {
+      margin: 2.5rem 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 1.5rem;
+    }
+
+    .figure-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-block-end: 1.25rem;
+      padding-block-end: 0.85rem;
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    .figure-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .figure-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--ink-primary);
+    }
+
+    figcaption {
+      margin-block-start: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* Key Thesis Metrics Grid */
+    .thesis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+      margin: 2rem 0;
+    }
+
+    .thesis-cell {
+      background: var(--bg-surface);
+      padding: 1.25rem;
+    }
+
+    .thesis-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-block-end: 0.35rem;
+    }
+
+    .thesis-value {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .thesis-note {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-block-start: 0.35rem;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-block-end: 1rem;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-btn {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      padding: 0.4rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn:focus-visible {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      border-color: var(--ink-primary);
+    }
+
+    /* Accessible Sortable & Sticky Responsive Data Table */
+    .visually-hidden {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(640px, 82vh);
+      container-type: inline-size;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    table {
+      width: 100%;
+      min-inline-size: 980px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.85rem;
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 3;
+      background: var(--bg-subtle);
+    }
+
+    th,
+    td {
+      padding: 0.7rem 0.9rem;
+      border-block-end: 1px solid var(--border-hairline);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      text-wrap: balance;
+      white-space: nowrap;
+    }
+
+    thead th:has(> button) {
+      padding: 0;
+    }
+
+    thead th > button {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      inline-size: 100%;
+      min-block-size: 2.5rem;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+    }
+
+    thead th[data-type="number"] > button {
+      justify-content: flex-end;
+    }
+
+    thead th > button:hover {
+      color: var(--ink-primary);
+      background: rgba(18, 18, 17, 0.04);
+    }
+
+    thead th > button:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: -2px;
+    }
+
+    .sort-icon {
+      display: inline-block;
+      font-size: 0.7rem;
+      opacity: 0.35;
+    }
+
+    thead th[aria-sort="ascending"] .sort-icon::after {
+      content: "▲";
+    }
+
+    thead th[aria-sort="descending"] .sort-icon::after {
+      content: "▼";
+    }
+
+    thead th:not([aria-sort]) .sort-icon::after {
+      content: "↕";
+    }
+
+    thead th[aria-sort] .sort-icon {
+      opacity: 1;
+      color: var(--accent-primary);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--bg-surface);
+      font-weight: 600;
+      color: var(--ink-primary);
+      border-inline-end: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+      background-color: var(--bg-highlight);
+    }
+
+    .num {
+      text-align: end;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pos {
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    .neg {
+      color: var(--negative);
+      font-weight: 600;
+    }
+
+    .state-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+    }
+
+    .listing-link {
+      color: var(--accent-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.2rem;
+      font-weight: 600;
+    }
+
+    .listing-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Underwriting Calculator (Editorial Style) */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .calc-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      background: var(--bg-subtle);
+      padding: 1.35rem;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-row label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .field-row select,
+    .field-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+    }
+
+    .field-row select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.55rem 0.7rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .calc-card {
+      background: var(--bg-surface);
+      padding: 1.15rem;
+    }
+
+    /* Formula Block */
+    pre.formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    footer.site-footer {
+      border-block-start: 1px solid var(--border-hairline);
+      padding: 2.5rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>National Park Gateway Airbnb (STR) Yield Analyzer (Palo Alto Base)</h1>
-    <div class="subtitle">Interactive Financial Underwriting & Proof Table Across California, Utah, and Arizona National Park Corridors</div>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-symbol">π⌂</span>
+        <span>Sanctuary Capital · Field Notes</span>
+      </a>
+      <nav class="nav-links" aria-label="Article sections">
+        <a href="#thesis">01. The Dream</a>
+        <a href="#markets">02. 19-Market Index</a>
+        <a href="#case-study">03. 29 Palms Case Study</a>
+        <a href="#simulator">04. Underwriting Model</a>
+        <a href="#roadmap">05. Acquisition Plan</a>
+      </nav>
+    </div>
+  </header>
 
-    <div class="controls">
-      <div class="control-group">
-        <label for="stateFilter">Filter State</label>
-        <select id="stateFilter">
-          <option value="ALL">All States (CA, UT, AZ)</option>
-          <option value="CA">California Only</option>
-          <option value="AZ">Arizona Only</option>
-          <option value="UT">Utah Only</option>
-        </select>
+  <main id="top" class="article-shell">
+    <!-- Hero / Monograph Header -->
+    <article class="prose-col">
+      <div class="meta-eyebrow">
+        <span>Research Monograph 01</span>
+        <span>·</span>
+        <span>Palo Alto, California</span>
+        <span>·</span>
+        <time datetime="2026-11-27">November 2026</time>
       </div>
-      <div class="control-group">
-        <label for="hostTier">Host Performance Tier</label>
-        <select id="hostTier">
-          <option value="top">Top-Quartile Host (75th Pct / Optimized Amenities)</option>
-          <option value="avg">Market Average Host (50th Pct Baseline)</option>
-        </select>
+
+      <h1>The Architecture of a Self-Sustaining Sanctuary: Owning a National Park Home</h1>
+
+      <p class="lead-dek">
+        A quantitative and architectural study on acquiring our first short-term rental sanctuary within reach of Palo Alto—evaluating 19 National Park and California destination gateways by purchase price, trailing host revenue, amenity CapEx, and true years to break even.
+      </p>
+
+      <div class="author-bar">
+        <span>Base Point: Palo Alto, CA (Silicon Valley)</span>
+        <span>Scope: CA · UT · AZ Gateways (N = 19 Markets)</span>
       </div>
-      <div class="control-group">
-        <label for="downPct">Down Payment (%)</label>
-        <input type="number" id="downPct" value="20" min="5" max="100" step="5" />
-      </div>
-      <div class="control-group">
-        <label for="intRate">Mortgage Interest Rate (%)</label>
-        <input type="number" id="intRate" value="6.5" min="2" max="12" step="0.25" />
-      </div>
-      <div class="control-group">
-        <label for="pmFee">Property Mgmt Fee (%)</label>
-        <select id="pmFee">
-          <option value="0">0% (Self-Managed + Automated Locks/Cleaners)</option>
-          <option value="10">10% (Co-Host / Hybrid)</option>
-          <option value="20">20% (Full-Service Agency)</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="sortBy">Sort Markets By</label>
-        <select id="sortBy">
-          <option value="score">Composite Score (Palo Alto Base)</option>
-          <option value="drive_asc">Closest Drive from Palo Alto</option>
-          <option value="cap">Net Cap Rate (%)</option>
-          <option value="coc">Cash-on-Cash Return (%)</option>
-          <option value="gross">Gross Yield (%)</option>
-          <option value="price_asc">Home Price (Low to High)</option>
-        </select>
+
+      <section id="thesis">
+        <p>
+          The dream of owning a retreat outside the city—a minimalist cabin framed by giant sequoias, a stargazing desert house bordering Joshua Tree, or an alpine timber home near Yosemite and Tahoe—often stalls on a single question: <strong>can the place we love also carry its own weight financially?</strong>
+        </p>
+        <p>
+          Most buyers approach vacation homes from one of two extremes. Either they buy purely with emotion and absorb tens of thousands of dollars in annual carrying costs, or they chase cheap properties on a spreadsheet that sit vacant half the year. Our thesis is that <strong>hospitality design and financial yield are the exact same variable</strong>. In National Park gateways, travelers do not book a commodity bedroom; they book an experience with the landscape—a skylight over the bed, a heated pool in the Mojave summer, or a hot tub on five private dark-sky acres.
+        </p>
+
+        <blockquote class="editorial-quote">
+          “In desert and mountain gateway markets, fixed operating costs punish un-amenitized homes. An extra $30,000 in thoughtful outdoor hospitality—a pool, hot tub, fire pit, and stargazing deck—cuts the break-even timeline of a home nearly in half.”
+          <span class="blockquote-caption">— Key Empirical Finding from the Twentynine Palms Bedroom-Normalized Study</span>
+        </blockquote>
+      </section>
+    </article>
+
+    <!-- Figure 1: Top-Level Benchmark Highlights -->
+    <div class="wide-col">
+      <div class="thesis-grid" aria-label="Core benchmark findings">
+        <div class="thesis-cell">
+          <div class="thesis-label">Best Weekend Drive (3.75h)</div>
+          <div class="thesis-value">Three Rivers, CA</div>
+          <div class="thesis-note">Sequoia NP Gate · $535k median price · $96.5k top-quartile rev · <strong>13.1% Net Cap Rate</strong></div>
+        </div>
+        <div class="thesis-cell">
+          <div class="thesis-label">Fastest Gross Break-Even</div>
+          <div class="thesis-value">4.85 – 5.21 yrs</div>
+          <div class="thesis-note">Twentynine Palms, CA · $330k–$365k basis · $68k–$70k top-quartile rev · <strong>+27.7% Cash-on-Cash</strong></div>
+        </div>
+        <div class="thesis-cell">
+          <div class="thesis-label">Closest Yosemite Gate (3.25h)</div>
+          <div class="thesis-value">Oakhurst / Bass Lake</div>
+          <div class="thesis-note">Yosemite South Gate · $585k median price · $98.0k top-quartile rev · <strong>12.0% Net Cap Rate</strong></div>
+        </div>
+        <div class="thesis-cell">
+          <div class="thesis-label">Best Out-of-State Preemption</div>
+          <div class="thesis-value">Williams & Cottonwood, AZ</div>
+          <div class="thesis-note">Protected by AZ SB 1168 · $440k–$535k price · <strong>10.6%–11.0% Net Cap Rate</strong></div>
+        </div>
       </div>
     </div>
 
-    <div class="kpi-grid" id="kpiGrid"></div>
+    <article class="prose-col">
+      <h2>01. Mapping the Trade-Off: Drive Time from Palo Alto vs. Yield</h2>
+      <p>
+        Starting from <strong>Palo Alto</strong> defines three distinct investment rings. The first ring is the <strong>1.5-to-3.75-hour Northern & Central California weekend radius</strong>: Napa Valley (1.5h), Mariposa (3.0h), Oakhurst/Bass Lake (3.25h), North Lake Tahoe (3.5h), South Lake Tahoe (3.75h), and Three Rivers / Sequoia National Park (3.75h). These are properties we can drive to on a Friday afternoon after work.
+      </p>
+      <p>
+        The second ring is the <strong>Southern California Mojave Desert corridor</strong> (Yucca Valley, Joshua Tree, and Twentynine Palms at 7.25–7.75 hours by car, or a 90-minute nonstop flight from SJC/SFO into Palm Springs). Because acquisition costs in Twentynine Palms and Joshua Tree sit between <strong>$330,000 and $435,000</strong> while drawing year-round drive-to tourism from 22 million Southern California residents, they deliver the highest percentage cap rates (<strong>14.2%–14.8%</strong>) and fastest break-even timelines in the West.
+      </p>
+      <p>
+        The third ring spans the <strong>Southwest National Park hubs in Utah and Arizona</strong> (Zion/Hurricane, Bryce/Panguitch, Kanab, Moab, Grand Canyon/Williams, Cottonwood, Sedona, and Page)—accessible via direct flights from SJC/SFO to Las Vegas (`LAS`) or Phoenix (`PHX`).
+      </p>
+    </article>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Rank</th>
-            <th>Market</th>
-            <th>State</th>
-            <th>National Park Gateway</th>
-            <th class="num">Drive (Palo Alto)</th>
-            <th class="num">Home Price</th>
-            <th class="num">Annual Rev</th>
-            <th class="num">Gross Yield</th>
-            <th class="num">Total OpEx</th>
-            <th class="num">Net NOI</th>
-            <th class="num">Cap Rate</th>
-            <th class="num">Debt Service</th>
-            <th class="num">Net Cash Flow</th>
-            <th class="num">Cash-on-Cash</th>
-            <th>Reg Risk</th>
-          </tr>
-        </thead>
-        <tbody id="marketTableBody"></tbody>
-      </table>
-    </div>
-  </div>
+    <!-- Figure 2: Complete 19-Market Sortable Data Table -->
+    <section id="markets" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 01 · Cross-Market Empirical Index</div>
+            <div class="figure-title">19 National Park & California Destination Gateways (Click Any Column Header to Sort)</div>
+          </div>
+          <div class="filter-bar">
+            <div class="pill-group" role="group" aria-label="Filter markets by region">
+              <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">All 19 Markets</button>
+              <button type="button" class="filter-btn" data-filter="WEEKEND" aria-pressed="false">≤ 4h Drive from Palo Alto</button>
+              <button type="button" class="filter-btn" data-filter="CA" aria-pressed="false">California (9)</button>
+              <button type="button" class="filter-btn" data-filter="AZ" aria-pressed="false">Arizona (5)</button>
+              <button type="button" class="filter-btn" data-filter="UT" aria-pressed="false">Utah (5)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="market-sort-status" role="status" class="visually-hidden"></div>
+
+        <div tabindex="0" role="region" aria-labelledby="market-table-caption" class="table-wrapper">
+          <table id="market-table">
+            <caption id="market-table-caption">
+              Underwriting basis: 20% down payment, 30-year fixed mortgage at 6.50% APR, 3% closing costs, $25,000 upfront amenity/furnishing reserve. Gross Break-Even = Home Price ÷ Annual Revenue. Net NOI Break-Even = Home Price ÷ Net Operating Income.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Market</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">State</th>
+                <th scope="col">Gateway / Destination</th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Palo Alto Drive</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Home Price</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Avg Rev</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top-Quartile Rev</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top Gross Yield</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Gross Break-Even</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number" aria-sort="descending">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top Cap Rate</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Net NOI Break-Even</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="market-table" command="--sort">
+                    <span>Top Cash-on-Cash</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">Reg Risk</th>
+              </tr>
+            </thead>
+            <tbody id="market-tbody">
+              <tr data-state="CA" data-drive="7.75">
+                <th scope="row" data-value="Twentynine Palms">Twentynine Palms</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Joshua Tree NP (North Gate)</td>
+                <td class="num" data-value="7.75">7.75h (495 mi)</td>
+                <td class="num" data-value="330000">$330,000</td>
+                <td class="num" data-value="45200">$45,200</td>
+                <td class="num" data-value="68000">$68,000</td>
+                <td class="num" data-value="20.61">20.6%</td>
+                <td class="num" data-value="4.85"><strong>4.85 yrs</strong> (7.30 avg)</td>
+                <td class="num pos" data-value="14.77">14.8%</td>
+                <td class="num" data-value="6.77">6.77 yrs</td>
+                <td class="num pos" data-value="28.46">+28.5%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="7.5">
+                <th scope="row" data-value="Joshua Tree">Joshua Tree</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Joshua Tree NP (West Gate)</td>
+                <td class="num" data-value="7.5">7.50h (480 mi)</td>
+                <td class="num" data-value="435000">$435,000</td>
+                <td class="num" data-value="56600">$56,600</td>
+                <td class="num" data-value="84500">$84,500</td>
+                <td class="num" data-value="19.43">19.4%</td>
+                <td class="num" data-value="5.15"><strong>5.15 yrs</strong> (7.69 avg)</td>
+                <td class="num pos" data-value="14.21">14.2%</td>
+                <td class="num" data-value="7.04">7.04 yrs</td>
+                <td class="num pos" data-value="28.33">+28.3%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.75">
+                <th scope="row" data-value="Three Rivers">Three Rivers</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Sequoia &amp; Kings Canyon NP</td>
+                <td class="num" data-value="3.75"><strong>3.75h (230 mi)</strong></td>
+                <td class="num" data-value="535000">$535,000</td>
+                <td class="num" data-value="67200">$67,200</td>
+                <td class="num" data-value="96500">$96,500</td>
+                <td class="num" data-value="18.04">18.0%</td>
+                <td class="num" data-value="5.54"><strong>5.54 yrs</strong> (7.96 avg)</td>
+                <td class="num pos" data-value="13.09">13.1%</td>
+                <td class="num" data-value="7.64">7.64 yrs</td>
+                <td class="num pos" data-value="25.36">+25.4%</td>
+                <td>Low-Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="7.25">
+                <th scope="row" data-value="Yucca Valley">Yucca Valley</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Joshua Tree NP (West Corridor)</td>
+                <td class="num" data-value="7.25">7.25h (470 mi)</td>
+                <td class="num" data-value="475000">$475,000</td>
+                <td class="num" data-value="56800">$56,800</td>
+                <td class="num" data-value="82000">$82,000</td>
+                <td class="num" data-value="17.26">17.3%</td>
+                <td class="num" data-value="5.79"><strong>5.79 yrs</strong> (8.36 avg)</td>
+                <td class="num pos" data-value="12.39">12.4%</td>
+                <td class="num" data-value="8.07">8.07 yrs</td>
+                <td class="num pos" data-value="22.37">+22.4%</td>
+                <td>Moderate-High</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.25">
+                <th scope="row" data-value="Oakhurst / Bass Lake">Oakhurst / Bass Lake</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Yosemite NP (South Gate)</td>
+                <td class="num" data-value="3.25"><strong>3.25h (185 mi)</strong></td>
+                <td class="num" data-value="585000">$585,000</td>
+                <td class="num" data-value="54500">$54,500</td>
+                <td class="num" data-value="98000">$98,000</td>
+                <td class="num" data-value="16.75">16.8%</td>
+                <td class="num" data-value="5.97"><strong>5.97 yrs</strong> (10.73 avg)</td>
+                <td class="num pos" data-value="11.95">12.0%</td>
+                <td class="num" data-value="8.37">8.37 yrs</td>
+                <td class="num pos" data-value="21.57">+21.6%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="AZ" data-drive="10.75">
+                <th scope="row" data-value="Cottonwood">Cottonwood</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Verde Valley / Sedona Overflow</td>
+                <td class="num" data-value="10.75">10.75h (700 mi)</td>
+                <td class="num" data-value="535000">$535,000</td>
+                <td class="num" data-value="38100">$38,100</td>
+                <td class="num" data-value="78000">$78,000</td>
+                <td class="num" data-value="14.58">14.6%</td>
+                <td class="num" data-value="6.86"><strong>6.86 yrs</strong> (14.04 avg)</td>
+                <td class="num pos" data-value="10.96">11.0%</td>
+                <td class="num" data-value="9.13">9.13 yrs</td>
+                <td class="num pos" data-value="17.66">+17.7%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="AZ" data-drive="10.25">
+                <th scope="row" data-value="Williams">Williams</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Grand Canyon NP (South Rim)</td>
+                <td class="num" data-value="10.25">10.25h (675 mi)</td>
+                <td class="num" data-value="440000">$440,000</td>
+                <td class="num" data-value="40500">$40,500</td>
+                <td class="num" data-value="64000">$64,000</td>
+                <td class="num" data-value="14.55">14.6%</td>
+                <td class="num" data-value="6.88"><strong>6.88 yrs</strong> (10.86 avg)</td>
+                <td class="num pos" data-value="10.57">10.6%</td>
+                <td class="num" data-value="9.46">9.46 yrs</td>
+                <td class="num pos" data-value="15.69">+15.7%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="CA" data-drive="1.5">
+                <th scope="row" data-value="Napa Valley">Napa Valley (Napa / Calistoga)</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Napa Valley Wine Country</td>
+                <td class="num" data-value="1.5"><strong>1.50h (85 mi)</strong></td>
+                <td class="num" data-value="900000">$900,000</td>
+                <td class="num" data-value="68000">$68,000</td>
+                <td class="num" data-value="125000">$125,000</td>
+                <td class="num" data-value="13.89">13.9%</td>
+                <td class="num" data-value="7.20"><strong>7.20 yrs</strong> (13.24 avg)</td>
+                <td class="num pos" data-value="10.17">10.2%</td>
+                <td class="num" data-value="9.83">9.83 yrs</td>
+                <td class="num pos" data-value="15.92">+15.9%</td>
+                <td>Severe</td>
+              </tr>
+              <tr data-state="UT" data-drive="9.75">
+                <th scope="row" data-value="Hurricane (Zion)">Hurricane (Zion Gateway)</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Zion National Park Resort Zone</td>
+                <td class="num" data-value="9.75">9.75h (635 mi)</td>
+                <td class="num" data-value="710000">$710,000</td>
+                <td class="num" data-value="55400">$55,400</td>
+                <td class="num" data-value="95000">$95,000</td>
+                <td class="num" data-value="13.38">13.4%</td>
+                <td class="num" data-value="7.47"><strong>7.47 yrs</strong> (12.82 avg)</td>
+                <td class="num pos" data-value="10.14">10.1%</td>
+                <td class="num" data-value="9.86">9.86 yrs</td>
+                <td class="num pos" data-value="15.35">+15.4%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="UT" data-drive="10.5">
+                <th scope="row" data-value="Panguitch">Panguitch / Bryce Gateway</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Bryce Canyon National Park</td>
+                <td class="num" data-value="10.5">10.50h (690 mi)</td>
+                <td class="num" data-value="345000">$345,000</td>
+                <td class="num" data-value="30600">$30,600</td>
+                <td class="num" data-value="48500">$48,500</td>
+                <td class="num" data-value="14.06">14.1%</td>
+                <td class="num" data-value="7.11"><strong>7.11 yrs</strong> (11.27 avg)</td>
+                <td class="num pos" data-value="9.84">9.8%</td>
+                <td class="num" data-value="10.16">10.16 yrs</td>
+                <td class="num pos" data-value="12.47">+12.5%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.0">
+                <th scope="row" data-value="Mariposa">Mariposa</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Yosemite NP (Hwy 140 All-Weather)</td>
+                <td class="num" data-value="3.0"><strong>3.00h (165 mi)</strong></td>
+                <td class="num" data-value="518000">$518,000</td>
+                <td class="num" data-value="47100">$47,100</td>
+                <td class="num" data-value="74000">$74,000</td>
+                <td class="num" data-value="14.29">14.3%</td>
+                <td class="num" data-value="7.00"><strong>7.00 yrs</strong> (11.00 avg)</td>
+                <td class="num pos" data-value="9.61">9.6%</td>
+                <td class="num" data-value="10.41">10.41 yrs</td>
+                <td class="num pos" data-value="12.73">+12.7%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="AZ" data-drive="11.5">
+                <th scope="row" data-value="Page">Page</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Lake Powell &amp; Antelope Canyon</td>
+                <td class="num" data-value="11.5">11.50h (755 mi)</td>
+                <td class="num" data-value="410000">$410,000</td>
+                <td class="num" data-value="34600">$34,600</td>
+                <td class="num" data-value="54000">$54,000</td>
+                <td class="num" data-value="13.17">13.2%</td>
+                <td class="num" data-value="7.59"><strong>7.59 yrs</strong> (11.85 avg)</td>
+                <td class="num pos" data-value="9.22">9.2%</td>
+                <td class="num" data-value="10.84">10.84 yrs</td>
+                <td class="num pos" data-value="10.84">+10.8%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="UT" data-drive="12.5">
+                <th scope="row" data-value="Moab">Moab</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Arches &amp; Canyonlands NP</td>
+                <td class="num" data-value="12.5">12.50h (840 mi)</td>
+                <td class="num" data-value="750000">$750,000</td>
+                <td class="num" data-value="55100">$55,100</td>
+                <td class="num" data-value="89000">$89,000</td>
+                <td class="num" data-value="11.87">11.9%</td>
+                <td class="num" data-value="8.43"><strong>8.43 yrs</strong> (13.61 avg)</td>
+                <td class="num pos" data-value="8.86">8.9%</td>
+                <td class="num" data-value="11.28">11.28 yrs</td>
+                <td class="num pos" data-value="10.61">+10.6%</td>
+                <td>Severe</td>
+              </tr>
+              <tr data-state="UT" data-drive="10.5">
+                <th scope="row" data-value="Kanab">Kanab</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Zion, Bryce &amp; North Rim Hub</td>
+                <td class="num" data-value="10.5">10.50h (685 mi)</td>
+                <td class="num" data-value="415000">$415,000</td>
+                <td class="num" data-value="31900">$31,900</td>
+                <td class="num" data-value="52000">$52,000</td>
+                <td class="num" data-value="12.53">12.5%</td>
+                <td class="num" data-value="7.98"><strong>7.98 yrs</strong> (13.01 avg)</td>
+                <td class="num pos" data-value="8.79">8.8%</td>
+                <td class="num" data-value="11.37">11.37 yrs</td>
+                <td class="num pos" data-value="9.39">+9.4%</td>
+                <td>Low</td>
+              </tr>
+              <tr data-state="AZ" data-drive="11.0">
+                <th scope="row" data-value="Sedona">Sedona</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Red Rock &amp; Grand Canyon South</td>
+                <td class="num" data-value="11.0">11.00h (715 mi)</td>
+                <td class="num" data-value="925000">$925,000</td>
+                <td class="num" data-value="63400">$63,400</td>
+                <td class="num" data-value="108000">$108,000</td>
+                <td class="num" data-value="11.68">11.7%</td>
+                <td class="num" data-value="8.56"><strong>8.56 yrs</strong> (14.59 avg)</td>
+                <td class="num pos" data-value="8.74">8.7%</td>
+                <td class="num" data-value="11.44">11.44 yrs</td>
+                <td class="num pos" data-value="10.42">+10.4%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.75">
+                <th scope="row" data-value="South Lake Tahoe">South Lake Tahoe</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Lake Tahoe Basin (South Shore)</td>
+                <td class="num" data-value="3.75"><strong>3.75h (220 mi)</strong></td>
+                <td class="num" data-value="950000">$950,000</td>
+                <td class="num" data-value="74000">$74,000</td>
+                <td class="num" data-value="118000">$118,000</td>
+                <td class="num" data-value="12.42">12.4%</td>
+                <td class="num" data-value="8.05"><strong>8.05 yrs</strong> (12.84 avg)</td>
+                <td class="num pos" data-value="8.69">8.7%</td>
+                <td class="num" data-value="11.51">11.51 yrs</td>
+                <td class="num pos" data-value="10.22">+10.2%</td>
+                <td>High</td>
+              </tr>
+              <tr data-state="AZ" data-drive="10.75">
+                <th scope="row" data-value="Flagstaff">Flagstaff</th>
+                <td><span class="state-tag">AZ</span></td>
+                <td>Grand Canyon &amp; Snowbowl Ski</td>
+                <td class="num" data-value="10.75">10.75h (705 mi)</td>
+                <td class="num" data-value="650000">$650,000</td>
+                <td class="num" data-value="46900">$46,900</td>
+                <td class="num" data-value="75000">$75,000</td>
+                <td class="num" data-value="11.54">11.5%</td>
+                <td class="num" data-value="8.67"><strong>8.67 yrs</strong> (13.86 avg)</td>
+                <td class="num pos" data-value="8.30">8.3%</td>
+                <td class="num" data-value="12.04">12.04 yrs</td>
+                <td class="num pos" data-value="8.32">+8.3%</td>
+                <td>Low-Moderate</td>
+              </tr>
+              <tr data-state="CA" data-drive="3.5">
+                <th scope="row" data-value="North Lake Tahoe / Tahoe City">North Lake Tahoe / Tahoe City</th>
+                <td><span class="state-tag">CA</span></td>
+                <td>Palisades Tahoe / Northstar (Placer)</td>
+                <td class="num" data-value="3.5"><strong>3.50h (215 mi)</strong></td>
+                <td class="num" data-value="1250000">$1,250,000</td>
+                <td class="num" data-value="81000">$81,000</td>
+                <td class="num" data-value="132000">$132,000</td>
+                <td class="num" data-value="10.56">10.6%</td>
+                <td class="num" data-value="9.47"><strong>9.47 yrs</strong> (15.43 avg)</td>
+                <td class="num pos" data-value="7.28">7.3%</td>
+                <td class="num" data-value="13.74">13.74 yrs</td>
+                <td class="num pos" data-value="4.84">+4.8%</td>
+                <td>Moderate</td>
+              </tr>
+              <tr data-state="UT" data-drive="9.8">
+                <th scope="row" data-value="La Verkin">La Verkin</th>
+                <td><span class="state-tag">UT</span></td>
+                <td>Zion NP (20-Min Basecamp)</td>
+                <td class="num" data-value="9.8">9.80h (640 mi)</td>
+                <td class="num" data-value="585000">$585,000</td>
+                <td class="num" data-value="34700">$34,700</td>
+                <td class="num" data-value="58000">$58,000</td>
+                <td class="num" data-value="9.91">9.9%</td>
+                <td class="num" data-value="10.09"><strong>10.09 yrs</strong> (16.86 avg)</td>
+                <td class="num pos" data-value="6.88">6.9%</td>
+                <td class="num" data-value="14.54">14.54 yrs</td>
+                <td class="num pos" data-value="2.98">+3.0%</td>
+                <td>Moderate</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>
+          Data Sources: AirDNA &amp; Rabbu trailing-12-month active whole-home benchmarks (2025–2026), Zillow ZHVI / Redfin median acquisition values, and county tax collector schedules (CA ~1.08%–1.15%, AZ ~0.60%–0.65%, UT ~0.55%–0.58%).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 3: Twentynine Palms Live Listing Case Study (Normalized by Bedroom Tier) -->
+    <article class="prose-col">
+      <h2>02. Empirical Case Study: Why Architecture &amp; Water Amenities Beat Cheap Purchase Prices</h2>
+      <p>
+        A common objection when comparing top-performing short-term rentals against low-earning listings is that <strong>the initial investment is different</strong>: a 3-bedroom pool retreat costs more than twice as much to buy as a 1-bedroom rustic homestead cabin.
+      </p>
+      <p>
+        To test whether cheap, un-amenitized cabins actually produce a better return per dollar invested, we pulled <strong>live Airbnb listings in Twentynine Palms, CA (ZIP 92277 — Joshua Tree North Entrance)</strong> and normalized every single one by its specific bedroom-tier purchase price and amenity setup CapEx.
+      </p>
+    </article>
+
+    <section id="case-study" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 02 · Price-Adjusted &amp; Bedroom-Normalized Live Listings</div>
+            <div class="figure-title">Twentynine Palms, CA — Live Airbnb Yield &amp; Break-Even Proof Across 1BR, 2BR, and 3BR Tiers</div>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="case-study-caption" class="table-wrapper">
+          <table>
+            <caption id="case-study-caption">
+              Click any property title to open the live Airbnb listing. Gross Break-Even = Est. Home Price ÷ Est. Annual Revenue (All-In Basis shown in parentheses). Net NOI Break-Even = Est. Home Price ÷ Net NOI after all operating expenses.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Tier &amp; Live Airbnb Listing</th>
+                <th scope="col">Layout</th>
+                <th scope="col" class="num">Est. Home Price</th>
+                <th scope="col" class="num">Setup CapEx</th>
+                <th scope="col" class="num">All-In Basis</th>
+                <th scope="col" class="num">Annual Rev</th>
+                <th scope="col" class="num">Gross Yield</th>
+                <th scope="col" class="num">Gross Break-Even (Price / All-In)</th>
+                <th scope="col" class="num">Net NOI</th>
+                <th scope="col" class="num">Net Cap Rate (Price / All-In)</th>
+                <th scope="col" class="num">Net NOI Break-Even</th>
+                <th scope="col" class="num">Net Cash Flow</th>
+                <th scope="col" class="num">Cash-on-Cash</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  Top #1: <a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a>
+                </th>
+                <td>1 BR Brutalist + Skylight + Pool</td>
+                <td class="num">$365,000</td>
+                <td class="num">$20,000</td>
+                <td class="num">$385,000</td>
+                <td class="num"><strong>$70,000</strong></td>
+                <td class="num pos">19.18%</td>
+                <td class="num"><strong>5.21 yrs</strong> (5.50 yrs)</td>
+                <td class="num">$50,902</td>
+                <td class="num pos">13.95% / 13.22%</td>
+                <td class="num"><strong>7.17 yrs</strong></td>
+                <td class="num pos">+$28,754</td>
+                <td class="num pos">+27.66%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Top #2: <a class="listing-link" href="https://www.airbnb.com/rooms/764523010115948510" target="_blank" rel="noopener">Infinite Stars House</a>
+                </th>
+                <td>3 BR + Heated Pool + Spa + Game Rm</td>
+                <td class="num">$435,000</td>
+                <td class="num">$30,000</td>
+                <td class="num">$465,000</td>
+                <td class="num"><strong>$78,000</strong></td>
+                <td class="num pos">17.93%</td>
+                <td class="num"><strong>5.58 yrs</strong> (5.96 yrs)</td>
+                <td class="num">$55,657</td>
+                <td class="num pos">12.79% / 11.97%</td>
+                <td class="num"><strong>7.82 yrs</strong></td>
+                <td class="num pos">+$29,262</td>
+                <td class="num pos">+22.50%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Top #3: <a class="listing-link" href="https://www.airbnb.com/rooms/1041385251245634125" target="_blank" rel="noopener">The 30th Palm</a>
+                </th>
+                <td>3+ BR 5-Acre Ranch + Pool + Theater</td>
+                <td class="num">$525,000</td>
+                <td class="num">$35,000</td>
+                <td class="num">$560,000</td>
+                <td class="num"><strong>$80,000</strong></td>
+                <td class="num pos">15.24%</td>
+                <td class="num"><strong>6.56 yrs</strong> (7.00 yrs)</td>
+                <td class="num">$55,362</td>
+                <td class="num pos">10.55% / 9.89%</td>
+                <td class="num"><strong>9.48 yrs</strong></td>
+                <td class="num pos">+$23,506</td>
+                <td class="num pos">+15.09%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Mid-Tier 3BR: <a class="listing-link" href="https://www.airbnb.com/rooms/51250984" target="_blank" rel="noopener">House of the Three Palms</a>
+                </th>
+                <td>3 BR + Hot Tub &amp; Soaking Tubs (No Pool)</td>
+                <td class="num">$330,000</td>
+                <td class="num">$25,000</td>
+                <td class="num">$355,000</td>
+                <td class="num"><strong>$52,000</strong></td>
+                <td class="num pos">15.76%</td>
+                <td class="num"><strong>6.35 yrs</strong> (6.83 yrs)</td>
+                <td class="num">$34,645</td>
+                <td class="num pos">10.50% / 9.76%</td>
+                <td class="num"><strong>9.53 yrs</strong></td>
+                <td class="num pos">+$14,621</td>
+                <td class="num pos">+14.49%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Low #1 (1BR): <a class="listing-link" href="https://www.airbnb.com/rooms/53029858" target="_blank" rel="noopener">JoshuaTreeTatlandia Cabin</a>
+                </th>
+                <td>1 BR Rustic Homestead (No Pool/Spa)</td>
+                <td class="num">$185,000</td>
+                <td class="num">$10,000</td>
+                <td class="num">$195,000</td>
+                <td class="num">$17,000</td>
+                <td class="num">9.19%</td>
+                <td class="num"><strong>10.88 yrs</strong> (11.47 yrs)</td>
+                <td class="num">$7,212</td>
+                <td class="num">3.90% / 3.70%</td>
+                <td class="num"><strong>25.65 yrs</strong></td>
+                <td class="num neg">-$4,014</td>
+                <td class="num neg">-7.64%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Low #2 (1BR): <a class="listing-link" href="https://www.airbnb.com/rooms/39751437" target="_blank" rel="noopener">Sunshine Cabin</a>
+                </th>
+                <td>1 BR Studio on 5 Acres (No Pool/Spa)</td>
+                <td class="num">$205,000</td>
+                <td class="num">$10,000</td>
+                <td class="num">$215,000</td>
+                <td class="num">$19,500</td>
+                <td class="num">9.51%</td>
+                <td class="num"><strong>10.51 yrs</strong> (11.03 yrs)</td>
+                <td class="num">$9,132</td>
+                <td class="num">4.45% / 4.25%</td>
+                <td class="num"><strong>22.45 yrs</strong></td>
+                <td class="num neg">-$3,307</td>
+                <td class="num neg">-5.79%</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Low #3 (2BR): <a class="listing-link" href="https://www.airbnb.com/rooms/1613933905793669676" target="_blank" rel="noopener">Desert Queen Cabin</a>
+                </th>
+                <td>2 BR / 1 BA Downtown Lot (No Pool)</td>
+                <td class="num">$245,000</td>
+                <td class="num">$12,000</td>
+                <td class="num">$257,000</td>
+                <td class="num">$24,000</td>
+                <td class="num">9.80%</td>
+                <td class="num"><strong>10.21 yrs</strong> (10.71 yrs)</td>
+                <td class="num">$11,912</td>
+                <td class="num">4.86% / 4.64%</td>
+                <td class="num"><strong>20.57 yrs</strong></td>
+                <td class="num neg">-$2,954</td>
+                <td class="num neg">-4.32%</td>
+              </tr>
+              <tr>
+                <th scope="row">Low #4 (3BR Baseline): Standard Tract 3BR</th>
+                <td>3 BR / 2 BA In-Town Street (No Pool/Spa)</td>
+                <td class="num">$295,000</td>
+                <td class="num">$15,000</td>
+                <td class="num">$310,000</td>
+                <td class="num">$28,500</td>
+                <td class="num">9.66%</td>
+                <td class="num"><strong>10.35 yrs</strong> (10.88 yrs)</td>
+                <td class="num">$14,327</td>
+                <td class="num">4.86% / 4.62%</td>
+                <td class="num"><strong>20.59 yrs</strong></td>
+                <td class="num neg">-$3,573</td>
+                <td class="num neg">-4.31%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>
+          Notice the 1BR-to-1BR comparison: <a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a> (1BR brutalist suite with skylight bed &amp; heated pool, $365k value) breaks even in <strong>5.21 years gross (7.17 years net NOI)</strong> and pays back its entire $103,950 upfront cash investment in <strong>3.62 years</strong>, whereas <a class="listing-link" href="https://www.airbnb.com/rooms/39751437" target="_blank" rel="noopener">Sunshine Cabin</a> (1BR without pool/hot tub, $205k value) takes <strong>10.51 years gross (22.45 years net NOI)</strong>.
+        </figcaption>
+      </figure>
+    </section>
+
+    <article class="prose-col">
+      <h3>Visual &amp; Architectural Teardown: Why a 1-Bedroom (<a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a>) Out-Earns a 2-Bedroom (<a class="listing-link" href="https://www.airbnb.com/rooms/1613933905793669676" target="_blank" rel="noopener">Desert Queen Cabin</a>) by nearly 3×</h3>
+      <p>
+        Both listings sleep up to 4 guests in Twentynine Palms, and <a class="listing-link" href="https://www.airbnb.com/rooms/1613933905793669676" target="_blank" rel="noopener">Desert Queen Cabin</a> ($245,000 est. price) actually has <strong>two full bedrooms</strong> compared to <a class="listing-link" href="https://www.airbnb.com/rooms/1084857322912723994" target="_blank" rel="noopener">The Milky Way Cabin</a>’s ($365,000 est. price) <strong>one bedroom + queen futon</strong>. Yet The Milky Way Cabin generates roughly <strong>$70,000/yr (13.95% Net Cap Rate, 5.21-yr break-even)</strong> vs. Desert Queen Cabin’s <strong>~$24,000/yr (4.86% Net Cap Rate, 10.21-yr break-even)</strong>. Looking directly at their listing photos explains why:
+      </p>
+      <p>
+        <strong>1. The Hero Thumbnail Hook (Bespoke Brutalism vs. Suburban Drywall):</strong> On Airbnb’s search grid, you have 1.5 seconds to win the click. The Milky Way Cabin’s photos showcase <strong>board-formed raw concrete walls, warm cedar/hardwood ceilings, custom steel framing, and a massive frameless glass skylight directly above the king bed</strong> shot at twilight. It looks like a boutique architectural hotel you cannot experience at home. By contrast, Desert Queen Cabin’s photos show a clean, well-kept mid-century suburban house with standard painted drywall, off-the-shelf furniture, and standard residential windows—nice and comfortable, but visually similar to thousands of regular suburban homes.
+      </p>
+      <p>
+        <strong>2. Framing the Desert Landscape vs. Framing a Neighborhood Street:</strong> When travelers drive 2.5–7.5 hours to Joshua Tree National Park, they are paying for <em>immersion in the Mojave landscape</em>. In The Milky Way Cabin’s gallery, every window and patio shot frames raw desert scrub, distant mountains, and open sky with zero visible neighbors, plus an outdoor rain shower built into the concrete and wood deck. Desert Queen Cabin sits on a downtown Twentynine Palms residential street block—convenient to grocery stores and diners, but lacking the cinematic horizon and seclusion that justify $300+/night rates.
+      </p>
+      <p>
+        <strong>3. The Heated Pool &amp; Indoor-Outdoor Resort Staging (Solving the 105°F Summer):</strong> The Milky Way Cabin’s photos prominently feature a <strong>sleek heated swimming pool and architectural fire-pit lounge</strong>. From June through September, when Twentynine Palms hits 100°F–108°F, Airbnb search volume shifts almost entirely to the <code>Pool</code> filter—allowing The Milky Way Cabin to stay 65%–75% booked year-round (380+ reviews at 4.98★) AND charge an extra $50+$25/night for pool heating. Desert Queen Cabin has no pool or hot tub, which compresses both its summer occupancy and its peak-season nightly rate ($125–$165/night vs. $275–$365/night).
+      </p>
+    </article>
+
+    <!-- Section 4: Interactive Underwriting Sandbox -->
+    <article class="prose-col">
+      <h2>03. Interactive Sanctuary Underwriting Model</h2>
+      <p>
+        To stress-test any specific property we find on Zillow or Redfin, use the interactive model below. Select one of our favorite target markets—or dial in a custom purchase price, down payment, mortgage rate, and setup CapEx—to inspect the exact monthly cash flow and break-even horizon.
+      </p>
+    </article>
+
+    <section id="simulator" class="wide-col">
+      <figure class="research-figure">
+        <div class="figure-header">
+          <div>
+            <div class="figure-tag">Figure 03 · Interactive Financial Sandbox</div>
+            <div class="figure-title">Live Property Underwriting &amp; Break-Even Simulator</div>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-controls">
+            <div class="field-row">
+              <label for="presetMarket"><span>Load Market Preset</span></label>
+              <select id="presetMarket">
+                <option value="365000|70000|20000|0.0115|2100|7200">Twentynine Palms — 1BR Architectural + Pool ($365k)</option>
+                <option value="435000|78000|30000|0.0115|2500|8600">Twentynine Palms — 3BR Heated Pool + Spa ($435k)</option>
+                <option value="535000|96500|25000|0.0110|3800|9085" selected>Three Rivers (Sequoia NP, 3.75h) — Top-Quartile ($535k)</option>
+                <option value="585000|98000|25000|0.0110|4500|9315">Oakhurst / Bass Lake (Yosemite, 3.25h) — 4+ BR ($585k)</option>
+                <option value="518000|74000|25000|0.0108|4200|8510">Mariposa (Yosemite Hwy 140, 3.0h) — Top-Quartile ($518k)</option>
+                <option value="950000|118000|25000|0.0112|4800|10580">South Lake Tahoe (3.75h) — Tourist Core 4BR ($950k)</option>
+                <option value="900000|125000|25000|0.0112|3600|9775">Napa Valley (1.5h) — Permitted Vineyard Home ($900k)</option>
+                <option value="440000|64000|25000|0.0062|1950|7705">Williams, AZ (Grand Canyon South Rim) — Cabin ($440k)</option>
+                <option value="710000|95000|25000|0.0058|2100|9200">Hurricane, UT (Zion Resort Overlay) — 5+ BR ($710k)</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <label for="simPrice"><span>Home Purchase Price</span><strong id="simPriceVal">$535,000</strong></label>
+              <input type="range" id="simPrice" min="150000" max="1500000" step="5000" value="535000" />
+            </div>
+
+            <div class="field-row">
+              <label for="simRev"><span>Projected Annual Gross Revenue</span><strong id="simRevVal">$96,500</strong></label>
+              <input type="range" id="simRev" min="15000" max="180000" step="1000" value="96500" />
+            </div>
+
+            <div class="field-row">
+              <label for="simCapex"><span>Upfront Amenity &amp; Setup CapEx</span><strong id="simCapexVal">$25,000</strong></label>
+              <input type="range" id="simCapex" min="5000" max="100000" step="2500" value="25000" />
+            </div>
+
+            <div class="field-row">
+              <label for="simDown"><span>Down Payment (%)</span><strong id="simDownVal">20%</strong></label>
+              <input type="range" id="simDown" min="10" max="100" step="5" value="20" />
+            </div>
+
+            <div class="field-row">
+              <label for="simRate"><span>30-Yr Mortgage Interest Rate (%)</span><strong id="simRateVal">6.50%</strong></label>
+              <input type="range" id="simRate" min="3.5" max="9.5" step="0.25" value="6.5" />
+            </div>
+          </div>
+
+          <div class="calc-results" id="simOutput"></div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Section 5: The Roadmap to Ownership -->
+    <article id="roadmap" class="prose-col">
+      <h2>04. Our Four-Stage Blueprint to Acquiring Sanctuary #1</h2>
+      <p>
+        Turning this research into our first keys in hand follows a disciplined four-step protocol:
+      </p>
+
+      <h3>Stage 1 · Choose Between the 3.5-Hour Weekend Ring and the High-Yield Desert Ring</h3>
+      <p>
+        If personal weekend frequency from Palo Alto is our primary objective, <strong>Three Rivers (Sequoia NP, 3.75h)</strong> and <strong>Oakhurst / Bass Lake (Yosemite South Gate, 3.25h)</strong> offer the strongest balance of proximity and cash flow (<strong>12.0%–13.1% top-quartile cap rates</strong>). If minimizing upfront cash ($100k–$130k total cash in) and maximizing percentage yield (<strong>13.9%–14.8% cap rate</strong>, <strong>5.2–5.6 year gross break-even</strong>) is the priority, <strong>Twentynine Palms / Joshua Tree</strong> is the clear mathematical winner.
+      </p>
+
+      <h3>Stage 2 · Parcel-Level Permit &amp; Insurance Verification Before Removing Contingencies</h3>
+      <p>
+        Never rely on citywide assumptions. In <strong>Twentynine Palms / San Bernardino County</strong>, verify municipal vs. unincorporated county parcel status (county limits owners to 2 permits). In <strong>Sierra Nevada foothill gateways (Three Rivers, Mariposa, Oakhurst)</strong>, secure binding California FAIR Plan + Difference-in-Conditions (DIC) fire insurance quotes ($3,800–$4,500/yr) during the inspection window. In <strong>Lake Tahoe</strong>, target Eastern Placer County (where slots remain under the 3,900-permit cap) or the South Lake Tahoe Tourist Core.
+      </p>
+
+      <h3>Stage 3 · Deploy the $25k–$30k Experiential Amenity Stack Before Day 1</h3>
+      <p>
+        As Figure 02 proves, the highest-ROI dollars in the entire transaction are the <strong>$25,000–$30,000</strong> allocated to outdoor water and stargazing amenities: a heated pool or plunge/cowboy pool for 100°F+ summer months, a dedicated hot tub and fire pit under dark-sky lighting, Starlink Wi-Fi for remote workers, and editorial photography.
+      </p>
+
+      <h3>Stage 4 · Automated Remote Self-Management from Palo Alto</h3>
+      <p>
+        By pairing smart locks (Schlage Encode), dynamic pricing (PriceLabs / Wheelhouse), automated messaging, and a dedicated local cleaner paid directly via pass-through guest cleaning fees, we retain the <strong>20% gross revenue margin</strong> typically lost to traditional property managers—adding <strong>+$13,000 to +$19,000/yr</strong> directly to net cash flow.
+      </p>
+
+      <pre class="formula-box"><code># Deterministic Underwriting Equations Used Across This Site
+Total_Cash_Invested  = (Home_Price * Down_Pct) + (Home_Price * 0.03) + Setup_CapEx
+Gross_Yield_Pct      = (Annual_Revenue / Home_Price) * 100
+Gross_Break_Even_Yrs = Home_Price / Annual_Revenue
+Net_NOI              = Annual_Revenue - (Property_Tax + Insurance + Utilities_Maint + 0.08 * Annual_Revenue)
+Net_Cap_Rate_Pct     = (Net_NOI / Home_Price) * 100
+Net_NOI_Break_Even   = Home_Price / Net_NOI
+Cash_on_Cash_Pct     = ((Net_NOI - Annual_Debt_Service) / Total_Cash_Invested) * 100</code></pre>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div>Sanctuary Capital · Palo Alto, CA · Open-Source Research Repository: <a class="listing-link" href="https://github.com/gabrielchasukjin/airbnb-np-yield-analysis" target="_blank" rel="noopener">github.com/gabrielchasukjin/airbnb-np-yield-analysis</a></div>
+  </footer>
 
   <script>
-    const MARKETS = [
-  {
-    "id": "twentynine-palms-ca",
-    "market": "Twentynine Palms",
-    "state": "CA",
-    "national_park": "Joshua Tree National Park (North Entrance)",
-    "drive_from_palo_alto_hrs": 7.75,
-    "distance_from_palo_alto_mi": 495,
-    "travel_note_from_palo_alto": "~7h 45m drive via I-5 S & CA-58 E / CA-62 E, or 1.5h flight SJC/SFO -> PSP (Palm Springs) + 55m drive",
-    "median_home_price": 330000,
-    "avg_annual_revenue": 45200,
-    "top_quartile_revenue": 68000,
-    "adr": 251,
-    "occupancy_rate": 0.54,
-    "active_listings": 480,
-    "market_demand_score": 94,
-    "property_tax_rate": 0.0115,
-    "tot_tax_rate": 0.09,
-    "annual_insurance": 2200,
-    "annual_utilities_maint": 6800,
-    "seasonality_profile": "Peak Oct-May; hot summer dip mitigated by stargazing & pool homes",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 78,
-    "regulatory_notes": "City STR permit required (or San Bernardino County 2-permit max in unincorporated parcels); much lower barrier than coastal CA.",
-    "winning_amenities": [
-      "Stargazing deck",
-      "Hot tub & cowboy pool",
-      "Modern desert design",
-      "EV charger"
-    ],
-    "data_sources": "AirDNA ($45.2K avg annual rev, 54% occ, $251 ADR); Rabbu ($330K average home value, 75th-pct amenity-optimized tier $68K); San Bernardino County Tax Collector (1.15% prop tax, 9% city TOT).",
-    "down_payment": 66000.0,
-    "closing_costs": 9900.0,
-    "loan_amount": 264000.0,
-    "total_cash_invested": 100900.0,
-    "annual_debt_service": 20023.91,
-    "annual_property_tax": 3795.0,
-    "avg_var_opex": 3616.0,
-    "avg_gross_yield_pct": 13.7,
-    "avg_total_opex": 16411.0,
-    "avg_noi": 28789.0,
-    "avg_cap_rate_pct": 8.72,
-    "avg_annual_cash_flow": 8765.09,
-    "avg_coc_return_pct": 8.69,
-    "top_util_maint": 7820.0,
-    "top_var_opex": 5440.0,
-    "top_gross_yield_pct": 20.61,
-    "top_total_opex": 19255.0,
-    "top_noi": 48745.0,
-    "top_cap_rate_pct": 14.77,
-    "top_annual_cash_flow": 28721.09,
-    "top_coc_return_pct": 28.46,
-    "top_pm_cap_rate_pct": 10.65,
-    "top_pm_coc_return_pct": 14.99,
-    "palo_alto_prox_score": 76.2,
-    "composite_investor_score": 90.4
-  },
-  {
-    "id": "joshua-tree-ca",
-    "market": "Joshua Tree",
-    "state": "CA",
-    "national_park": "Joshua Tree National Park (West Entrance)",
-    "drive_from_palo_alto_hrs": 7.5,
-    "distance_from_palo_alto_mi": 480,
-    "travel_note_from_palo_alto": "~7h 30m drive via I-5 S, or 1.5h flight SJC/SFO -> PSP + 45m drive",
-    "median_home_price": 435000,
-    "avg_annual_revenue": 56600,
-    "top_quartile_revenue": 84500,
-    "adr": 295,
-    "occupancy_rate": 0.53,
-    "active_listings": 980,
-    "market_demand_score": 95,
-    "property_tax_rate": 0.0115,
-    "tot_tax_rate": 0.07,
-    "annual_insurance": 2400,
-    "annual_utilities_maint": 7400,
-    "seasonality_profile": "High Oct-May demand; summer requires pool/AC optimization",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 74,
-    "regulatory_notes": "Unincorporated San Bernardino County: $1,144 application fee, limit of 2 permits per owner, 12-guest cap, mandatory noise monitor.",
-    "winning_amenities": [
-      "Architectural/Instagram aesthetic",
-      "In-ground pool & spa",
-      "Outdoor fire pit",
-      "Game room"
-    ],
-    "data_sources": "AirDNA ($56.6K active avg rev, 53-55% occ, $295-$308 ADR, 98/100 demand score); Rabbu/Zillow ($375K-$495K home price range -> $435K midpoint); San Bernardino County STR Ordinance ($1,144 permit fee, 7% county TOT).",
-    "down_payment": 87000.0,
-    "closing_costs": 13050.0,
-    "loan_amount": 348000.0,
-    "total_cash_invested": 125050.0,
-    "annual_debt_service": 26395.16,
-    "annual_property_tax": 5002.5,
-    "avg_var_opex": 4528.0,
-    "avg_gross_yield_pct": 13.01,
-    "avg_total_opex": 19330.5,
-    "avg_noi": 37269.5,
-    "avg_cap_rate_pct": 8.57,
-    "avg_annual_cash_flow": 10874.34,
-    "avg_coc_return_pct": 8.7,
-    "top_util_maint": 8510.0,
-    "top_var_opex": 6760.0,
-    "top_gross_yield_pct": 19.43,
-    "top_total_opex": 22672.5,
-    "top_noi": 61827.5,
-    "top_cap_rate_pct": 14.21,
-    "top_annual_cash_flow": 35432.34,
-    "top_coc_return_pct": 28.33,
-    "top_pm_cap_rate_pct": 10.33,
-    "top_pm_coc_return_pct": 14.82,
-    "palo_alto_prox_score": 77.5,
-    "composite_investor_score": 88.0
-  },
-  {
-    "id": "three-rivers-ca",
-    "market": "Three Rivers",
-    "state": "CA",
-    "national_park": "Sequoia & Kings Canyon National Parks",
-    "drive_from_palo_alto_hrs": 3.75,
-    "distance_from_palo_alto_mi": 230,
-    "travel_note_from_palo_alto": "~3h 45m drive via CA-152 E / CA-99 S / CA-198 E (easy weekend drive from Palo Alto)",
-    "median_home_price": 535000,
-    "avg_annual_revenue": 67200,
-    "top_quartile_revenue": 96500,
-    "adr": 368,
-    "occupancy_rate": 0.57,
-    "active_listings": 565,
-    "market_demand_score": 92,
-    "property_tax_rate": 0.011,
-    "tot_tax_rate": 0.1,
-    "annual_insurance": 3800,
-    "annual_utilities_maint": 7900,
-    "seasonality_profile": "Strong Apr-Nov peak; steady year-round weekend traffic from Bay Area & LA",
-    "regulatory_risk": "Low-Moderate",
-    "regulatory_score": 82,
-    "regulatory_notes": "Governed by Tulare County rules; relatively investor-friendly with parcel verification and 10% TOT registration.",
-    "winning_amenities": [
-      "Kaweah River access/views",
-      "Hot tub",
-      "4+ bedroom group layout",
-      "Backup generator"
-    ],
-    "data_sources": "AirDNA (565 active listings, $67.2K avg rev, 57% occ, $368 ADR, 92/100 Market Score); PriceLabs/RedAwning regional 75th-pct & 4+ BR tier ($80K-$96.5K+); Tulare County Assessor (1.1% prop tax, 10% TOT).",
-    "down_payment": 107000.0,
-    "closing_costs": 16050.0,
-    "loan_amount": 428000.0,
-    "total_cash_invested": 148050.0,
-    "annual_debt_service": 32463.01,
-    "annual_property_tax": 5885.0,
-    "avg_var_opex": 5376.0,
-    "avg_gross_yield_pct": 12.56,
-    "avg_total_opex": 22961.0,
-    "avg_noi": 44239.0,
-    "avg_cap_rate_pct": 8.27,
-    "avg_annual_cash_flow": 11775.99,
-    "avg_coc_return_pct": 7.95,
-    "top_util_maint": 9085.0,
-    "top_var_opex": 7720.0,
-    "top_gross_yield_pct": 18.04,
-    "top_total_opex": 26490.0,
-    "top_noi": 70010.0,
-    "top_cap_rate_pct": 13.09,
-    "top_annual_cash_flow": 37546.99,
-    "top_coc_return_pct": 25.36,
-    "top_pm_cap_rate_pct": 9.48,
-    "top_pm_coc_return_pct": 12.32,
-    "palo_alto_prox_score": 96.2,
-    "composite_investor_score": 86.2
-  },
-  {
-    "id": "yucca-valley-ca",
-    "market": "Yucca Valley",
-    "state": "CA",
-    "national_park": "Joshua Tree National Park (West Corridor)",
-    "drive_from_palo_alto_hrs": 7.25,
-    "distance_from_palo_alto_mi": 470,
-    "travel_note_from_palo_alto": "~7h 15m drive via I-5 S, or 1.5h flight SJC/SFO -> PSP + 35m drive",
-    "median_home_price": 475000,
-    "avg_annual_revenue": 56800,
-    "top_quartile_revenue": 82000,
-    "adr": 302,
-    "occupancy_rate": 0.52,
-    "active_listings": 760,
-    "market_demand_score": 91,
-    "property_tax_rate": 0.0115,
-    "tot_tax_rate": 0.12,
-    "annual_insurance": 2500,
-    "annual_utilities_maint": 7500,
-    "seasonality_profile": "Strong fall-spring desert season; benefits from Pioneertown proximity",
-    "regulatory_risk": "Moderate-High",
-    "regulatory_score": 65,
-    "regulatory_notes": "Town of Yucca Valley enforces permit caps (~10% of housing stock); verify active permit availability before closing.",
-    "winning_amenities": [
-      "Boulder/mesa views",
-      "Pool & hot tub",
-      "Outdoor kitchen",
-      "Private acreage"
-    ],
-    "data_sources": "AirDNA ($56.8K active avg rev, 52% occ, $276-$328 ADR); Rabbu/Zillow ($475K median home value); Town of Yucca Valley STR cap & 12% TOT schedule.",
-    "down_payment": 95000.0,
-    "closing_costs": 14250.0,
-    "loan_amount": 380000.0,
-    "total_cash_invested": 134250.0,
-    "annual_debt_service": 28822.3,
-    "annual_property_tax": 5462.5,
-    "avg_var_opex": 4544.0,
-    "avg_gross_yield_pct": 11.96,
-    "avg_total_opex": 20006.5,
-    "avg_noi": 36793.5,
-    "avg_cap_rate_pct": 7.75,
-    "avg_annual_cash_flow": 7971.2,
-    "avg_coc_return_pct": 5.94,
-    "top_util_maint": 8625.0,
-    "top_var_opex": 6560.0,
-    "top_gross_yield_pct": 17.26,
-    "top_total_opex": 23147.5,
-    "top_noi": 58852.5,
-    "top_cap_rate_pct": 12.39,
-    "top_annual_cash_flow": 30030.2,
-    "top_coc_return_pct": 22.37,
-    "top_pm_cap_rate_pct": 8.94,
-    "top_pm_coc_return_pct": 10.15,
-    "palo_alto_prox_score": 78.8,
-    "composite_investor_score": 80.2
-  },
-  {
-    "id": "oakhurst-yosemite-ca",
-    "market": "Oakhurst / Bass Lake",
-    "state": "CA",
-    "national_park": "Yosemite National Park (South Entrance)",
-    "drive_from_palo_alto_hrs": 3.25,
-    "distance_from_palo_alto_mi": 185,
-    "travel_note_from_palo_alto": "~3h 15m drive via CA-152 E & CA-41 N (direct weekend drive from Palo Alto)",
-    "median_home_price": 585000,
-    "avg_annual_revenue": 54500,
-    "top_quartile_revenue": 98000,
-    "adr": 285,
-    "occupancy_rate": 0.53,
-    "active_listings": 610,
-    "market_demand_score": 89,
-    "property_tax_rate": 0.011,
-    "tot_tax_rate": 0.11,
-    "annual_insurance": 4500,
-    "annual_utilities_maint": 8100,
-    "seasonality_profile": "Dual-driver demand from Yosemite South Gate + Bass Lake summer water recreation",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 76,
-    "regulatory_notes": "Madera County STR permit & TOT compliance; high fire-insurance costs must be factored into underwriting.",
-    "winning_amenities": [
-      "5+ bedrooms (regularly gross $100k+)",
-      "Lake or forest views",
-      "Game room & bunk room",
-      "Hot tub"
-    ],
-    "data_sources": "AirDNA & BNBCalc Yosemite corridor ($43.1K Rabbu all-tier baseline to $57.4K-$86.3K Yosemite active average -> $54.5K blended entire-home avg; 4-5+ BR tier $98K-$100K+); Rabbu/Zillow ($585.5K avg home value, 53% occ).",
-    "down_payment": 117000.0,
-    "closing_costs": 17550.0,
-    "loan_amount": 468000.0,
-    "total_cash_invested": 159550.0,
-    "annual_debt_service": 35496.94,
-    "annual_property_tax": 6435.0,
-    "avg_var_opex": 4360.0,
-    "avg_gross_yield_pct": 9.32,
-    "avg_total_opex": 23395.0,
-    "avg_noi": 31105.0,
-    "avg_cap_rate_pct": 5.32,
-    "avg_annual_cash_flow": -4391.94,
-    "avg_coc_return_pct": -2.75,
-    "top_util_maint": 9315.0,
-    "top_var_opex": 7840.0,
-    "top_gross_yield_pct": 16.75,
-    "top_total_opex": 28090.0,
-    "top_noi": 69910.0,
-    "top_cap_rate_pct": 11.95,
-    "top_annual_cash_flow": 34413.06,
-    "top_coc_return_pct": 21.57,
-    "top_pm_cap_rate_pct": 8.6,
-    "top_pm_coc_return_pct": 9.28,
-    "palo_alto_prox_score": 98.8,
-    "composite_investor_score": 71.7
-  },
-  {
-    "id": "williams-az",
-    "market": "Williams",
-    "state": "AZ",
-    "national_park": "Grand Canyon National Park (South Rim Gateway)",
-    "drive_from_palo_alto_hrs": 10.25,
-    "distance_from_palo_alto_mi": 675,
-    "travel_note_from_palo_alto": "~10h 15m drive via I-5 S & I-40 E, or 1.75h flight SJC/SFO -> PHX/FLG + drive",
-    "median_home_price": 440000,
-    "avg_annual_revenue": 40500,
-    "top_quartile_revenue": 64000,
-    "adr": 233,
-    "occupancy_rate": 0.52,
-    "active_listings": 415,
-    "market_demand_score": 86,
-    "property_tax_rate": 0.0062,
-    "tot_tax_rate": 0.109,
-    "annual_insurance": 1950,
-    "annual_utilities_maint": 6700,
-    "seasonality_profile": "Strong Mar-Oct Grand Canyon & Polar Express Dec spike; Jan-Feb trough",
-    "regulatory_risk": "Low",
-    "regulatory_score": 90,
-    "regulatory_notes": "Protected by Arizona state preemption (SB 1168); cities cannot ban STRs, only require TPT license & basic registration.",
-    "winning_amenities": [
-      "Mountain cabin architecture",
-      "Hot tub & fire pit",
-      "Family bunk room (4+ BR)",
-      "Proximity to Grand Canyon Railway"
-    ],
-    "data_sources": "AirDNA (415 active listings, $40.5K avg rev, 52% occ, $233 ADR); BiggerPockets/Zillow Williams gateway median price (~$430K-$440K); Coconino County tax rate (0.62%) & AZ SB 1168 preemption.",
-    "down_payment": 88000.0,
-    "closing_costs": 13200.0,
-    "loan_amount": 352000.0,
-    "total_cash_invested": 126200.0,
-    "annual_debt_service": 26698.55,
-    "annual_property_tax": 2728.0,
-    "avg_var_opex": 3240.0,
-    "avg_gross_yield_pct": 9.2,
-    "avg_total_opex": 14618.0,
-    "avg_noi": 25882.0,
-    "avg_cap_rate_pct": 5.88,
-    "avg_annual_cash_flow": -816.55,
-    "avg_coc_return_pct": -0.65,
-    "top_util_maint": 7705.0,
-    "top_var_opex": 5120.0,
-    "top_gross_yield_pct": 14.55,
-    "top_total_opex": 17503.0,
-    "top_noi": 46497.0,
-    "top_cap_rate_pct": 10.57,
-    "top_annual_cash_flow": 19798.45,
-    "top_coc_return_pct": 15.69,
-    "top_pm_cap_rate_pct": 7.66,
-    "top_pm_coc_return_pct": 5.55,
-    "palo_alto_prox_score": 63.8,
-    "composite_investor_score": 69.4
-  },
-  {
-    "id": "mariposa-ca",
-    "market": "Mariposa",
-    "state": "CA",
-    "national_park": "Yosemite National Park (Hwy 140 All-Weather Gateway)",
-    "drive_from_palo_alto_hrs": 3.0,
-    "distance_from_palo_alto_mi": 165,
-    "travel_note_from_palo_alto": "~3h 00m drive via I-580 E / CA-120 E / CA-140 E (closest National Park gateway to Palo Alto)",
-    "median_home_price": 518000,
-    "avg_annual_revenue": 47100,
-    "top_quartile_revenue": 74000,
-    "adr": 255,
-    "occupancy_rate": 0.51,
-    "active_listings": 240,
-    "market_demand_score": 88,
-    "property_tax_rate": 0.0108,
-    "tot_tax_rate": 0.15,
-    "annual_insurance": 4200,
-    "annual_utilities_maint": 7400,
-    "seasonality_profile": "May-Oct peak; Hwy 140 remains open year-round avoiding high-elevation snow closures",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 75,
-    "regulatory_notes": "Mariposa County TOT certificate and strict wildfire/defensible-space safety inspection required.",
-    "winning_amenities": [
-      "Wrap-around deck",
-      "Hot tub",
-      "3+ bedrooms for families",
-      "Starlink high-speed internet"
-    ],
-    "data_sources": "AirDNA ($47.1K avg annual rev, 51-55% active occ, $255-$263 ADR); Rabbu ($518K avg home price); Mariposa County TOT & fire insurance benchmarks ($4.2K/yr FAIR Plan + wrap).",
-    "down_payment": 103600.0,
-    "closing_costs": 15540.0,
-    "loan_amount": 414400.0,
-    "total_cash_invested": 144140.0,
-    "annual_debt_service": 31431.48,
-    "annual_property_tax": 5594.4,
-    "avg_var_opex": 3768.0,
-    "avg_gross_yield_pct": 9.09,
-    "avg_total_opex": 20962.4,
-    "avg_noi": 26137.6,
-    "avg_cap_rate_pct": 5.05,
-    "avg_annual_cash_flow": -5293.88,
-    "avg_coc_return_pct": -3.67,
-    "top_util_maint": 8510.0,
-    "top_var_opex": 5920.0,
-    "top_gross_yield_pct": 14.29,
-    "top_total_opex": 24224.4,
-    "top_noi": 49775.6,
-    "top_cap_rate_pct": 9.61,
-    "top_annual_cash_flow": 18344.12,
-    "top_coc_return_pct": 12.73,
-    "top_pm_cap_rate_pct": 6.75,
-    "top_pm_coc_return_pct": 2.46,
-    "palo_alto_prox_score": 100.0,
-    "composite_investor_score": 66.7
-  },
-  {
-    "id": "panguitch-bryce-ut",
-    "market": "Panguitch / Bryce Gateway",
-    "state": "UT",
-    "national_park": "Bryce Canyon National Park",
-    "drive_from_palo_alto_hrs": 10.5,
-    "distance_from_palo_alto_mi": 690,
-    "travel_note_from_palo_alto": "~10h 30m drive, or 1.5h flight SJC/SFO -> LAS + 3.5h drive",
-    "median_home_price": 345000,
-    "avg_annual_revenue": 30600,
-    "top_quartile_revenue": 48500,
-    "adr": 208,
-    "occupancy_rate": 0.48,
-    "active_listings": 215,
-    "market_demand_score": 84,
-    "property_tax_rate": 0.0055,
-    "tot_tax_rate": 0.145,
-    "annual_insurance": 1650,
-    "annual_utilities_maint": 6200,
-    "seasonality_profile": "High May-Oct Mighty-5 road-trip peak; sharp winter drop due to 6,600+ ft elevation",
-    "regulatory_risk": "Low",
-    "regulatory_score": 86,
-    "regulatory_notes": "Low entry cost and accessible local licensing in Panguitch / Garfield County compared to locked-out park gates.",
-    "winning_amenities": [
-      "Historic brick or cabin charm",
-      "Hot tub for chilly nights",
-      "Large multi-family group layout",
-      "Fire pit"
-    ],
-    "data_sources": "AirDNA Bryce Canyon/Panguitch corridor ($30.6K avg rev, 48% occ, $208 ADR, ~215 active listings); Garfield County primary/secondary effective property tax (~0.55%) & Zillow median price ($345K).",
-    "down_payment": 69000.0,
-    "closing_costs": 10350.0,
-    "loan_amount": 276000.0,
-    "total_cash_invested": 104350.0,
-    "annual_debt_service": 20934.09,
-    "annual_property_tax": 1897.5,
-    "avg_var_opex": 2448.0,
-    "avg_gross_yield_pct": 8.87,
-    "avg_total_opex": 12195.5,
-    "avg_noi": 18404.5,
-    "avg_cap_rate_pct": 5.33,
-    "avg_annual_cash_flow": -2529.59,
-    "avg_coc_return_pct": -2.42,
-    "top_util_maint": 7130.0,
-    "top_var_opex": 3880.0,
-    "top_gross_yield_pct": 14.06,
-    "top_total_opex": 14557.5,
-    "top_noi": 33942.5,
-    "top_cap_rate_pct": 9.84,
-    "top_annual_cash_flow": 13008.41,
-    "top_coc_return_pct": 12.47,
-    "top_pm_cap_rate_pct": 7.03,
-    "top_pm_coc_return_pct": 3.17,
-    "palo_alto_prox_score": 62.5,
-    "composite_investor_score": 65.7
-  },
-  {
-    "id": "hurricane-zion-ut",
-    "market": "Hurricane (Zion Gateway)",
-    "state": "UT",
-    "national_park": "Zion National Park",
-    "drive_from_palo_alto_hrs": 9.75,
-    "distance_from_palo_alto_mi": 635,
-    "travel_note_from_palo_alto": "~9h 45m drive, or 1.5h flight SJC/SFO -> LAS + 2.25h drive up I-15",
-    "median_home_price": 710000,
-    "avg_annual_revenue": 55400,
-    "top_quartile_revenue": 95000,
-    "adr": 314,
-    "occupancy_rate": 0.53,
-    "active_listings": 970,
-    "market_demand_score": 87,
-    "property_tax_rate": 0.0058,
-    "tot_tax_rate": 0.1425,
-    "annual_insurance": 2100,
-    "annual_utilities_maint": 8000,
-    "seasonality_profile": "Long Mar-Nov season anchored by 4.5M+ annual Zion visitors & Sand Hollow Reservoir",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 75,
-    "regulatory_notes": "Springdale has a strict moratorium; in Hurricane, buy inside pre-approved STR resort overlays (e.g., Dixie Springs/resort zones) to guarantee legal permit.",
-    "winning_amenities": [
-      "6+ bedrooms sleeping 16-20+",
-      "Private pool or resort lazy-river access",
-      "Pickleball court",
-      "Bunk & theater room"
-    ],
-    "data_sources": "AirDNA (970 active listings, $55.4K avg rev, 53% occ, $314 ADR); Rabbu ($700K-$720K median price, 6+ BR / resort pool tier $95K+); Washington County tax & resort overlay rules.",
-    "down_payment": 142000.0,
-    "closing_costs": 21300.0,
-    "loan_amount": 568000.0,
-    "total_cash_invested": 188300.0,
-    "annual_debt_service": 43081.76,
-    "annual_property_tax": 4118.0,
-    "avg_var_opex": 4432.0,
-    "avg_gross_yield_pct": 7.8,
-    "avg_total_opex": 18650.0,
-    "avg_noi": 36750.0,
-    "avg_cap_rate_pct": 5.18,
-    "avg_annual_cash_flow": -6331.76,
-    "avg_coc_return_pct": -3.36,
-    "top_util_maint": 9200.0,
-    "top_var_opex": 7600.0,
-    "top_gross_yield_pct": 13.38,
-    "top_total_opex": 23018.0,
-    "top_noi": 71982.0,
-    "top_cap_rate_pct": 10.14,
-    "top_annual_cash_flow": 28900.24,
-    "top_coc_return_pct": 15.35,
-    "top_pm_cap_rate_pct": 7.46,
-    "top_pm_coc_return_pct": 5.26,
-    "palo_alto_prox_score": 66.2,
-    "composite_investor_score": 64.0
-  },
-  {
-    "id": "cottonwood-az",
-    "market": "Cottonwood",
-    "state": "AZ",
-    "national_park": "Sedona Red Rock & Grand Canyon Corridor (Verde Valley)",
-    "drive_from_palo_alto_hrs": 10.75,
-    "distance_from_palo_alto_mi": 700,
-    "travel_note_from_palo_alto": "~10h 45m drive, or 1.75h flight SJC/SFO -> PHX + 1.5h drive up I-17",
-    "median_home_price": 535000,
-    "avg_annual_revenue": 38100,
-    "top_quartile_revenue": 78000,
-    "adr": 201,
-    "occupancy_rate": 0.54,
-    "active_listings": 410,
-    "market_demand_score": 90,
-    "property_tax_rate": 0.006,
-    "tot_tax_rate": 0.1288,
-    "annual_insurance": 2000,
-    "annual_utilities_maint": 6900,
-    "seasonality_profile": "Year-round mild climate + Verde Valley wine trail + Sedona overflow demand",
-    "regulatory_risk": "Low",
-    "regulatory_score": 89,
-    "regulatory_notes": "Protected by AZ state preemption with nearly half the buy-in cost of Sedona; verify no restrictive HOA.",
-    "winning_amenities": [
-      "Private heated pool (massive revenue multiplier)",
-      "Hot tub",
-      "Walkable to Old Town wineries",
-      "Mingus Mountain views"
-    ],
-    "data_sources": "AirDNA & Rabbu ($38.1K avg rev, 54-57% optimized occ, $201 ADR, 90/100 demand score; pool-equipped homes gross $78K-$90K+); Rabbu home value range ($515K-$580K -> $535K).",
-    "down_payment": 107000.0,
-    "closing_costs": 16050.0,
-    "loan_amount": 428000.0,
-    "total_cash_invested": 148050.0,
-    "annual_debt_service": 32463.01,
-    "annual_property_tax": 3210.0,
-    "avg_var_opex": 3048.0,
-    "avg_gross_yield_pct": 7.12,
-    "avg_total_opex": 15158.0,
-    "avg_noi": 22942.0,
-    "avg_cap_rate_pct": 4.29,
-    "avg_annual_cash_flow": -9521.01,
-    "avg_coc_return_pct": -6.43,
-    "top_util_maint": 7935.0,
-    "top_var_opex": 6240.0,
-    "top_gross_yield_pct": 14.58,
-    "top_total_opex": 19385.0,
-    "top_noi": 58615.0,
-    "top_cap_rate_pct": 10.96,
-    "top_annual_cash_flow": 26151.99,
-    "top_coc_return_pct": 17.66,
-    "top_pm_cap_rate_pct": 8.04,
-    "top_pm_coc_return_pct": 7.13,
-    "palo_alto_prox_score": 61.2,
-    "composite_investor_score": 63.7
-  },
-  {
-    "id": "page-az",
-    "market": "Page",
-    "state": "AZ",
-    "national_park": "Glen Canyon / Lake Powell / Antelope Canyon / Grand Canyon",
-    "drive_from_palo_alto_hrs": 11.5,
-    "distance_from_palo_alto_mi": 755,
-    "travel_note_from_palo_alto": "~11h 30m drive, or flight to PHX/LAS + regional connection/drive",
-    "median_home_price": 410000,
-    "avg_annual_revenue": 34600,
-    "top_quartile_revenue": 54000,
-    "adr": 209,
-    "occupancy_rate": 0.52,
-    "active_listings": 555,
-    "market_demand_score": 82,
-    "property_tax_rate": 0.0062,
-    "tot_tax_rate": 0.139,
-    "annual_insurance": 1850,
-    "annual_utilities_maint": 6500,
-    "seasonality_profile": "Heavy Apr-Oct lake & slot-canyon road-trip demand; quiet winter months",
-    "regulatory_risk": "Low",
-    "regulatory_score": 88,
-    "regulatory_notes": "Arizona state preemption applies; straightforward City of Page STR permit and AZ TPT license.",
-    "winning_amenities": [
-      "Boat/RV parking pad",
-      "Mesa & rim views",
-      "Outdoor BBQ patio",
-      "3-4 bedroom layout"
-    ],
-    "data_sources": "AirDNA (555 active listings, $34.6K avg rev, 52% occ, $209 ADR); Zillow/Redfin Page median home value (~$410K); Coconino County 0.62% property tax.",
-    "down_payment": 82000.0,
-    "closing_costs": 12300.0,
-    "loan_amount": 328000.0,
-    "total_cash_invested": 119300.0,
-    "annual_debt_service": 24878.2,
-    "annual_property_tax": 2542.0,
-    "avg_var_opex": 2768.0,
-    "avg_gross_yield_pct": 8.44,
-    "avg_total_opex": 13660.0,
-    "avg_noi": 20940.0,
-    "avg_cap_rate_pct": 5.11,
-    "avg_annual_cash_flow": -3938.2,
-    "avg_coc_return_pct": -3.3,
-    "top_util_maint": 7475.0,
-    "top_var_opex": 4320.0,
-    "top_gross_yield_pct": 13.17,
-    "top_total_opex": 16187.0,
-    "top_noi": 37813.0,
-    "top_cap_rate_pct": 9.22,
-    "top_annual_cash_flow": 12934.8,
-    "top_coc_return_pct": 10.84,
-    "top_pm_cap_rate_pct": 6.59,
-    "top_pm_coc_return_pct": 1.79,
-    "palo_alto_prox_score": 57.5,
-    "composite_investor_score": 63.1
-  },
-  {
-    "id": "napa-valley-ca",
-    "market": "Napa Valley (Napa / Calistoga)",
-    "state": "CA",
-    "national_park": "Napa Valley Wine Country & Bale Grist Mill / Bothe-Napa Parks",
-    "drive_from_palo_alto_hrs": 1.5,
-    "distance_from_palo_alto_mi": 85,
-    "travel_note_from_palo_alto": "~1h 30m drive via I-80 E & CA-29 N (closest weekend destination to Palo Alto)",
-    "median_home_price": 900000,
-    "avg_annual_revenue": 68000,
-    "top_quartile_revenue": 125000,
-    "adr": 405,
-    "occupancy_rate": 0.52,
-    "active_listings": 685,
-    "market_demand_score": 93,
-    "property_tax_rate": 0.0112,
-    "tot_tax_rate": 0.15,
-    "annual_insurance": 3600,
-    "annual_utilities_maint": 8500,
-    "seasonality_profile": "Long Mar-Nov wine & harvest season; high weekend pricing power year-round from Bay Area & global luxury travelers",
-    "regulatory_risk": "Severe",
-    "regulatory_score": 42,
-    "regulatory_notes": "Unincorporated Napa County BANS non-hosted residential/agricultural STRs. City of Napa caps permits at 101 total (41 non-hosted whole-home + 60 hosted homestays) with a closed waitlist. Legal entry requires a hosted homestay permit, commercial/inn zoning, or up-valley resort overlay.",
-    "winning_amenities": [
-      "Legal commercial/resort zoning or hosted main-house + ADU setup",
-      "Vineyard views & outdoor kitchen",
-      "Heated pool & hot tub",
-      "Wine cellar / tasting patio"
-    ],
-    "data_sources": "AirDNA City of Napa (685 active listings, $66K-$68K avg rev, 52% occ, $397-$405 ADR) & St. Helena/Calistoga ($122.2K-$131.9K avg rev, $849-$938 ADR); Redfin/Zillow Napa median home price (~$850K-$901K; up-valley $1.58M-$1.61M); City of Napa 101-permit cap.",
-    "down_payment": 180000.0,
-    "closing_costs": 27000.0,
-    "loan_amount": 720000.0,
-    "total_cash_invested": 232000.0,
-    "annual_debt_service": 54610.68,
-    "annual_property_tax": 10080.0,
-    "avg_var_opex": 5440.0,
-    "avg_gross_yield_pct": 7.56,
-    "avg_total_opex": 27620.0,
-    "avg_noi": 40380.0,
-    "avg_cap_rate_pct": 4.49,
-    "avg_annual_cash_flow": -14230.68,
-    "avg_coc_return_pct": -6.13,
-    "top_util_maint": 9775.0,
-    "top_var_opex": 10000.0,
-    "top_gross_yield_pct": 13.89,
-    "top_total_opex": 33455.0,
-    "top_noi": 91545.0,
-    "top_cap_rate_pct": 10.17,
-    "top_annual_cash_flow": 36934.32,
-    "top_coc_return_pct": 15.92,
-    "top_pm_cap_rate_pct": 7.39,
-    "top_pm_coc_return_pct": 5.14,
-    "palo_alto_prox_score": 100.0,
-    "composite_investor_score": 62.0
-  },
-  {
-    "id": "south-lake-tahoe-ca",
-    "market": "South Lake Tahoe",
-    "state": "CA",
-    "national_park": "Lake Tahoe Basin & Desolation Wilderness (South Shore)",
-    "drive_from_palo_alto_hrs": 3.75,
-    "distance_from_palo_alto_mi": 220,
-    "travel_note_from_palo_alto": "~3h 45m drive via I-80 E & US-50 E (year-round Bay Area ski & lake getaway)",
-    "median_home_price": 950000,
-    "avg_annual_revenue": 74000,
-    "top_quartile_revenue": 118000,
-    "adr": 495,
-    "occupancy_rate": 0.5,
-    "active_listings": 1150,
-    "market_demand_score": 91,
-    "property_tax_rate": 0.0112,
-    "tot_tax_rate": 0.14,
-    "annual_insurance": 4800,
-    "annual_utilities_maint": 9200,
-    "seasonality_profile": "True dual-peak market: Dec-Mar winter ski season (Heavenly/Kirkwood) + Jun-Sep summer lake boating & beaches",
-    "regulatory_risk": "High",
-    "regulatory_score": 58,
-    "regulatory_notes": "City of South Lake Tahoe caps residential VHR permits at 900 (currently waitlisted under Ordinance 2026-1203, though 150-ft buffer was removed); Tourist Core/Commercial zones remain uncapped. El Dorado County Tahoe Basin has a 900-permit cap + 500-ft buffer.",
-    "winning_amenities": [
-      "Tourist Core zoning or active VHR eligibility",
-      "4+ bedrooms with hot tub",
-      "Walk to Heavenly Gondola or beach",
-      "Heated driveway / snow gear mudroom"
-    ],
-    "data_sources": "AirDNA ($78K trailing active average, 50% median occ, $478-$516 ADR); Rabbu ($54.2K-$74K tiered baseline, $950K-$980K average home value); City of SLT Ordinance 2026-1203 (900 VHR cap).",
-    "down_payment": 190000.0,
-    "closing_costs": 28500.0,
-    "loan_amount": 760000.0,
-    "total_cash_invested": 243500.0,
-    "annual_debt_service": 57644.6,
-    "annual_property_tax": 10640.0,
-    "avg_var_opex": 5920.0,
-    "avg_gross_yield_pct": 7.79,
-    "avg_total_opex": 30560.0,
-    "avg_noi": 43440.0,
-    "avg_cap_rate_pct": 4.57,
-    "avg_annual_cash_flow": -14204.6,
-    "avg_coc_return_pct": -5.83,
-    "top_util_maint": 10580.0,
-    "top_var_opex": 9440.0,
-    "top_gross_yield_pct": 12.42,
-    "top_total_opex": 35460.0,
-    "top_noi": 82540.0,
-    "top_cap_rate_pct": 8.69,
-    "top_annual_cash_flow": 24895.4,
-    "top_coc_return_pct": 10.22,
-    "top_pm_cap_rate_pct": 6.2,
-    "top_pm_coc_return_pct": 0.53,
-    "palo_alto_prox_score": 96.2,
-    "composite_investor_score": 60.9
-  },
-  {
-    "id": "kanab-ut",
-    "market": "Kanab",
-    "state": "UT",
-    "national_park": "Zion, Bryce Canyon & Grand Canyon North Rim Hub",
-    "drive_from_palo_alto_hrs": 10.5,
-    "distance_from_palo_alto_mi": 685,
-    "travel_note_from_palo_alto": "~10h 30m drive, or 1.5h flight SJC/SFO -> LAS + 3h drive",
-    "median_home_price": 415000,
-    "avg_annual_revenue": 31900,
-    "top_quartile_revenue": 52000,
-    "adr": 190,
-    "occupancy_rate": 0.51,
-    "active_listings": 490,
-    "market_demand_score": 85,
-    "property_tax_rate": 0.0055,
-    "tot_tax_rate": 0.15,
-    "annual_insurance": 1700,
-    "annual_utilities_maint": 6400,
-    "seasonality_profile": "Multi-park hub (Zion, Bryce, Wave/Grand Staircase, Best Friends Animal Sanctuary) extends season Mar-Nov",
-    "regulatory_risk": "Low",
-    "regulatory_score": 87,
-    "regulatory_notes": "Investor-friendly non-owner-occupied STR licensing in Kanab compared to Springdale's moratorium.",
-    "winning_amenities": [
-      "Pet-friendly fenced yard (Best Friends Sanctuary guests)",
-      "Red cliff views",
-      "Hot tub",
-      "3-4 bedrooms"
-    ],
-    "data_sources": "AirDNA (490 active listings, $31.9K avg rev, 51% occ, $190 ADR); Kane County home values ($415K midpoint) and ~15% combined Utah state/local transient room tax.",
-    "down_payment": 83000.0,
-    "closing_costs": 12450.0,
-    "loan_amount": 332000.0,
-    "total_cash_invested": 120450.0,
-    "annual_debt_service": 25181.59,
-    "annual_property_tax": 2282.5,
-    "avg_var_opex": 2552.0,
-    "avg_gross_yield_pct": 7.69,
-    "avg_total_opex": 12934.5,
-    "avg_noi": 18965.5,
-    "avg_cap_rate_pct": 4.57,
-    "avg_annual_cash_flow": -6216.09,
-    "avg_coc_return_pct": -5.16,
-    "top_util_maint": 7360.0,
-    "top_var_opex": 4160.0,
-    "top_gross_yield_pct": 12.53,
-    "top_total_opex": 15502.5,
-    "top_noi": 36497.5,
-    "top_cap_rate_pct": 8.79,
-    "top_annual_cash_flow": 11315.91,
-    "top_coc_return_pct": 9.39,
-    "top_pm_cap_rate_pct": 6.29,
-    "top_pm_coc_return_pct": 0.76,
-    "palo_alto_prox_score": 62.5,
-    "composite_investor_score": 60.7
-  },
-  {
-    "id": "flagstaff-az",
-    "market": "Flagstaff",
-    "state": "AZ",
-    "national_park": "Grand Canyon South Rim / Walnut Canyon / Sunset Crater",
-    "drive_from_palo_alto_hrs": 10.75,
-    "distance_from_palo_alto_mi": 705,
-    "travel_note_from_palo_alto": "~10h 45m drive, or flight SJC/SFO -> PHX + 2h drive (or regional flight to FLG)",
-    "median_home_price": 650000,
-    "avg_annual_revenue": 46900,
-    "top_quartile_revenue": 75000,
-    "adr": 230,
-    "occupancy_rate": 0.56,
-    "active_listings": 1990,
-    "market_demand_score": 85,
-    "property_tax_rate": 0.0065,
-    "tot_tax_rate": 0.1095,
-    "annual_insurance": 2300,
-    "annual_utilities_maint": 7400,
-    "seasonality_profile": "Four-season resilience: Grand Canyon + Phoenix summer escape + Arizona Snowbowl winter ski + NAU parents",
-    "regulatory_risk": "Low-Moderate",
-    "regulatory_score": 84,
-    "regulatory_notes": "AZ state preemption protects STR operation; City of Flagstaff requires STR license, neighbor notice, and TPT.",
-    "winning_amenities": [
-      "A-frame or ponderosa pine cabin",
-      "Hot tub",
-      "Ski/gear mudroom",
-      "4+ bedrooms"
-    ],
-    "data_sources": "AirDNA (1,990 active listings, $46.9K avg rev, 56% occ, ~$142 RevPAR / $230 ADR); Zillow Flagstaff median single-family price (~$650K).",
-    "down_payment": 130000.0,
-    "closing_costs": 19500.0,
-    "loan_amount": 520000.0,
-    "total_cash_invested": 174500.0,
-    "annual_debt_service": 39441.04,
-    "annual_property_tax": 4225.0,
-    "avg_var_opex": 3752.0,
-    "avg_gross_yield_pct": 7.22,
-    "avg_total_opex": 17677.0,
-    "avg_noi": 29223.0,
-    "avg_cap_rate_pct": 4.5,
-    "avg_annual_cash_flow": -10218.04,
-    "avg_coc_return_pct": -5.86,
-    "top_util_maint": 8510.0,
-    "top_var_opex": 6000.0,
-    "top_gross_yield_pct": 11.54,
-    "top_total_opex": 21035.0,
-    "top_noi": 53965.0,
-    "top_cap_rate_pct": 8.3,
-    "top_annual_cash_flow": 14523.96,
-    "top_coc_return_pct": 8.32,
-    "top_pm_cap_rate_pct": 5.99,
-    "top_pm_coc_return_pct": -0.27,
-    "palo_alto_prox_score": 61.2,
-    "composite_investor_score": 58.7
-  },
-  {
-    "id": "sedona-az",
-    "market": "Sedona",
-    "state": "AZ",
-    "national_park": "Red Rock Country & Grand Canyon South Corridor",
-    "drive_from_palo_alto_hrs": 11.0,
-    "distance_from_palo_alto_mi": 715,
-    "travel_note_from_palo_alto": "~11h 00m drive, or 1.75h flight SJC/SFO -> PHX + 1.75h drive",
-    "median_home_price": 925000,
-    "avg_annual_revenue": 63400,
-    "top_quartile_revenue": 108000,
-    "adr": 336,
-    "occupancy_rate": 0.58,
-    "active_listings": 3980,
-    "market_demand_score": 84,
-    "property_tax_rate": 0.006,
-    "tot_tax_rate": 0.134,
-    "annual_insurance": 2800,
-    "annual_utilities_maint": 8800,
-    "seasonality_profile": "High year-round occupancy peaking Mar-May and Sep-Nov",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 76,
-    "regulatory_notes": "Protected from municipal bans by AZ SB 1168, but strict city nuisance enforcement and many private HOAs prohibit STRs.",
-    "winning_amenities": [
-      "Unobstructed Red Rock views",
-      "Heated pool & spa",
-      "Luxury chef kitchen",
-      "Non-HOA parcel"
-    ],
-    "data_sources": "AirDNA (3,980 active listings, $63.4K avg rev, 57-58% occ, $336 ADR); Zillow/Redfin Sedona median price (~$925K).",
-    "down_payment": 185000.0,
-    "closing_costs": 27750.0,
-    "loan_amount": 740000.0,
-    "total_cash_invested": 237750.0,
-    "annual_debt_service": 56127.64,
-    "annual_property_tax": 5550.0,
-    "avg_var_opex": 5072.0,
-    "avg_gross_yield_pct": 6.85,
-    "avg_total_opex": 22222.0,
-    "avg_noi": 41178.0,
-    "avg_cap_rate_pct": 4.45,
-    "avg_annual_cash_flow": -14949.64,
-    "avg_coc_return_pct": -6.29,
-    "top_util_maint": 10120.0,
-    "top_var_opex": 8640.0,
-    "top_gross_yield_pct": 11.68,
-    "top_total_opex": 27110.0,
-    "top_noi": 80890.0,
-    "top_cap_rate_pct": 8.74,
-    "top_annual_cash_flow": 24762.36,
-    "top_coc_return_pct": 10.42,
-    "top_pm_cap_rate_pct": 6.41,
-    "top_pm_coc_return_pct": 1.33,
-    "palo_alto_prox_score": 60.0,
-    "composite_investor_score": 57.9
-  },
-  {
-    "id": "moab-ut",
-    "market": "Moab",
-    "state": "UT",
-    "national_park": "Arches & Canyonlands National Parks",
-    "drive_from_palo_alto_hrs": 12.5,
-    "distance_from_palo_alto_mi": 840,
-    "travel_note_from_palo_alto": "~12h 30m drive, or flight SJC/SFO -> SLC/GJT + drive",
-    "median_home_price": 750000,
-    "avg_annual_revenue": 55100,
-    "top_quartile_revenue": 89000,
-    "adr": 302,
-    "occupancy_rate": 0.57,
-    "active_listings": 1440,
-    "market_demand_score": 86,
-    "property_tax_rate": 0.0055,
-    "tot_tax_rate": 0.1485,
-    "annual_insurance": 2200,
-    "annual_utilities_maint": 7900,
-    "seasonality_profile": "Massive spring (Mar-Jun) and fall (Sep-Nov) adventure peaks; supply capped by strict zoning",
-    "regulatory_risk": "Severe",
-    "regulatory_score": 52,
-    "regulatory_notes": "Strict ban on new STRs in standard residential zones; you MUST acquire a property in an overnight accommodations overlay or with a transferable commercial permit.",
-    "winning_amenities": [
-      "Transferable overnight zoning permit",
-      "Secure bike/off-road Jeep garage",
-      "Hot tub",
-      "4+ bedrooms"
-    ],
-    "data_sources": "AirDNA (1,440 active listings, $54.9K-$55.1K avg rev, 57% occ, $299-$305 ADR); Rabbu ($750K avg home price, 4+ BR tier $89K+); Grand County overnight zoning code.",
-    "down_payment": 150000.0,
-    "closing_costs": 22500.0,
-    "loan_amount": 600000.0,
-    "total_cash_invested": 197500.0,
-    "annual_debt_service": 45508.9,
-    "annual_property_tax": 4125.0,
-    "avg_var_opex": 4408.0,
-    "avg_gross_yield_pct": 7.35,
-    "avg_total_opex": 18633.0,
-    "avg_noi": 36467.0,
-    "avg_cap_rate_pct": 4.86,
-    "avg_annual_cash_flow": -9041.9,
-    "avg_coc_return_pct": -4.58,
-    "top_util_maint": 9085.0,
-    "top_var_opex": 7120.0,
-    "top_gross_yield_pct": 11.87,
-    "top_total_opex": 22530.0,
-    "top_noi": 66470.0,
-    "top_cap_rate_pct": 8.86,
-    "top_annual_cash_flow": 20961.1,
-    "top_coc_return_pct": 10.61,
-    "top_pm_cap_rate_pct": 6.49,
-    "top_pm_coc_return_pct": 1.6,
-    "palo_alto_prox_score": 52.5,
-    "composite_investor_score": 57.5
-  },
-  {
-    "id": "north-lake-tahoe-ca",
-    "market": "North Lake Tahoe / Tahoe City",
-    "state": "CA",
-    "national_park": "Lake Tahoe Basin (Palisades Tahoe, Northstar & North Shore)",
-    "drive_from_palo_alto_hrs": 3.5,
-    "distance_from_palo_alto_mi": 215,
-    "travel_note_from_palo_alto": "~3h 30m drive via I-80 E (direct interstate access from Palo Alto/Bay Area)",
-    "median_home_price": 1250000,
-    "avg_annual_revenue": 81000,
-    "top_quartile_revenue": 132000,
-    "adr": 525,
-    "occupancy_rate": 0.48,
-    "active_listings": 2450,
-    "market_demand_score": 90,
-    "property_tax_rate": 0.0112,
-    "tot_tax_rate": 0.12,
-    "annual_insurance": 5200,
-    "annual_utilities_maint": 9800,
-    "seasonality_profile": "High winter ski ADR (Palisades Tahoe / Northstar) + affluent summer lake season; quiet Apr-May & Oct-Nov shoulders",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 74,
-    "regulatory_notes": "Unincorporated Eastern Placer County caps STRs at 3,900 permits (~3,400+ active in 2026, leaving several hundred permit slots open with NO waitlist yet). Permits do not auto-transfer on sale, so apply immediately at closing.",
-    "winning_amenities": [
-      "4-5+ bedroom luxury alpine chalet",
-      "Hot tub & sauna",
-      "Proximity to Palisades/Northstar lifts or lake pier",
-      "EV charger & garage"
-    ],
-    "data_sources": "AirDNA & Airbtics North Lake Tahoe ($81K active avg rev, 37-49% occ, $426-$567 ADR; Truckee 5+ BR tier $115K-$132K+); Placer County Eastern Tahoe STR Program (3,900 permit cap, ~3,400 issued).",
-    "down_payment": 250000.0,
-    "closing_costs": 37500.0,
-    "loan_amount": 1000000.0,
-    "total_cash_invested": 312500.0,
-    "annual_debt_service": 75848.16,
-    "annual_property_tax": 14000.0,
-    "avg_var_opex": 6480.0,
-    "avg_gross_yield_pct": 6.48,
-    "avg_total_opex": 35480.0,
-    "avg_noi": 45520.0,
-    "avg_cap_rate_pct": 3.64,
-    "avg_annual_cash_flow": -30328.16,
-    "avg_coc_return_pct": -9.71,
-    "top_util_maint": 11270.0,
-    "top_var_opex": 10560.0,
-    "top_gross_yield_pct": 10.56,
-    "top_total_opex": 41030.0,
-    "top_noi": 90970.0,
-    "top_cap_rate_pct": 7.28,
-    "top_annual_cash_flow": 15121.84,
-    "top_coc_return_pct": 4.84,
-    "top_pm_cap_rate_pct": 5.17,
-    "top_pm_coc_return_pct": -3.61,
-    "palo_alto_prox_score": 97.5,
-    "composite_investor_score": 55.9
-  },
-  {
-    "id": "la-verkin-zion-ut",
-    "market": "La Verkin",
-    "state": "UT",
-    "national_park": "Zion National Park (20-Min Basecamp)",
-    "drive_from_palo_alto_hrs": 9.8,
-    "distance_from_palo_alto_mi": 640,
-    "travel_note_from_palo_alto": "~9h 50m drive, or 1.5h flight SJC/SFO -> LAS + 2.3h drive",
-    "median_home_price": 585000,
-    "avg_annual_revenue": 34700,
-    "top_quartile_revenue": 58000,
-    "adr": 212,
-    "occupancy_rate": 0.52,
-    "active_listings": 145,
-    "market_demand_score": 83,
-    "property_tax_rate": 0.0058,
-    "tot_tax_rate": 0.1425,
-    "annual_insurance": 1900,
-    "annual_utilities_maint": 6800,
-    "seasonality_profile": "Strong Mar-Nov Zion spillover traffic at lower buy-in than Springdale/Hurricane resorts",
-    "regulatory_risk": "Moderate",
-    "regulatory_score": 73,
-    "regulatory_notes": "City limits non-owner-occupied STRs to a percentage of housing stock (~7.5% cap) outside commercial zones; confirm license queue before buying.",
-    "winning_amenities": [
-      "Hot tub with canyon views",
-      "4+ bedrooms",
-      "Game garage",
-      "EV charger"
-    ],
-    "data_sources": "AirDNA & AirROI ($30.3K-$34.7K avg rev, 48-56% occ -> 52% midpoint, $194-$228 ADR); Rabbu ($565K-$635K home value range -> $585K).",
-    "down_payment": 117000.0,
-    "closing_costs": 17550.0,
-    "loan_amount": 468000.0,
-    "total_cash_invested": 159550.0,
-    "annual_debt_service": 35496.94,
-    "annual_property_tax": 3393.0,
-    "avg_var_opex": 2776.0,
-    "avg_gross_yield_pct": 5.93,
-    "avg_total_opex": 14869.0,
-    "avg_noi": 19831.0,
-    "avg_cap_rate_pct": 3.39,
-    "avg_annual_cash_flow": -15665.94,
-    "avg_coc_return_pct": -9.82,
-    "top_util_maint": 7820.0,
-    "top_var_opex": 4640.0,
-    "top_gross_yield_pct": 9.91,
-    "top_total_opex": 17753.0,
-    "top_noi": 40247.0,
-    "top_cap_rate_pct": 6.88,
-    "top_annual_cash_flow": 4750.06,
-    "top_coc_return_pct": 2.98,
-    "top_pm_cap_rate_pct": 4.9,
-    "top_pm_coc_return_pct": -4.29,
-    "palo_alto_prox_score": 66.0,
-    "composite_investor_score": 50.8
-  }
-];
+    // 1. Accessible Sortable Table Implementation (following modern-web-guidance sortable-table)
+    const table = document.getElementById('market-table');
+    const tbody = document.getElementById('market-tbody');
+    const statusEl = document.getElementById('market-sort-status');
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-    function calcMortgage(principal, annualRatePct, years = 30) {
+    function reorder(container, orderedRows) {
+      for (const row of orderedRows) {
+        if (typeof container.moveBefore === 'function') {
+          container.moveBefore(row, null);
+        } else {
+          container.appendChild(row);
+        }
+      }
+    }
+
+    function sortRows(rows, index, type, direction) {
+      const factor = direction === 'ascending' ? 1 : -1;
+      const readVal = (row) => {
+        const cell = row.cells[index];
+        return cell.dataset.value ?? cell.textContent.trim();
+      };
+      return rows.sort((a, b) =>
+        factor * (type === 'number' ? Number(readVal(a)) - Number(readVal(b)) : collator.compare(readVal(a), readVal(b)))
+      );
+    }
+
+    function sortBy(button) {
+      const th = button.closest('th');
+      if (!th) return;
+      const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+
+      for (const header of table.tHead.rows[0].cells) {
+        header.removeAttribute('aria-sort');
+      }
+      th.setAttribute('aria-sort', direction);
+
+      const rows = sortRows([...tbody.rows], th.cellIndex, th.dataset.type, direction);
+      reorder(tbody, rows);
+      statusEl.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${rows.length} rows`;
+    }
+
+    table.addEventListener('command', (event) => {
+      if (event.command === '--sort') sortBy(event.source);
+    });
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
+        button.addEventListener('click', () => sortBy(button));
+      }
+    }
+
+    // 2. Region & Palo Alto Weekend-Drive Filter Pills
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        const mode = btn.dataset.filter;
+        for (const row of tbody.rows) {
+          const st = row.dataset.state;
+          const drive = parseFloat(row.dataset.drive || '99');
+          let visible = true;
+          if (mode === 'WEEKEND') visible = drive <= 4.0;
+          else if (mode !== 'ALL') visible = st === mode;
+          row.hidden = !visible;
+        }
+      });
+    });
+
+    // 3. Interactive Underwriting Simulator
+    let activeTaxRate = 0.011;
+    let activeInsurance = 3800;
+    let activeUtil = 9085;
+
+    const presetEl = document.getElementById('presetMarket');
+    const priceEl = document.getElementById('simPrice');
+    const revEl = document.getElementById('simRev');
+    const capexEl = document.getElementById('simCapex');
+    const downEl = document.getElementById('simDown');
+    const rateEl = document.getElementById('simRate');
+
+    function calcAnnualDebt(principal, annualRatePct, years = 30) {
       if (principal <= 0) return 0;
       const r = (annualRatePct / 100) / 12;
       const n = years * 12;
@@ -1244,113 +1473,94 @@
       return (principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) * 12;
     }
 
-    function render() {
-      const stateFilter = document.getElementById('stateFilter').value;
-      const tier = document.getElementById('hostTier').value;
-      const downPct = parseFloat(document.getElementById('downPct').value) || 20;
-      const intRate = parseFloat(document.getElementById('intRate').value) || 6.5;
-      const pmFeePct = parseFloat(document.getElementById('pmFee').value) || 0;
-      const sortBy = document.getElementById('sortBy').value;
+    function updateSimulator() {
+      const price = Number(priceEl.value);
+      const rev = Number(revEl.value);
+      const capex = Number(capexEl.value);
+      const downPct = Number(downEl.value);
+      const ratePct = Number(rateEl.value);
 
-      let computed = MARKETS.filter(m => stateFilter === 'ALL' || m.state === stateFilter).map(m => {
-        const price = m.median_home_price;
-        const rev = tier === 'top' ? m.top_quartile_revenue : m.avg_annual_revenue;
-        const downPayment = price * (downPct / 100);
-        const closingCosts = price * 0.03;
-        const setupBudget = 25000;
-        const totalCash = downPayment + closingCosts + setupBudget;
-        const loan = Math.max(0, price - downPayment);
-        const debtService = calcMortgage(loan, intRate, 30);
+      document.getElementById('simPriceVal').textContent = '$' + price.toLocaleString();
+      document.getElementById('simRevVal').textContent = '$' + rev.toLocaleString();
+      document.getElementById('simCapexVal').textContent = '$' + capex.toLocaleString();
+      document.getElementById('simDownVal').textContent = downPct + '%';
+      document.getElementById('simRateVal').textContent = ratePct.toFixed(2) + '%';
 
-        const propTax = price * m.property_tax_rate;
-        const utilMaint = tier === 'top' ? m.annual_utilities_maint * 1.15 : m.annual_utilities_maint;
-        const varOpex = rev * (0.03 + 0.05 + (pmFeePct / 100));
-        const totalOpex = propTax + m.annual_insurance + utilMaint + varOpex;
+      const downPayment = price * (downPct / 100);
+      const closingCosts = price * 0.03;
+      const allInBasis = price + capex;
+      const totalCashIn = downPayment + closingCosts + capex;
+      const loanAmount = Math.max(0, price - downPayment);
+      const annualMortgage = calcAnnualDebt(loanAmount, ratePct, 30);
 
-        const noi = rev - totalOpex;
-        const grossYield = (rev / price) * 100;
-        const capRate = (noi / price) * 100;
-        const cashFlow = noi - debtService;
-        const coc = (cashFlow / totalCash) * 100;
+      const propTax = price * activeTaxRate;
+      const varOpex = rev * 0.08;
+      const totalOpex = propTax + activeInsurance + activeUtil + varOpex;
+      const noi = rev - totalOpex;
 
-        return {
-          ...m,
-          rev,
-          grossYield,
-          totalOpex,
-          noi,
-          capRate,
-          debtService,
-          cashFlow,
-          coc,
-          totalCash
-        };
-      });
+      const grossYield = (rev / price) * 100;
+      const grossBreakEvenPrice = price / rev;
+      const grossBreakEvenAllIn = allInBasis / rev;
 
-      computed.sort((a, b) => {
-        if (sortBy === 'drive_asc') return a.drive_from_palo_alto_hrs - b.drive_from_palo_alto_hrs;
-        if (sortBy === 'cap') return b.capRate - a.capRate;
-        if (sortBy === 'coc') return b.coc - a.coc;
-        if (sortBy === 'gross') return b.grossYield - a.grossYield;
-        if (sortBy === 'price_asc') return a.median_home_price - b.median_home_price;
-        return b.composite_investor_score - a.composite_investor_score;
-      });
+      const capRatePrice = (noi / price) * 100;
+      const capRateAllIn = (noi / allInBasis) * 100;
+      const netBreakEvenYears = noi > 0 ? (price / noi).toFixed(2) + ' yrs' : 'N/A (NOI ≤ 0)';
 
-      const closest = [...computed].sort((a, b) => a.drive_from_palo_alto_hrs - b.drive_from_palo_alto_hrs)[0];
-      const topCap = [...computed].sort((a, b) => b.capRate - a.capRate)[0];
-      const topCoc = [...computed].sort((a, b) => b.coc - a.coc)[0];
-      const topRev = [...computed].sort((a, b) => b.rev - a.rev)[0];
+      const netCashFlow = noi - annualMortgage;
+      const monthlyCashFlow = netCashFlow / 12;
+      const cocPct = (netCashFlow / totalCashIn) * 100;
+      const cashInPayback = netCashFlow > 0 ? (totalCashIn / netCashFlow).toFixed(2) + ' yrs' : 'Never (Cash Flow ≤ 0)';
 
-      document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">Closest to Palo Alto</div>
-          <div class="kpi-val">${closest.market}, ${closest.state}</div>
-          <div class="kpi-sub">${closest.drive_from_palo_alto_hrs}h drive (${closest.distance_from_palo_alto_mi} mi) • ${closest.capRate.toFixed(1)}% Cap</div>
+      document.getElementById('simOutput').innerHTML = `
+        <div class="calc-card">
+          <div class="thesis-label">Gross Yield &amp; Break-Even</div>
+          <div class="thesis-value">${grossYield.toFixed(1)}%</div>
+          <div class="thesis-note"><strong>${grossBreakEvenPrice.toFixed(2)} yrs</strong> on price (${grossBreakEvenAllIn.toFixed(2)} yrs all-in)</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Highest Cap Rate</div>
-          <div class="kpi-val">${topCap.market}, ${topCap.state}</div>
-          <div class="kpi-sub">${topCap.capRate.toFixed(1)}% Cap Rate (${topCap.grossYield.toFixed(1)}% Gross Yield)</div>
+        <div class="calc-card">
+          <div class="thesis-label">Net Cap Rate &amp; NOI Break-Even</div>
+          <div class="thesis-value">${capRatePrice.toFixed(2)}%</div>
+          <div class="thesis-note">${capRateAllIn.toFixed(2)}% all-in cap · <strong>${netBreakEvenYears}</strong> net payback</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Highest Cash-on-Cash</div>
-          <div class="kpi-val">${topCoc.market}, ${topCoc.state}</div>
-          <div class="kpi-sub">${topCoc.coc >= 0 ? '+' : ''}${topCoc.coc.toFixed(1)}% CoC ($${Math.round(topCoc.cashFlow).toLocaleString()}/yr net)</div>
+        <div class="calc-card">
+          <div class="thesis-label">Net Operating Income (NOI)</div>
+          <div class="thesis-value">$${Math.round(noi).toLocaleString()}/yr</div>
+          <div class="thesis-note">After $${Math.round(totalOpex).toLocaleString()}/yr total OpEx</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Highest Annual Revenue</div>
-          <div class="kpi-val">${topRev.market}, ${topRev.state}</div>
-          <div class="kpi-sub">$${topRev.rev.toLocaleString()}/yr projected revenue</div>
+        <div class="calc-card">
+          <div class="thesis-label">Total Upfront Cash Needed</div>
+          <div class="thesis-value">$${Math.round(totalCashIn).toLocaleString()}</div>
+          <div class="thesis-note">$${Math.round(downPayment).toLocaleString()} down + $${Math.round(closingCosts).toLocaleString()} close + $${capex.toLocaleString()} setup</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Net Cash Flow (After Debt)</div>
+          <div class="thesis-value ${netCashFlow >= 0 ? 'pos' : 'neg'}">${netCashFlow >= 0 ? '+' : ''}$${Math.round(netCashFlow).toLocaleString()}/yr</div>
+          <div class="thesis-note"><strong>${monthlyCashFlow >= 0 ? '+' : ''}$${Math.round(monthlyCashFlow).toLocaleString()}/mo</strong> after $${Math.round(annualMortgage / 12).toLocaleString()}/mo mortgage</div>
+        </div>
+        <div class="calc-card">
+          <div class="thesis-label">Cash-on-Cash &amp; Cash Payback</div>
+          <div class="thesis-value ${cocPct >= 0 ? 'pos' : 'neg'}">${cocPct >= 0 ? '+' : ''}${cocPct.toFixed(1)}%</div>
+          <div class="thesis-note">Upfront cash recovered in <strong>${cashInPayback}</strong></div>
         </div>
       `;
-
-      const tbody = document.getElementById('marketTableBody');
-      tbody.innerHTML = computed.map((m, idx) => `
-        <tr>
-          <td><strong>#${idx + 1}</strong></td>
-          <td><strong>${m.market}</strong></td>
-          <td><span class="badge badge-${m.state}">${m.state}</span></td>
-          <td>${m.national_park}</td>
-          <td class="num">${m.drive_from_palo_alto_hrs}h (${m.distance_from_palo_alto_mi} mi)</td>
-          <td class="num">$${m.median_home_price.toLocaleString()}</td>
-          <td class="num">$${m.rev.toLocaleString()}</td>
-          <td class="num">${m.grossYield.toFixed(1)}%</td>
-          <td class="num">$${Math.round(m.totalOpex).toLocaleString()}</td>
-          <td class="num">$${Math.round(m.noi).toLocaleString()}</td>
-          <td class="num pos">${m.capRate.toFixed(1)}%</td>
-          <td class="num">$${Math.round(m.debtService).toLocaleString()}</td>
-          <td class="num ${m.cashFlow >= 0 ? 'pos' : 'neg'}">${m.cashFlow >= 0 ? '+' : ''}$${Math.round(m.cashFlow).toLocaleString()}</td>
-          <td class="num ${m.coc >= 0 ? 'pos' : 'neg'}">${m.coc >= 0 ? '+' : ''}${m.coc.toFixed(1)}%</td>
-          <td>${m.regulatory_risk}</td>
-        </tr>
-      `).join('');
     }
 
-    document.querySelectorAll('.controls select, .controls input').forEach(el => {
-      el.addEventListener('change', render);
-      el.addEventListener('input', render);
+    presetEl.addEventListener('change', () => {
+      const [p, r, c, tax, ins, util] = presetEl.value.split('|').map(Number);
+      priceEl.value = p;
+      revEl.value = r;
+      capexEl.value = c;
+      activeTaxRate = tax;
+      activeInsurance = ins;
+      activeUtil = util;
+      updateSimulator();
     });
-    render();
+
+    [priceEl, revEl, capexEl, downEl, rateEl].forEach((el) => {
+      el.addEventListener('input', updateSimulator);
+    });
+
+    updateSimulator();
   </script>
 </body>
 </html>
