@@ -32,15 +32,16 @@ This toolkit evaluates each market by **home acquisition price**, **projected an
 
 ```text
 airbnb-np-yield-analysis/
-├── analyze_yields.py                  # Core Python underwriting & ranking engine
+├── analyze_yields.py                        # Core Python underwriting & ranking engine
 ├── data/
-│   ├── str_markets_ca_ut_az.json      # Curated 19-market dataset with data provenance & Palo Alto travel distances
-│   └── str_yield_rankings.csv         # Generated full rankings with itemized OpEx, Cap Rate & Cash-on-Cash metrics
+│   ├── str_markets_ca_ut_az.json            # Curated 19-market dataset with data provenance & Palo Alto travel distances
+│   └── str_yield_rankings.csv               # Generated full rankings with itemized OpEx, Cap Rate & Cash-on-Cash metrics
 ├── reports/
-│   ├── MARKET_ANALYSIS_REPORT.md      # Comprehensive investor report & regulatory playbook
-│   └── METHODOLOGY_AND_PROOF.md       # Line-by-line mathematical proof, formulas, worked examples & source citations
+│   ├── MARKET_ANALYSIS_REPORT.md            # Comprehensive investor report & regulatory playbook
+│   ├── METHODOLOGY_AND_PROOF.md             # Line-by-line mathematical proof, formulas, worked examples & source citations
+│   └── TWENTYNINE_PALMS_CASE_STUDY.md       # Live Airbnb listing case study (Price-adjusted yields & break-even years across 1BR/2BR/3BR tiers)
 └── dashboard/
-    └── index.html                     # Interactive HTML underwriting calculator & comparison dashboard
+    └── index.html                           # Interactive HTML underwriting calculator & comparison dashboard
 ```
 
 ## Quick Start
