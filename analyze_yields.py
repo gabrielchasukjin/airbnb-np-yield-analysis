@@ -11,7 +11,13 @@ Generates:
   - data/str_yield_rankings.csv
   - reports/MARKET_ANALYSIS_REPORT.md
   - reports/METHODOLOGY_AND_PROOF.md
-  - dashboard/index.html
+  - index.html + dashboard/index.html (chart dataset injected between WHISKER_DATA markers)
+
+Two price bases are modelled for every tier:
+  1. "median"   - every host tier is priced on the market median home (original method).
+  2. "adjusted" - each tier is priced on the home it actually takes to earn that revenue
+                  (tier price multiplier x median + tier setup CapEx), calibrated from the
+                  Twentynine Palms live-listing case study.
 """
 
 import csv
@@ -35,6 +41,38 @@ LOAN_TERM_YEARS = 30
 PLATFORM_CHANNEL_FEE_PCT = 0.03  # Airbnb host-only fee
 TURNOVER_SUPPLY_BUFFER_PCT = 0.05  # Consumables & wear/tear not covered by guest cleaning fee
 FULL_SERVICE_PM_FEE_PCT = 0.20  # Optional 3rd-party property manager
+INDEX_OUT = BASE_DIR / "index.html"
+
+# Tier-adjusted acquisition basis (calibrated from reports/TWENTYNINE_PALMS_CASE_STUDY.md):
+#   29 Palms median $330k; un-amenitized 3BR ~$295k (0.89x), 2BR in-town ~$245k (0.74x)
+#   -> P15 0.85x; hot-tub 3BR ~$330k (1.00x) -> P50 1.00x; pool + spa 3BR ~$435k (1.32x) -> P85 1.30x.
+#   Setup CapEx from the same case study: $10-15k rustic, $25k hot-tub tier, $30-35k pool tier.
+TIER_PRICE_MULT = {"p15": 0.85, "p50": 1.00, "p75": 1.15, "p85": 1.30}
+TIER_SETUP_CAPEX = {"p15": 12000, "p50": 20000, "p75": 25000, "p85": 30000}
+TIER_UTIL_MULT = {"p15": 0.90, "p50": 1.00, "p75": 1.15, "p85": 1.20}
+
+# National park grouping used by the whisker plot (ordered roughly by drive from Palo Alto)
+PARK_GROUPS = {
+    "napa-valley-ca": "Napa Valley",
+    "mariposa-ca": "Yosemite",
+    "oakhurst-yosemite-ca": "Yosemite",
+    "north-lake-tahoe-ca": "Lake Tahoe",
+    "south-lake-tahoe-ca": "Lake Tahoe",
+    "three-rivers-ca": "Sequoia & Kings Canyon",
+    "yucca-valley-ca": "Joshua Tree",
+    "joshua-tree-ca": "Joshua Tree",
+    "twentynine-palms-ca": "Joshua Tree",
+    "hurricane-zion-ut": "Zion",
+    "la-verkin-zion-ut": "Zion",
+    "kanab-ut": "Zion",
+    "williams-az": "Grand Canyon",
+    "flagstaff-az": "Grand Canyon",
+    "panguitch-bryce-ut": "Bryce Canyon",
+    "cottonwood-az": "Sedona / Red Rock",
+    "sedona-az": "Sedona / Red Rock",
+    "page-az": "Lake Powell (Glen Canyon)",
+    "moab-ut": "Arches & Canyonlands",
+}
 
 
 def annual_mortgage_payment(principal: float, annual_rate: float, years: int) -> float:
@@ -84,6 +122,32 @@ def evaluate_tier(
         "annual_cash_flow": round(cash_flow, 2),
         "coc_return_pct": round(coc_return, 2),
         "cash_payback_yrs": round(cash_payback_yrs, 2),
+    }
+
+
+def evaluate_tier_adjusted(m: Dict[str, Any], tier: str, rev: float) -> Dict[str, float]:
+    """Price the tier on the home that earns this revenue: tier price + tier setup CapEx."""
+    median = float(m["median_home_price"])
+    mult = TIER_PRICE_MULT[tier]
+    price = median * mult
+    capex = TIER_SETUP_CAPEX[tier]
+    basis = price + capex
+    prop_tax = price * float(m["property_tax_rate"])
+    insurance = float(m["annual_insurance"]) * mult
+    util_maint = float(m["annual_utilities_maint"]) * TIER_UTIL_MULT[tier]
+    var_opex = rev * (PLATFORM_CHANNEL_FEE_PCT + TURNOVER_SUPPLY_BUFFER_PCT)
+    noi = rev - (prop_tax + insurance + util_maint + var_opex)
+    debt = annual_mortgage_payment(price * (1 - DOWN_PAYMENT_PCT), INTEREST_RATE, LOAN_TERM_YEARS)
+    cash_in = price * (DOWN_PAYMENT_PCT + CLOSING_COSTS_PCT) + capex
+    cash_flow = noi - debt
+    return {
+        "price": round(price, 0),
+        "basis": round(basis, 0),
+        "noi": round(noi, 2),
+        "gross_yrs": round(basis / rev, 2) if rev > 0 else 99.9,
+        "net_yrs": round(basis / noi, 2) if noi > 0 else 99.9,
+        "cap": round(noi / basis * 100.0, 2),
+        "coc": round(cash_flow / cash_in * 100.0, 2),
     }
 
 
@@ -137,7 +201,18 @@ def evaluate_market(m: Dict[str, Any]) -> Dict[str, Any]:
         + 0.15 * reg_prox_blended
     )
 
+    adj = {
+        "p15": evaluate_tier_adjusted(m, "p15", p15_rev),
+        "p50": evaluate_tier_adjusted(m, "p50", avg_rev),
+        "p75": evaluate_tier_adjusted(m, "p75", top_rev),
+        "p85": evaluate_tier_adjusted(m, "p85", p85_rev),
+    }
+
     result = dict(m)
+    result["park_group"] = PARK_GROUPS.get(m["id"], m["national_park"])
+    for tier, vals in adj.items():
+        for k, v in vals.items():
+            result[f"adj_{tier}_{k}"] = v
     result.update(
         {
             "down_payment": round(down_payment, 2),
@@ -198,6 +273,80 @@ def evaluate_market(m: Dict[str, Any]) -> Dict[str, Any]:
     return result
 
 
+def adjusted_table_lines(rows: List[Dict[str, Any]]) -> List[str]:
+    """Tier-adjusted break-even table: each tier priced on the home that earns its revenue."""
+    lines = [
+        "",
+        "---",
+        "",
+        "## Tier-Adjusted Price Basis (each host tier priced on the home it actually takes)",
+        "",
+        "Top-15% revenue comes from pool/spa homes that cost more than the market median, and bottom-15% revenue from cheaper, un-amenitized homes. "
+        f"Here each tier's all-in basis = median price x tier multiplier (P15 {TIER_PRICE_MULT['p15']:.2f}x, P50 {TIER_PRICE_MULT['p50']:.2f}x, P85 {TIER_PRICE_MULT['p85']:.2f}x) "
+        f"+ setup CapEx (P15 ${TIER_SETUP_CAPEX['p15']:,}, P50 ${TIER_SETUP_CAPEX['p50']:,}, P85 ${TIER_SETUP_CAPEX['p85']:,}), calibrated from the Twentynine Palms case study. "
+        "Property tax, insurance and the mortgage scale with the tier price.",
+        "",
+        "| Rank | Market | Park | P85 All-In | P50 All-In | P15 All-In | **Top 15% Gross / Net Yrs** | **Avg Gross / Net Yrs** | **Bot 15% Gross / Net Yrs** | Top 15% Cap / CoC | Avg Cap / CoC |",
+        "| :---: | :--- | :--- | ---: | ---: | ---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    ranked = sorted(rows, key=lambda r: r["adj_p85_net_yrs"])
+    for idx, r in enumerate(ranked, start=1):
+        lines.append(
+            f"| {idx} | **{r['market']}**, {r['state']} | {r['park_group']} | "
+            f"${r['adj_p85_basis']:,.0f} | ${r['adj_p50_basis']:,.0f} | ${r['adj_p15_basis']:,.0f} | "
+            f"**{r['adj_p85_gross_yrs']:.2f}y / {r['adj_p85_net_yrs']:.2f}y** | "
+            f"{r['adj_p50_gross_yrs']:.2f}y / {r['adj_p50_net_yrs']:.2f}y | "
+            f"{r['adj_p15_gross_yrs']:.2f}y / {r['adj_p15_net_yrs']:.2f}y | "
+            f"{r['adj_p85_cap']:.1f}% / {r['adj_p85_coc']:+.1f}% | {r['adj_p50_cap']:.1f}% / {r['adj_p50_coc']:+.1f}% |"
+        )
+    return lines
+
+
+def chart_record(r: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": r["id"],
+        "market": r["market"],
+        "state": r["state"],
+        "park": r["park_group"],
+        "gate": r["national_park"],
+        "drive": r["drive_from_palo_alto_hrs"],
+        "price": r["median_home_price"],
+        "reg": r["regulatory_risk"],
+        "regScore": r["regulatory_score"],
+        "rev": {"p85": r["top_15_revenue"], "p75": r["top_quartile_revenue"], "p50": r["avg_annual_revenue"], "p15": r["bottom_15_revenue"]},
+        "median": {
+            "basis": {t: r["median_home_price"] for t in ("p85", "p75", "p50", "p15")},
+            "gross": {"p85": r["p85_gross_break_even_yrs"], "p75": r["top_gross_break_even_yrs"], "p50": r["avg_gross_break_even_yrs"], "p15": r["p15_gross_break_even_yrs"]},
+            "net": {"p85": r["p85_net_noi_break_even_yrs"], "p75": r["top_net_noi_break_even_yrs"], "p50": r["avg_net_noi_break_even_yrs"], "p15": r["p15_net_noi_break_even_yrs"]},
+            "cap": {"p85": r["p85_cap_rate_pct"], "p50": r["avg_cap_rate_pct"], "p15": r["p15_cap_rate_pct"]},
+            "coc": {"p85": r["p85_coc_return_pct"], "p50": r["avg_coc_return_pct"], "p15": r["p15_coc_return_pct"]},
+        },
+        "adjusted": {
+            "basis": {t: r[f"adj_{t}_basis"] for t in ("p85", "p75", "p50", "p15")},
+            "gross": {t: r[f"adj_{t}_gross_yrs"] for t in ("p85", "p75", "p50", "p15")},
+            "net": {t: r[f"adj_{t}_net_yrs"] for t in ("p85", "p75", "p50", "p15")},
+            "cap": {t: r[f"adj_{t}_cap"] for t in ("p85", "p50", "p15")},
+            "coc": {t: r[f"adj_{t}_coc"] for t in ("p85", "p50", "p15")},
+        },
+    }
+
+
+def inject_chart_data(rows: List[Dict[str, Any]]) -> None:
+    """Write the chart dataset into index.html (between markers) and mirror to dashboard/."""
+    begin, end = "/* WHISKER_DATA:BEGIN */", "/* WHISKER_DATA:END */"
+    html = INDEX_OUT.read_text(encoding="utf-8")
+    if begin not in html or end not in html:
+        print("index.html has no WHISKER_DATA markers; skipping chart injection.")
+        return
+    payload = "const WHISKER_DATA = " + json.dumps([chart_record(r) for r in rows], separators=(",", ":")) + ";"
+    head, rest = html.split(begin, 1)
+    _, tail = rest.split(end, 1)
+    html = head + begin + "\n    " + payload + "\n    " + end + tail
+    INDEX_OUT.write_text(html, encoding="utf-8")
+    DASHBOARD_OUT.parent.mkdir(parents=True, exist_ok=True)
+    DASHBOARD_OUT.write_text(html, encoding="utf-8")
+
+
 def write_csv(rows: List[Dict[str, Any]]) -> None:
     CSV_OUT.parent.mkdir(parents=True, exist_ok=True)
     fields = [
@@ -234,6 +383,22 @@ def write_csv(rows: List[Dict[str, Any]]) -> None:
         "avg_coc_return_pct",
         "top_coc_return_pct",
         "p85_coc_return_pct",
+        "park_group",
+        "adj_p85_basis",
+        "adj_p50_basis",
+        "adj_p15_basis",
+        "adj_p85_gross_yrs",
+        "adj_p50_gross_yrs",
+        "adj_p15_gross_yrs",
+        "adj_p85_net_yrs",
+        "adj_p50_net_yrs",
+        "adj_p15_net_yrs",
+        "adj_p85_cap",
+        "adj_p50_cap",
+        "adj_p15_cap",
+        "adj_p85_coc",
+        "adj_p50_coc",
+        "adj_p15_coc",
         "regulatory_risk",
         "composite_investor_score",
     ]
@@ -289,6 +454,7 @@ def generate_proof_document(rows: List[Dict[str, Any]]) -> None:
             f"**{r['p85_cap_rate_pct']:.1f}%** | {r['avg_cap_rate_pct']:.1f}% | {r['p15_cap_rate_pct']:.1f}% |"
         )
 
+    lines += adjusted_table_lines(rows)
     PROOF_OUT.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -324,6 +490,7 @@ def generate_markdown_report(rows: List[Dict[str, Any]]) -> None:
             f"{r['p15_cap_rate_pct']:.1f}% / {r['p15_coc_return_pct']:+.1f}% |"
         )
 
+    lines += adjusted_table_lines(rows)
     REPORT_OUT.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -336,6 +503,7 @@ def main() -> None:
     write_csv(evaluated)
     generate_markdown_report(evaluated)
     generate_proof_document(evaluated)
+    inject_chart_data(evaluated)
 
     print(f"Analyzed {len(evaluated)} National Park STR markets across P15, P50, P75, and P85 tiers.")
     for idx, r in enumerate(evaluated, start=1):

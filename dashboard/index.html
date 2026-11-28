@@ -820,6 +820,38 @@
     }
 
     /* Synthesis Quadrant SVG Canvas */
+    .whisker-group-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1rem 0.45rem;
+      background: var(--bg-subtle);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+    .whisker-group-name {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .whisker-group-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+    .basis-note {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      background: var(--bg-highlight);
+      border-inline-start: 3px solid var(--accent-primary);
+      padding: 0.7rem 0.95rem;
+      margin: 0 0 1rem;
+    }
+    .synth-col:hover > rect:first-child { fill: rgba(22, 78, 63, 0.05); }
+    .synth-canvas-wrap { overflow-x: auto; }
+    .synth-svg { min-inline-size: 900px; }
+
     .synth-canvas-wrap {
       position: relative;
       border: 1px solid var(--border-hairline);
@@ -1394,54 +1426,58 @@
       <figure class="research-figure">
         <div class="figure-header">
           <div>
-            <div class="figure-tag">Figure 02 · Cross-Market Break-Even Whisker Plot (P85 · P50 · P15)</div>
-            <div class="figure-title">Years Until Money Back Across All 19 National Park &amp; California Gateways</div>
+            <div class="figure-tag">Figure 02 · Break-Even Whisker Plot by National Park (Top 15% · Average · Bottom 15%)</div>
+            <div class="figure-title">Years Until Money Back for Every Gateway Town, Grouped by Park</div>
           </div>
           <div class="filter-bar" style="margin-block-end: 0;">
-            <div class="pill-group" role="group" aria-label="Select break-even metric basis">
-              <button type="button" class="filter-btn whisker-metric-btn" data-metric="gross" aria-pressed="true">Gross Break-Even (Home Price ÷ Annual Rev)</button>
-              <button type="button" class="filter-btn whisker-metric-btn" data-metric="net" aria-pressed="false">Net NOI Break-Even (Home Price ÷ Net NOI)</button>
+            <div class="pill-group" role="group" aria-label="Price basis">
+              <button type="button" class="filter-btn basis-btn" data-basis="adjusted" aria-pressed="true">Price: Tier-Adjusted (realistic)</button>
+              <button type="button" class="filter-btn basis-btn" data-basis="median" aria-pressed="false">Price: Median Home for All Tiers</button>
             </div>
-            <div class="pill-group" role="group" aria-label="Sort whisker plot">
-              <button type="button" class="filter-btn whisker-sort-btn" data-sort="p85" aria-pressed="true">Sort: Fastest Top 15%</button>
-              <button type="button" class="filter-btn whisker-sort-btn" data-sort="p50" aria-pressed="false">Sort: Fastest Average (P50)</button>
-              <button type="button" class="filter-btn whisker-sort-btn" data-sort="drive" aria-pressed="false">Sort: Closest to Palo Alto</button>
+            <div class="pill-group" role="group" aria-label="Select break-even metric basis">
+              <button type="button" class="filter-btn whisker-metric-btn" data-metric="gross" aria-pressed="true">Gross (Price ÷ Revenue)</button>
+              <button type="button" class="filter-btn whisker-metric-btn" data-metric="net" aria-pressed="false">Net (Price ÷ NOI)</button>
+            </div>
+            <div class="pill-group" role="group" aria-label="Group or sort whisker plot">
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="park" aria-pressed="true">Group by Park</button>
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="p50" aria-pressed="false">Sort: Fastest Average</button>
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="p85" aria-pressed="false">Sort: Fastest Top 15%</button>
+              <button type="button" class="filter-btn whisker-sort-btn" data-sort="drive" aria-pressed="false">Sort: Closest Drive</button>
             </div>
           </div>
         </div>
 
         <div class="chart-legend" aria-label="Whisker plot legend">
-          <span class="legend-item"><span class="legend-swatch p85"></span><strong>Top 15% Host (P85):</strong> Heated Pool / Hot Tub / Design Sanctuary</span>
-          <span class="legend-item"><span class="legend-swatch iqr"></span><strong>P75–P50 Core Band:</strong> Upper-Half Performance Zone</span>
-          <span class="legend-item"><span class="legend-swatch p50"></span><strong>Average Case (P50):</strong> Market Median Host</span>
-          <span class="legend-item"><span class="legend-swatch p15"></span><strong>Bottom 15% Host (P15):</strong> Un-Amenitized Commodity Listing</span>
+          <span class="legend-item"><span class="legend-swatch p85"></span><strong>Top 15% host</strong> (pool / hot tub / design)</span>
+          <span class="legend-item"><span class="legend-swatch iqr"></span><strong>Top 25% → average</strong> band</span>
+          <span class="legend-item"><span class="legend-swatch p50"></span><strong>Average host</strong> (market median)</span>
+          <span class="legend-item"><span class="legend-swatch p15"></span><strong>Bottom 15% host</strong> (no amenities)</span>
         </div>
+
+        <p class="basis-note" id="basisNote"></p>
 
         <div id="whisker-sort-status" role="status" class="visually-hidden"></div>
 
-        <div class="whisker-shell" role="region" aria-label="Interactive whisker plot of years until money back across 19 markets">
+        <div class="whisker-shell" role="region" aria-label="Interactive whisker plot of years until money back across 19 gateway towns">
           <div class="whisker-axis-header">
-            <div>Gateway Market &amp; Drive</div>
+            <div>Gateway Town &amp; Drive</div>
             <div class="whisker-ticks" id="whiskerTicks" aria-hidden="true"></div>
             <div style="text-align: end;">Top 15% · Avg · Bot 15%</div>
           </div>
           <div class="whisker-list" id="whiskerList"></div>
         </div>
 
-        <figcaption>
-          Reading the Whisker Plot: Each row spans from the <strong>Top 15% fastest payback (green circle, P85)</strong> through the <strong>Top-Quartile to Median shaded box (P75–P50)</strong> and <strong>Market Average bar (dark vertical tick, P50)</strong> out to the <strong>Bottom 15% tail (red circle, P15)</strong>. Notice how Three Rivers (3.75h drive), Oakhurst/Bass Lake (3.25h drive), and Twentynine Palms/Joshua Tree compress Top 15% gross payback under 5.2 years (and Net NOI payback under 7.1 years).
+        <figcaption id="whiskerCaption">
+          Each row runs from the <strong>top 15% host</strong> (green, fastest payback) through the <strong>top-25%-to-average band</strong> and the <strong>average host</strong> (black tick) out to the <strong>bottom 15% host</strong> (red). The dashed line marks 10 years.
         </figcaption>
       </figure>
     </section>
 
-    <!-- NEW SECTION: Final Master Synthesis Matrix Chart -->
+    <!-- Final Master Synthesis Chart -->
     <article class="prose-col">
-      <h2>03. Master Synthesis Chart: The Efficiency Frontier of Drive Time, Yield &amp; Break-Even</h2>
+      <h2>03. Synthesis: Drive Ring × Payback Spread × Regulation</h2>
       <p>
-        How do we synthesize <strong>drive time from Palo Alto</strong>, <strong>years until money back across all three percentiles (P85 / P50 / P15)</strong>, <strong>upfront capital required</strong>, and <strong>local regulatory safety</strong> into a single decision visual?
-      </p>
-      <p>
-        Figure 03 maps every gateway along the two axes that matter most to a Palo Alto owner: <strong>travel time on the horizontal axis</strong> (with the shaded green zone marking the ≤4-hour Friday-afternoon weekend drive ring) and <strong>Years Until Money Back on the vertical axis</strong> (inverted so the fastest payback sits at the top). Each market is rendered as a <strong>vertical percentile range spindle</strong> connecting its Top 15% ($P_{85}$) anchor to its Average ($P_{50}$) and Bottom 15% ($P_{15}$) downside tail. Click or hover any market node to inspect its full P85 / P50 / P15 financial scorecard below the chart.
+        Figure 03 puts everything on one page. Towns are grouped into the three drive rings that matter from Palo Alto: the <strong>weekend ring (≤4h)</strong>, the <strong>Mojave desert ring (7–8h)</strong> and the <strong>Southwest flight ring (9.5h+)</strong>. Each column is one town: the green dot is the top 15% host, the black tick the average host, the red dot the bottom 15% host. Under each town are its drive time and its STR regulation risk. Columns inside the shaded band pay back within 10 years. The years axis is logarithmic, so the long bottom-15% tails don't flatten everything else.
       </p>
     </article>
 
@@ -1449,28 +1485,29 @@
       <figure class="research-figure">
         <div class="figure-header">
           <div>
-            <div class="figure-tag">Figure 03 · Final Multi-Dimensional Synthesis Matrix</div>
-            <div class="figure-title">Palo Alto Drive Time vs. Years Until Money Back (Top 15% / Average / Bottom 15% Spindles)</div>
+            <div class="figure-tag">Figure 03 · Final Synthesis</div>
+            <div class="figure-title">Years Until Money Back by Drive Ring, with Regulation Risk</div>
           </div>
           <div class="filter-bar" style="margin-block-end: 0;">
+            <div class="pill-group" role="group" aria-label="Price basis">
+              <button type="button" class="filter-btn basis-btn" data-basis="adjusted" aria-pressed="true">Tier-Adjusted Price</button>
+              <button type="button" class="filter-btn basis-btn" data-basis="median" aria-pressed="false">Median Price</button>
+            </div>
             <div class="pill-group" role="group" aria-label="Synthesis chart metric mode">
-              <button type="button" class="filter-btn synth-mode-btn" data-mode="gross" aria-pressed="true">Y-Axis: Gross Break-Even Years</button>
-              <button type="button" class="filter-btn synth-mode-btn" data-mode="net" aria-pressed="false">Y-Axis: Net NOI Break-Even Years</button>
+              <button type="button" class="filter-btn synth-mode-btn" data-mode="gross" aria-pressed="true">Gross Years</button>
+              <button type="button" class="filter-btn synth-mode-btn" data-mode="net" aria-pressed="false">Net (NOI) Years</button>
             </div>
           </div>
         </div>
 
         <div class="synth-canvas-wrap">
-          <svg id="synthesisSvg" class="synth-svg" role="img" viewBox="0 0 960 540" aria-labelledby="synthSvgTitle synthSvgDesc">
-            <title id="synthSvgTitle">Master Synthesis Chart: Palo Alto Drive Hours vs. Years Until Money Back Across 19 National Park Gateways</title>
-            <desc id="synthSvgDesc">Quadrant scatter and vertical whisker chart plotting drive hours from Palo Alto on the X-axis (0 to 13.5 hours) against Years Until Money Back on the Y-axis, highlighting the 4-hour Weekend Sanctuary Frontier (Three Rivers, Oakhurst, Mariposa) and the High-Yield Mojave Desert Frontier (Twentynine Palms, Joshua Tree, Yucca Valley).</desc>
-          </svg>
+          <svg id="synthesisSvg" class="synth-svg" role="img" viewBox="0 0 1240 600" aria-labelledby="synthSvgTitle synthSvgDesc"></svg>
         </div>
 
         <div class="synth-detail-bar" id="synthDetailBar" aria-live="polite"></div>
 
         <figcaption>
-          Interactive Synthesis Matrix: The green circle marks each market’s <strong>Top 15% (P85) break-even</strong>, the horizontal tick marks the <strong>Market Average (P50)</strong>, and the vertical dashed tail extends to the <strong>Bottom 15% (P15)</strong>. Circle radius reflects Top 15% Net Cap Rate. Click any market on the canvas to pin its complete P85 / P50 / P15 comparison in the scorecard above.
+          Click any column to pin its full scorecard. Within each ring, towns are ordered by average-host payback (fastest first), and the ★ marks the best average-case town in that ring. Regulation chips: <span style="color:#155e3b;font-weight:600">● Low</span> · <span style="color:#a06a12;font-weight:600">● Moderate</span> · <span style="color:#992b2b;font-weight:600">● High / Severe</span>.
         </figcaption>
       </figure>
     </section>
@@ -1855,330 +1892,246 @@ Cash_on_Cash_Pct     = ((Net_NOI - Annual_Debt_Service) / Total_Cash_Invested) *
       });
     });
 
-    // 3. Complete 19-Market P85 / P75 / P50 / P15 Dataset for Whisker Plot & Synthesis Matrix
-    const WHISKER_DATA = [
-      { id: '29palms', market: 'Twentynine Palms', state: 'CA', park: 'Joshua Tree NP (North Gate)', drive: 7.75, price: 330000, p85Rev: 78000, p75Rev: 68000, p50Rev: 45200, p15Rev: 25500, p85GrossYrs: 4.23, p75GrossYrs: 4.85, p50GrossYrs: 7.30, p15GrossYrs: 12.94, p85NetYrs: 5.73, p75NetYrs: 6.77, p50NetYrs: 11.46, p15NetYrs: 29.09, p85Cap: 17.46, p50Cap: 8.72, p15Cap: 3.44, p85Coc: 37.24, p50Coc: 8.69, p15Coc: -8.59, reg: 'Moderate', dx: 10, dy: -12 },
-      { id: 'joshua-tree', market: 'Joshua Tree', state: 'CA', park: 'Joshua Tree NP (West Gate)', drive: 7.50, price: 435000, p85Rev: 97500, p75Rev: 84500, p50Rev: 56600, p15Rev: 31800, p85GrossYrs: 4.46, p75GrossYrs: 5.15, p50GrossYrs: 7.69, p15GrossYrs: 13.68, p85NetYrs: 5.93, p75NetYrs: 7.04, p50NetYrs: 11.67, p15NetYrs: 28.63, p85Cap: 16.88, p50Cap: 8.57, p15Cap: 3.49, p85Coc: 37.58, p50Coc: 8.70, p15Coc: -8.94, reg: 'Moderate', dx: -10, dy: -12 },
-      { id: 'three-rivers', market: 'Three Rivers', state: 'CA', park: 'Sequoia & Kings Canyon NP', drive: 3.75, price: 535000, p85Rev: 111000, p75Rev: 96500, p50Rev: 67200, p15Rev: 39500, p85GrossYrs: 4.82, p75GrossYrs: 5.54, p50GrossYrs: 7.96, p15GrossYrs: 13.54, p85NetYrs: 6.45, p75NetYrs: 7.64, p50NetYrs: 12.09, p15NetYrs: 27.37, p85Cap: 15.51, p50Cap: 8.27, p15Cap: 3.65, p85Coc: 34.10, p50Coc: 7.95, p15Coc: -8.72, reg: 'Low-Moderate', dx: 10, dy: -12 },
-      { id: 'yucca-valley', market: 'Yucca Valley', state: 'CA', park: 'Joshua Tree NP (West Corridor)', drive: 7.25, price: 475000, p85Rev: 94500, p75Rev: 82000, p50Rev: 56800, p15Rev: 32500, p85GrossYrs: 5.03, p75GrossYrs: 5.79, p50GrossYrs: 8.36, p15GrossYrs: 14.62, p85NetYrs: 6.79, p75NetYrs: 8.07, p50NetYrs: 12.91, p15NetYrs: 31.28, p85Cap: 14.73, p50Cap: 7.75, p15Cap: 3.20, p85Coc: 30.60, p50Coc: 5.50, p15Coc: -10.86, reg: 'Moderate-High', dx: -10, dy: 18 },
-      { id: 'oakhurst', market: 'Oakhurst / Bass Lake', state: 'CA', park: 'Yosemite NP (South Gate)', drive: 3.25, price: 585000, p85Rev: 113000, p75Rev: 98000, p50Rev: 54500, p15Rev: 31500, p85GrossYrs: 5.18, p75GrossYrs: 5.97, p50GrossYrs: 10.73, p15GrossYrs: 18.57, p85NetYrs: 7.02, p75NetYrs: 8.37, p50NetYrs: 18.81, p15NetYrs: 54.39, p85Cap: 14.24, p50Cap: 5.32, p15Cap: 1.84, p85Coc: 29.99, p50Coc: -2.74, p15Coc: -15.32, reg: 'Moderate', dx: 10, dy: 14 },
-      { id: 'cottonwood', market: 'Cottonwood', state: 'AZ', park: 'Verde Valley / Sedona Overflow', drive: 10.75, price: 535000, p85Rev: 89500, p75Rev: 78000, p50Rev: 38100, p15Rev: 22500, p85GrossYrs: 5.98, p75GrossYrs: 6.86, p50GrossYrs: 14.04, p15GrossYrs: 23.78, p85NetYrs: 7.77, p75NetYrs: 9.13, p50NetYrs: 23.32, p15NetYrs: 57.65, p85Cap: 12.87, p50Cap: 4.29, p15Cap: 1.73, p85Coc: 24.57, p50Coc: -6.43, p15Coc: -15.66, reg: 'Low', dx: 10, dy: -12 },
-      { id: 'williams', market: 'Williams', state: 'AZ', park: 'Grand Canyon NP (South Rim)', drive: 10.25, price: 440000, p85Rev: 73500, p75Rev: 64000, p50Rev: 40500, p15Rev: 24000, p85GrossYrs: 5.99, p75GrossYrs: 6.88, p50GrossYrs: 10.86, p15GrossYrs: 18.33, p85NetYrs: 8.01, p75NetYrs: 9.46, p50NetYrs: 17.00, p15NetYrs: 38.69, p85Cap: 12.48, p50Cap: 5.88, p15Cap: 2.59, p85Coc: 22.34, p50Coc: -0.66, p15Coc: -12.16, reg: 'Low', dx: -10, dy: -12 },
-      { id: 'mariposa', market: 'Mariposa', state: 'CA', park: 'Yosemite NP (Hwy 140 Gate)', drive: 3.00, price: 518000, p85Rev: 85000, p75Rev: 74000, p50Rev: 47100, p15Rev: 28000, p85GrossYrs: 6.09, p75GrossYrs: 7.00, p50GrossYrs: 11.00, p15GrossYrs: 18.50, p85NetYrs: 8.70, p75NetYrs: 10.41, p50NetYrs: 19.82, p15NetYrs: 55.67, p85Cap: 11.49, p50Cap: 5.05, p15Cap: 1.80, p85Coc: 19.50, p50Coc: -3.68, p15Coc: -15.38, reg: 'Moderate', dx: -10, dy: 16 },
-      { id: 'panguitch', market: 'Panguitch / Bryce', state: 'UT', park: 'Bryce Canyon National Park', drive: 10.50, price: 345000, p85Rev: 55500, p75Rev: 48500, p50Rev: 30600, p15Rev: 18500, p85GrossYrs: 6.22, p75GrossYrs: 7.11, p50GrossYrs: 11.27, p15GrossYrs: 18.65, p85NetYrs: 8.61, p75NetYrs: 10.16, p50NetYrs: 18.75, p15NetYrs: 43.71, p85Cap: 11.61, p50Cap: 5.33, p15Cap: 2.29, p85Coc: 18.30, p50Coc: -2.41, p15Coc: -12.46, reg: 'Low', dx: 10, dy: 4 },
-      { id: 'napa', market: 'Napa Valley', state: 'CA', park: 'Napa Wine Country & State Parks', drive: 1.50, price: 900000, p85Rev: 144000, p75Rev: 125000, p50Rev: 68000, p15Rev: 41000, p85GrossYrs: 6.25, p75GrossYrs: 7.20, p50GrossYrs: 13.24, p15GrossYrs: 21.95, p85NetYrs: 8.29, p75NetYrs: 9.83, p50NetYrs: 22.29, p15NetYrs: 54.91, p85Cap: 12.07, p50Cap: 4.49, p15Cap: 1.82, p85Coc: 23.36, p50Coc: -6.10, p15Coc: -16.46, reg: 'Severe', dx: 12, dy: 4 },
-      { id: 'hurricane', market: 'Hurricane (Zion)', state: 'UT', park: 'Zion NP Resort Zone', drive: 9.75, price: 710000, p85Rev: 110000, p75Rev: 95000, p50Rev: 55400, p15Rev: 32500, p85GrossYrs: 6.45, p75GrossYrs: 7.47, p50GrossYrs: 12.82, p15GrossYrs: 21.85, p85NetYrs: 8.32, p75NetYrs: 9.86, p50NetYrs: 19.32, p15NetYrs: 43.08, p85Cap: 12.03, p50Cap: 5.18, p15Cap: 2.32, p85Coc: 22.58, p50Coc: -3.37, p15Coc: -14.18, reg: 'Moderate', dx: -10, dy: 4 },
-      { id: 'page', market: 'Page', state: 'AZ', park: 'Lake Powell & Antelope Canyon', drive: 11.50, price: 410000, p85Rev: 62000, p75Rev: 54000, p50Rev: 34600, p15Rev: 20500, p85GrossYrs: 6.61, p75GrossYrs: 7.59, p50GrossYrs: 11.85, p15GrossYrs: 20.00, p85NetYrs: 9.14, p75NetYrs: 10.84, p50NetYrs: 19.58, p15NetYrs: 47.57, p85Cap: 10.94, p50Cap: 5.11, p15Cap: 2.10, p85Coc: 16.70, p50Coc: -3.28, p15Coc: -13.59, reg: 'Low', dx: 10, dy: 4 },
-      { id: 'kanab', market: 'Kanab', state: 'UT', park: 'Zion, Bryce & North Rim Hub', drive: 10.50, price: 415000, p85Rev: 59500, p75Rev: 52000, p50Rev: 31900, p15Rev: 19000, p85GrossYrs: 6.97, p75GrossYrs: 7.98, p50GrossYrs: 13.01, p15GrossYrs: 21.84, p85NetYrs: 9.63, p75NetYrs: 11.37, p50NetYrs: 21.88, p15NetYrs: 53.63, p85Cap: 10.38, p50Cap: 4.57, p15Cap: 1.86, p85Coc: 14.84, p50Coc: -5.12, p15Coc: -14.42, reg: 'Low', dx: -10, dy: 16 },
-      { id: 'slt', market: 'South Lake Tahoe', state: 'CA', park: 'Lake Tahoe Basin (South Shore)', drive: 3.75, price: 950000, p85Rev: 136000, p75Rev: 118000, p50Rev: 74000, p15Rev: 43000, p85GrossYrs: 6.99, p75GrossYrs: 8.05, p50GrossYrs: 12.84, p15GrossYrs: 22.09, p85NetYrs: 9.63, p75NetYrs: 11.51, p50NetYrs: 21.87, p15NetYrs: 59.97, p85Cap: 10.38, p50Cap: 4.57, p15Cap: 1.67, p85Coc: 16.88, p50Coc: -5.85, p15Coc: -17.20, reg: 'High', dx: 10, dy: 4 },
-      { id: 'moab', market: 'Moab', state: 'UT', park: 'Arches & Canyonlands NP', drive: 12.50, price: 750000, p85Rev: 102000, p75Rev: 89000, p50Rev: 55100, p15Rev: 33000, p85GrossYrs: 7.35, p75GrossYrs: 8.43, p50GrossYrs: 13.61, p15GrossYrs: 22.73, p85NetYrs: 9.61, p75NetYrs: 11.28, p50NetYrs: 20.57, p15NetYrs: 44.31, p85Cap: 10.41, p50Cap: 4.86, p15Cap: 2.26, p85Coc: 16.54, p50Coc: -4.58, p15Coc: -14.51, reg: 'Severe', dx: -10, dy: 4 },
-      { id: 'sedona', market: 'Sedona', state: 'AZ', park: 'Red Rock & Grand Canyon South', drive: 11.00, price: 925000, p85Rev: 124000, p75Rev: 108000, p50Rev: 63400, p15Rev: 38000, p85GrossYrs: 7.46, p75GrossYrs: 8.56, p50GrossYrs: 14.59, p15GrossYrs: 24.34, p85NetYrs: 9.72, p75NetYrs: 11.44, p50NetYrs: 22.46, p15NetYrs: 49.49, p85Cap: 10.28, p50Cap: 4.45, p15Cap: 2.02, p85Coc: 16.45, p50Coc: -6.28, p15Coc: -15.77, reg: 'Moderate', dx: 10, dy: 14 },
-      { id: 'flagstaff', market: 'Flagstaff', state: 'AZ', park: 'Grand Canyon & Snowbowl Ski', drive: 10.75, price: 650000, p85Rev: 86000, p75Rev: 75000, p50Rev: 46900, p15Rev: 28000, p85GrossYrs: 7.56, p75GrossYrs: 8.67, p50GrossYrs: 13.86, p15GrossYrs: 23.21, p85NetYrs: 10.20, p75NetYrs: 12.04, p50NetYrs: 22.24, p15NetYrs: 51.69, p85Cap: 9.81, p50Cap: 4.50, p15Cap: 1.93, p85Coc: 13.97, p50Coc: -5.89, p15Coc: -15.47, reg: 'Low-Moderate', dx: 10, dy: 24 },
-      { id: 'nlt', market: 'North Lake Tahoe', state: 'CA', park: 'Palisades Tahoe / Northstar', drive: 3.50, price: 1250000, p85Rev: 152000, p75Rev: 132000, p50Rev: 81000, p15Rev: 47000, p85GrossYrs: 8.22, p75GrossYrs: 9.47, p50GrossYrs: 15.43, p15GrossYrs: 26.60, p85NetYrs: 11.48, p75NetYrs: 13.74, p50NetYrs: 27.46, p15NetYrs: 82.13, p85Cap: 8.71, p50Cap: 3.64, p15Cap: 1.22, p85Coc: 10.67, p50Coc: -9.53, p15Coc: -19.20, reg: 'Moderate', dx: -10, dy: 14 },
-      { id: 'la-verkin', market: 'La Verkin', state: 'UT', park: 'Zion NP (20-Min Basecamp)', drive: 9.80, price: 585000, p85Rev: 66500, p75Rev: 58000, p50Rev: 34700, p15Rev: 20500, p85GrossYrs: 8.80, p75GrossYrs: 10.09, p50GrossYrs: 16.86, p15GrossYrs: 28.54, p85NetYrs: 12.26, p75NetYrs: 14.54, p50NetYrs: 29.50, p15NetYrs: 78.56, p85Cap: 8.15, p50Cap: 3.39, p15Cap: 1.27, p85Coc: 7.69, p50Coc: -9.97, p15Coc: -17.81, reg: 'Moderate', dx: -10, dy: 16 }
-    ];
+    // 3. Chart dataset (generated by analyze_yields.py; do not edit by hand)
+    /* WHISKER_DATA:BEGIN */
+    const WHISKER_DATA = [{"id":"twentynine-palms-ca","market":"Twentynine Palms","state":"CA","park":"Joshua Tree","gate":"Joshua Tree NP (North Gate)","drive":7.75,"price":330000,"reg":"Moderate","regScore":78,"rev":{"p85":78000,"p75":68000,"p50":45200,"p15":25500},"median":{"basis":{"p85":330000,"p75":330000,"p50":330000,"p15":330000},"gross":{"p85":4.23,"p75":4.85,"p50":7.3,"p15":12.94},"net":{"p85":5.73,"p75":6.77,"p50":11.46,"p15":29.09},"cap":{"p85":17.46,"p50":8.72,"p15":3.44},"coc":{"p85":37.25,"p50":8.69,"p15":-8.6}},"adjusted":{"basis":{"p85":459000.0,"p75":404500.0,"p50":350000.0,"p15":292500.0},"gross":{"p85":5.88,"p75":5.95,"p50":7.74,"p15":11.47},"net":{"p85":8.22,"p75":8.45,"p50":12.16,"p15":23.89},"cap":{"p85":12.16,"p50":8.23,"p15":4.19},"coc":{"p85":23.14,"p50":9.14,"p15":-6.24}}},{"id":"joshua-tree-ca","market":"Joshua Tree","state":"CA","park":"Joshua Tree","gate":"Joshua Tree NP (West Gate)","drive":7.5,"price":435000,"reg":"Moderate","regScore":74,"rev":{"p85":97500,"p75":84500,"p50":56600,"p15":31800},"median":{"basis":{"p85":435000,"p75":435000,"p50":435000,"p15":435000},"gross":{"p85":4.46,"p75":5.15,"p50":7.69,"p15":13.68},"net":{"p85":5.93,"p75":7.04,"p50":11.67,"p15":28.63},"cap":{"p85":16.88,"p50":8.57,"p15":3.49},"coc":{"p85":37.6,"p50":8.7,"p15":-8.96}},"adjusted":{"basis":{"p85":595500.0,"p75":525250.0,"p50":455000.0,"p15":381750.0},"gross":{"p85":6.11,"p75":6.22,"p50":8.04,"p15":12.0},"net":{"p85":8.36,"p75":8.65,"p50":12.21,"p15":23.41},"cap":{"p85":11.96,"p50":8.19,"p15":4.27},"coc":{"p85":23.04,"p50":9.06,"p15":-6.32}}},{"id":"three-rivers-ca","market":"Three Rivers","state":"CA","park":"Sequoia & Kings Canyon","gate":"Sequoia & Kings Canyon NP","drive":3.75,"price":535000,"reg":"Low-Moderate","regScore":82,"rev":{"p85":111000,"p75":96500,"p50":67200,"p15":39500},"median":{"basis":{"p85":535000,"p75":535000,"p50":535000,"p15":535000},"gross":{"p85":4.82,"p75":5.54,"p50":7.96,"p15":13.54},"net":{"p85":6.45,"p75":7.64,"p50":12.09,"p15":27.37},"cap":{"p85":15.51,"p50":8.27,"p15":3.65},"coc":{"p85":34.1,"p50":7.95,"p15":-8.73}},"adjusted":{"basis":{"p85":725500.0,"p75":640250.0,"p50":555000.0,"p15":466750.0},"gross":{"p85":6.54,"p75":6.63,"p50":8.26,"p15":11.82},"net":{"p85":9.06,"p75":9.34,"p50":12.55,"p15":22.23},"cap":{"p85":11.03,"p50":7.97,"p15":4.5},"coc":{"p85":19.92,"p50":8.23,"p15":-5.66}}},{"id":"yucca-valley-ca","market":"Yucca Valley","state":"CA","park":"Joshua Tree","gate":"Joshua Tree NP (West Corridor)","drive":7.25,"price":475000,"reg":"Moderate-High","regScore":65,"rev":{"p85":94500,"p75":82000,"p50":56800,"p15":32500},"median":{"basis":{"p85":475000,"p75":475000,"p50":475000,"p15":475000},"gross":{"p85":5.03,"p75":5.79,"p50":8.36,"p15":14.62},"net":{"p85":6.79,"p75":8.07,"p50":12.91,"p15":31.28},"cap":{"p85":14.73,"p50":7.75,"p15":3.2},"coc":{"p85":30.66,"p50":5.94,"p15":-10.16}},"adjusted":{"basis":{"p85":647500.0,"p75":571250.0,"p50":495000.0,"p15":415750.0},"gross":{"p85":6.85,"p75":6.97,"p50":8.71,"p15":12.79},"net":{"p85":9.58,"p75":9.91,"p50":13.45,"p15":25.38},"cap":{"p85":10.44,"p50":7.43,"p15":3.94},"coc":{"p85":17.51,"p50":6.17,"p15":-7.74}}},{"id":"oakhurst-yosemite-ca","market":"Oakhurst / Bass Lake","state":"CA","park":"Yosemite","gate":"Yosemite NP (South Gate)","drive":3.25,"price":585000,"reg":"Moderate","regScore":76,"rev":{"p85":113000,"p75":98000,"p50":54500,"p15":31500},"median":{"basis":{"p85":585000,"p75":585000,"p50":585000,"p15":585000},"gross":{"p85":5.18,"p75":5.97,"p50":10.73,"p15":18.57},"net":{"p85":7.02,"p75":8.37,"p50":18.81,"p15":54.39},"cap":{"p85":14.24,"p50":5.32,"p15":1.84},"coc":{"p85":29.96,"p50":-2.75,"p15":-15.51}},"adjusted":{"basis":{"p85":790500.0,"p75":697750.0,"p50":605000.0,"p15":509250.0},"gross":{"p85":7.0,"p75":7.12,"p50":11.1,"p15":16.17},"net":{"p85":9.88,"p75":10.22,"p50":19.45,"p15":41.08},"cap":{"p85":10.12,"p50":5.14,"p15":2.43},"coc":{"p85":16.53,"p50":-2.84,"p15":-14.07}}},{"id":"cottonwood-az","market":"Cottonwood","state":"AZ","park":"Sedona / Red Rock","gate":"Verde Valley / Sedona Overflow","drive":10.75,"price":535000,"reg":"Low","regScore":89,"rev":{"p85":89500,"p75":78000,"p50":38100,"p15":22500},"median":{"basis":{"p85":535000,"p75":535000,"p50":535000,"p15":535000},"gross":{"p85":5.98,"p75":6.86,"p50":14.04,"p15":23.78},"net":{"p85":7.77,"p75":9.13,"p50":23.32,"p15":57.65},"cap":{"p85":12.87,"p50":4.29,"p15":1.73},"coc":{"p85":24.58,"p50":-6.43,"p15":-15.66}},"adjusted":{"basis":{"p85":725500.0,"p75":640250.0,"p50":555000.0,"p15":466750.0},"gross":{"p85":8.11,"p75":8.21,"p50":14.57,"p15":20.74},"net":{"p85":10.78,"p75":11.07,"p50":24.19,"p15":46.39},"cap":{"p85":9.27,"p50":4.13,"p15":2.16},"coc":{"p85":13.21,"p50":-6.66,"p15":-15.04}}},{"id":"williams-az","market":"Williams","state":"AZ","park":"Grand Canyon","gate":"Grand Canyon NP (South Rim)","drive":10.25,"price":440000,"reg":"Low","regScore":90,"rev":{"p85":73500,"p75":64000,"p50":40500,"p15":24000},"median":{"basis":{"p85":440000,"p75":440000,"p50":440000,"p15":440000},"gross":{"p85":5.99,"p75":6.88,"p50":10.86,"p15":18.33},"net":{"p85":8.01,"p75":9.46,"p50":17.0,"p15":38.69},"cap":{"p85":12.48,"p50":5.88,"p15":2.58},"coc":{"p85":22.35,"p50":-0.65,"p15":-12.14}},"adjusted":{"basis":{"p85":602000.0,"p75":531000.0,"p50":460000.0,"p15":386000.0},"gross":{"p85":8.19,"p75":8.3,"p50":11.36,"p15":16.08},"net":{"p85":11.25,"p75":11.6,"p50":17.77,"p15":31.97},"cap":{"p85":8.89,"p50":5.63,"p15":3.13},"coc":{"p85":11.63,"p50":-0.67,"p15":-10.83}}},{"id":"napa-valley-ca","market":"Napa Valley (Napa / Calistoga)","state":"CA","park":"Napa Valley","gate":"Napa Valley Wine Country & State Parks","drive":1.5,"price":900000,"reg":"Severe","regScore":42,"rev":{"p85":144000,"p75":125000,"p50":68000,"p15":41000},"median":{"basis":{"p85":900000,"p75":900000,"p50":900000,"p15":900000},"gross":{"p85":6.25,"p75":7.2,"p50":13.24,"p15":21.95},"net":{"p85":8.29,"p75":9.83,"p50":22.29,"p15":54.91},"cap":{"p85":12.07,"p50":4.49,"p15":1.82},"coc":{"p85":23.27,"p50":-6.13,"p15":-16.47}},"adjusted":{"basis":{"p85":1200000.0,"p75":1060000.0,"p50":920000.0,"p15":777000.0},"gross":{"p85":8.33,"p75":8.48,"p50":13.53,"p15":18.95},"net":{"p85":11.48,"p75":11.84,"p50":22.78,"p15":42.13},"cap":{"p85":8.71,"p50":4.39,"p15":2.37},"coc":{"p85":11.2,"p50":-6.27,"p15":-14.89}}},{"id":"hurricane-zion-ut","market":"Hurricane (Zion Gateway)","state":"UT","park":"Zion","gate":"Zion National Park Resort Zone","drive":9.75,"price":710000,"reg":"Moderate","regScore":75,"rev":{"p85":110000,"p75":95000,"p50":55400,"p15":32500},"median":{"basis":{"p85":710000,"p75":710000,"p50":710000,"p15":710000},"gross":{"p85":6.45,"p75":7.47,"p50":12.82,"p15":21.85},"net":{"p85":8.32,"p75":9.86,"p50":19.32,"p15":43.08},"cap":{"p85":12.03,"p50":5.18,"p15":2.32},"coc":{"p85":22.46,"p50":-3.36,"p15":-14.13}},"adjusted":{"basis":{"p85":953000.0,"p75":841500.0,"p50":730000.0,"p15":615500.0},"gross":{"p85":8.66,"p75":8.86,"p50":13.18,"p15":18.94},"net":{"p85":11.41,"p75":11.84,"p50":19.86,"p15":35.34},"cap":{"p85":8.76,"p50":5.03,"p15":2.83},"coc":{"p85":11.35,"p50":-3.45,"p15":-12.73}}},{"id":"panguitch-bryce-ut","market":"Panguitch / Bryce Gateway","state":"UT","park":"Bryce Canyon","gate":"Bryce Canyon National Park","drive":10.5,"price":345000,"reg":"Low","regScore":86,"rev":{"p85":55500,"p75":48500,"p50":30600,"p15":18500},"median":{"basis":{"p85":345000,"p75":345000,"p50":345000,"p15":345000},"gross":{"p85":6.22,"p75":7.11,"p50":11.27,"p15":18.65},"net":{"p85":8.61,"p75":10.16,"p50":18.75,"p15":43.71},"cap":{"p85":11.62,"p50":5.33,"p15":2.29},"coc":{"p85":18.34,"p50":-2.42,"p15":-12.5}},"adjusted":{"basis":{"p85":478500.0,"p75":421750.0,"p50":365000.0,"p15":305250.0},"gross":{"p85":8.62,"p75":8.7,"p50":11.93,"p15":16.5},"net":{"p85":12.27,"p75":12.62,"p50":19.83,"p15":36.23},"cap":{"p85":8.15,"p50":5.04,"p15":2.76},"coc":{"p85":8.86,"p50":-2.55,"p15":-11.79}}},{"id":"mariposa-ca","market":"Mariposa","state":"CA","park":"Yosemite","gate":"Yosemite NP (Hwy 140 All-Weather)","drive":3.0,"price":518000,"reg":"Moderate","regScore":75,"rev":{"p85":85000,"p75":74000,"p50":47100,"p15":28000},"median":{"basis":{"p85":518000,"p75":518000,"p50":518000,"p15":518000},"gross":{"p85":6.09,"p75":7.0,"p50":11.0,"p15":18.5},"net":{"p85":8.7,"p75":10.41,"p50":19.82,"p15":55.67},"cap":{"p85":11.49,"p50":5.05,"p15":1.8},"coc":{"p85":19.49,"p50":-3.67,"p15":-15.35}},"adjusted":{"basis":{"p85":703400.0,"p75":620700.0,"p50":538000.0,"p15":452300.0},"gross":{"p85":8.28,"p75":8.39,"p50":11.42,"p15":16.15},"net":{"p85":12.43,"p75":12.85,"p50":20.58,"p15":41.98},"cap":{"p85":8.04,"p50":4.86,"p15":2.38},"coc":{"p85":8.51,"p50":-3.8,"p15":-14.07}}},{"id":"page-az","market":"Page","state":"AZ","park":"Lake Powell (Glen Canyon)","gate":"Lake Powell & Antelope Canyon","drive":11.5,"price":410000,"reg":"Low","regScore":88,"rev":{"p85":62000,"p75":54000,"p50":34600,"p15":20500},"median":{"basis":{"p85":410000,"p75":410000,"p50":410000,"p15":410000},"gross":{"p85":6.61,"p75":7.59,"p50":11.85,"p15":20.0},"net":{"p85":9.14,"p75":10.84,"p50":19.58,"p15":47.57},"cap":{"p85":10.94,"p50":5.11,"p15":2.1},"coc":{"p85":16.74,"p50":-3.3,"p15":-13.63}},"adjusted":{"basis":{"p85":563000.0,"p75":496500.0,"p50":430000.0,"p15":360500.0},"gross":{"p85":9.08,"p75":9.19,"p50":12.43,"p15":17.59},"net":{"p85":12.93,"p75":13.36,"p50":20.53,"p15":38.86},"cap":{"p85":7.73,"p50":4.87,"p15":2.57},"coc":{"p85":7.33,"p50":-3.45,"p15":-12.88}}},{"id":"moab-ut","market":"Moab","state":"UT","park":"Arches & Canyonlands","gate":"Arches & Canyonlands NP","drive":12.5,"price":750000,"reg":"Severe","regScore":52,"rev":{"p85":102000,"p75":89000,"p50":55100,"p15":33000},"median":{"basis":{"p85":750000,"p75":750000,"p50":750000,"p15":750000},"gross":{"p85":7.35,"p75":8.43,"p50":13.61,"p15":22.73},"net":{"p85":9.61,"p75":11.28,"p50":20.57,"p15":44.31},"cap":{"p85":10.4,"p50":4.86,"p15":2.26},"coc":{"p85":16.47,"p50":-4.58,"p15":-14.47}},"adjusted":{"basis":{"p85":1005000.0,"p75":887500.0,"p50":770000.0,"p15":649500.0},"gross":{"p85":9.85,"p75":9.97,"p50":13.97,"p15":19.68},"net":{"p85":13.2,"p75":13.55,"p50":21.11,"p15":36.34},"cap":{"p85":7.58,"p50":4.74,"p15":2.75},"coc":{"p85":6.68,"p50":-4.7,"p15":-13.12}}},{"id":"kanab-ut","market":"Kanab","state":"UT","park":"Zion","gate":"Zion, Bryce & North Rim Hub","drive":10.5,"price":415000,"reg":"Low","regScore":87,"rev":{"p85":59500,"p75":52000,"p50":31900,"p15":19000},"median":{"basis":{"p85":415000,"p75":415000,"p50":415000,"p15":415000},"gross":{"p85":6.97,"p75":7.98,"p50":13.01,"p15":21.84},"net":{"p85":9.63,"p75":11.37,"p50":21.88,"p15":53.63},"cap":{"p85":10.38,"p50":4.57,"p15":1.86},"coc":{"p85":14.86,"p50":-5.16,"p15":-14.48}},"adjusted":{"basis":{"p85":569500.0,"p75":502250.0,"p50":435000.0,"p15":364750.0},"gross":{"p85":9.57,"p75":9.66,"p50":13.64,"p15":19.2},"net":{"p85":13.6,"p75":13.99,"p50":22.94,"p15":43.76},"cap":{"p85":7.35,"p50":4.36,"p15":2.29},"coc":{"p85":5.94,"p50":-5.38,"p15":-14.03}}},{"id":"sedona-az","market":"Sedona","state":"AZ","park":"Sedona / Red Rock","gate":"Red Rock & Grand Canyon South","drive":11.0,"price":925000,"reg":"Moderate","regScore":76,"rev":{"p85":124000,"p75":108000,"p50":63400,"p15":38000},"median":{"basis":{"p85":925000,"p75":925000,"p50":925000,"p15":925000},"gross":{"p85":7.46,"p75":8.56,"p50":14.59,"p15":24.34},"net":{"p85":9.72,"p75":11.44,"p50":22.46,"p15":49.49},"cap":{"p85":10.29,"p50":4.45,"p15":2.02},"coc":{"p85":16.42,"p50":-6.29,"p15":-15.75}},"adjusted":{"basis":{"p85":1232500.0,"p75":1088750.0,"p50":945000.0,"p15":798250.0},"gross":{"p85":9.94,"p75":10.08,"p50":14.91,"p15":21.01},"net":{"p85":13.3,"p75":13.67,"p50":22.95,"p15":40.03},"cap":{"p85":7.52,"p50":4.36,"p15":2.5},"coc":{"p85":6.43,"p50":-6.42,"p15":-14.4}}},{"id":"south-lake-tahoe-ca","market":"South Lake Tahoe","state":"CA","park":"Lake Tahoe","gate":"Lake Tahoe Basin (South Shore)","drive":3.75,"price":950000,"reg":"High","regScore":58,"rev":{"p85":136000,"p75":118000,"p50":74000,"p15":43000},"median":{"basis":{"p85":950000,"p75":950000,"p50":950000,"p15":950000},"gross":{"p85":6.99,"p75":8.05,"p50":12.84,"p15":22.09},"net":{"p85":9.63,"p75":11.51,"p50":21.87,"p15":59.97},"cap":{"p85":10.38,"p50":4.57,"p15":1.67},"coc":{"p85":16.84,"p50":-5.83,"p15":-17.17}},"adjusted":{"basis":{"p85":1265000.0,"p75":1117500.0,"p50":970000.0,"p15":819500.0},"gross":{"p85":9.3,"p75":9.47,"p50":13.11,"p15":19.06},"net":{"p85":13.46,"p75":13.93,"p50":22.33,"p15":45.14},"cap":{"p85":7.43,"p50":4.48,"p15":2.22},"coc":{"p85":6.07,"p50":-5.96,"p15":-15.6}}},{"id":"flagstaff-az","market":"Flagstaff","state":"AZ","park":"Grand Canyon","gate":"Grand Canyon & Snowbowl Ski","drive":10.75,"price":650000,"reg":"Low-Moderate","regScore":84,"rev":{"p85":86000,"p75":75000,"p50":46900,"p15":28000},"median":{"basis":{"p85":650000,"p75":650000,"p50":650000,"p15":650000},"gross":{"p85":7.56,"p75":8.67,"p50":13.86,"p15":23.21},"net":{"p85":10.2,"p75":12.04,"p50":22.24,"p15":51.69},"cap":{"p85":9.8,"p50":4.5,"p15":1.93},"coc":{"p85":13.91,"p50":-5.86,"p15":-15.4}},"adjusted":{"basis":{"p85":875000.0,"p75":772500.0,"p50":670000.0,"p15":564500.0},"gross":{"p85":10.17,"p75":10.3,"p50":14.29,"p15":20.16},"net":{"p85":14.17,"p75":14.58,"p50":22.93,"p15":41.65},"cap":{"p85":7.06,"p50":4.36,"p15":2.4},"coc":{"p85":4.67,"p50":-6.03,"p15":-14.36}}},{"id":"north-lake-tahoe-ca","market":"North Lake Tahoe / Tahoe City","state":"CA","park":"Lake Tahoe","gate":"Palisades Tahoe / Northstar (Placer)","drive":3.5,"price":1250000,"reg":"Moderate","regScore":74,"rev":{"p85":152000,"p75":132000,"p50":81000,"p15":47000},"median":{"basis":{"p85":1250000,"p75":1250000,"p50":1250000,"p15":1250000},"gross":{"p85":8.22,"p75":9.47,"p50":15.43,"p15":26.6},"net":{"p85":11.48,"p75":13.74,"p50":27.46,"p15":82.13},"cap":{"p85":8.71,"p50":3.64,"p15":1.22},"coc":{"p85":10.57,"p50":-9.71,"p15":-19.4}},"adjusted":{"basis":{"p85":1655000.0,"p75":1462500.0,"p50":1270000.0,"p15":1074500.0},"gross":{"p85":10.89,"p75":11.08,"p50":15.68,"p15":22.86},"net":{"p85":16.05,"p75":16.6,"p50":27.9,"p15":59.36},"cap":{"p85":6.23,"p50":3.58,"p15":1.68},"coc":{"p85":1.12,"p50":-9.86,"p15":-18.09}}},{"id":"la-verkin-zion-ut","market":"La Verkin","state":"UT","park":"Zion","gate":"Zion NP (20-Min Basecamp)","drive":9.8,"price":585000,"reg":"Moderate","regScore":73,"rev":{"p85":66500,"p75":58000,"p50":34700,"p15":20500},"median":{"basis":{"p85":585000,"p75":585000,"p50":585000,"p15":585000},"gross":{"p85":8.8,"p75":10.09,"p50":16.86,"p15":28.54},"net":{"p85":12.26,"p75":14.54,"p50":29.5,"p15":78.56},"cap":{"p85":8.16,"p50":3.39,"p15":1.27},"coc":{"p85":7.67,"p50":-9.82,"p15":-17.58}},"adjusted":{"basis":{"p85":790500.0,"p75":697750.0,"p50":605000.0,"p15":509250.0},"gross":{"p85":11.89,"p75":12.03,"p50":17.44,"p15":24.84},"net":{"p85":17.13,"p75":17.69,"p50":30.51,"p15":61.8},"cap":{"p85":5.84,"p50":3.28,"p15":1.62},"coc":{"p85":-0.0,"p50":-10.14,"p15":-17.36}}}];
+    /* WHISKER_DATA:END */
+
+    const PARK_ORDER = ['Napa Valley', 'Yosemite', 'Lake Tahoe', 'Sequoia & Kings Canyon', 'Joshua Tree', 'Zion', 'Grand Canyon', 'Bryce Canyon', 'Sedona / Red Rock', 'Lake Powell (Glen Canyon)', 'Arches & Canyonlands'];
+    const SHORT_NAMES = {
+      'twentynine-palms-ca': '29 Palms', 'joshua-tree-ca': 'Joshua Tree', 'three-rivers-ca': 'Three Rivers', 'yucca-valley-ca': 'Yucca Valley',
+      'oakhurst-yosemite-ca': 'Oakhurst', 'cottonwood-az': 'Cotton-wood', 'williams-az': 'Williams', 'napa-valley-ca': 'Napa',
+      'hurricane-zion-ut': 'Hurricane', 'panguitch-bryce-ut': 'Panguitch', 'mariposa-ca': 'Mariposa', 'page-az': 'Page', 'moab-ut': 'Moab',
+      'kanab-ut': 'Kanab', 'sedona-az': 'Sedona', 'south-lake-tahoe-ca': 'S. Tahoe', 'flagstaff-az': 'Flagstaff',
+      'north-lake-tahoe-ca': 'N. Tahoe', 'la-verkin-zion-ut': 'La Verkin'
+    };
+    const fmtK = (v) => '$' + Math.round(v / 1000) + 'k';
+    const regColor = (reg) => /severe|high/i.test(reg) && !/moderate-high/i.test(reg) ? '#992b2b' : (/moderate/i.test(reg) ? '#a06a12' : '#155e3b');
+    const regShort = (reg) => reg.replace('Low-Moderate', 'Low-Mod').replace('Moderate-High', 'Mod-High').replace('Moderate', 'Mod');
+
+    let activeBasis = 'adjusted';
+    const yrs = (m, metric, tier, basis = activeBasis) => m[basis][metric][tier];
+
+    function renderBasisNote() {
+      const el = document.getElementById('basisNote');
+      el.innerHTML = activeBasis === 'adjusted'
+        ? '<strong>Tier-adjusted price:</strong> each host tier is priced on the home that actually earns that revenue: top 15% = 1.30× median + $30k setup (pool/spa home), average = 1.00× + $20k, bottom 15% = 0.85× + $12k. Multipliers are calibrated from the Twentynine Palms live-listing case study. This is the more realistic view.'
+        : '<strong>Median price for all tiers:</strong> every host is assumed to buy the market-median home. This flatters the top 15%, because pool/spa homes cost more than the median.';
+    }
 
     // 4. Interactive Whisker Distribution Plot (Figure 02)
     let activeWhiskerMetric = 'gross';
-    let activeWhiskerSort = 'p85';
+    let activeWhiskerSort = 'park';
     const whiskerListEl = document.getElementById('whiskerList');
     const whiskerTicksEl = document.getElementById('whiskerTicks');
     const whiskerStatusEl = document.getElementById('whisker-sort-status');
-    const whiskerRowMap = new Map();
 
-    function getWhiskerMax(metric) {
-      return metric === 'gross' ? 30 : 85;
+    function whiskerScale(metric) {
+      const maxP15 = Math.max(...WHISKER_DATA.map((m) => yrs(m, metric, 'p15')));
+      const step = metric === 'gross' ? 5 : 10;
+      const max = Math.ceil(maxP15 / step) * step;
+      const ticks = [];
+      for (let t = 0; t <= max; t += step) ticks.push(t);
+      return { max, ticks };
     }
 
-    function getWhiskerTicks(metric) {
-      return metric === 'gross' ? [0, 5, 10, 15, 20, 25, 30] : [0, 10, 20, 30, 45, 60, 85];
-    }
-
-    function initWhiskerRows() {
-      whiskerListEl.innerHTML = '';
-      for (const m of WHISKER_DATA) {
-        const row = document.createElement('div');
-        row.className = 'whisker-row';
-        row.dataset.id = m.id;
-        whiskerRowMap.set(m.id, row);
-        whiskerListEl.appendChild(row);
-      }
-    }
-
-    function updateWhiskerRowContents(metric) {
-      const maxVal = getWhiskerMax(metric);
-      const ticks = getWhiskerTicks(metric);
-
-      whiskerTicksEl.innerHTML = ticks.map((t) => {
-        const pct = (t / maxVal) * 100;
-        return `<span class="whisker-tick" style="inset-inline-start: ${pct}%">${t}y</span>`;
-      }).join('');
-
-      for (const m of WHISKER_DATA) {
-        const row = whiskerRowMap.get(m.id);
-        const p85 = metric === 'gross' ? m.p85GrossYrs : m.p85NetYrs;
-        const p75 = metric === 'gross' ? m.p75GrossYrs : m.p75NetYrs;
-        const p50 = metric === 'gross' ? m.p50GrossYrs : m.p50NetYrs;
-        const p15 = metric === 'gross' ? m.p15GrossYrs : m.p15NetYrs;
-
-        const pos85 = Math.min(100, (p85 / maxVal) * 100);
-        const pos75 = Math.min(100, (p75 / maxVal) * 100);
-        const pos50 = Math.min(100, (p50 / maxVal) * 100);
-        const pos15 = Math.min(100, (p15 / maxVal) * 100);
-
-        const stemWidth = Math.max(0.5, pos15 - pos85);
-        const boxLeft = pos75;
-        const boxWidth = Math.max(0.5, pos50 - pos75);
-
-        const gridlinesHtml = ticks.map((t) => {
-          const pct = (t / maxVal) * 100;
-          return `<span class="whisker-gridline ${t === 10 ? 'ref-10' : ''}" style="inset-inline-start: ${pct}%"></span>`;
-        }).join('');
-
-        row.innerHTML = `
+    function whiskerRowHtml(m, metric, scale) {
+      const pos = (v) => Math.min(100, (v / scale.max) * 100);
+      const p85 = yrs(m, metric, 'p85'), p75 = yrs(m, metric, 'p75'), p50 = yrs(m, metric, 'p50'), p15 = yrs(m, metric, 'p15');
+      const basis = m[activeBasis].basis;
+      const grid = scale.ticks.map((t) => `<span class="whisker-gridline ${t === 10 ? 'ref-10' : ''}" style="inset-inline-start: ${pos(t)}%"></span>`).join('');
+      const priceLine = activeBasis === 'adjusted'
+        ? `${fmtK(basis.p85)} top · ${fmtK(basis.p50)} avg · ${fmtK(basis.p15)} bot`
+        : `${fmtK(m.price)} median`;
+      return `
+        <div class="whisker-row" data-id="${m.id}">
           <div class="whisker-meta">
-            <div class="whisker-name">
-              <span>${m.market}</span>
-              <span class="state-tag">${m.state}</span>
-            </div>
-            <div class="whisker-sub">${m.drive <= 4.0 ? '<strong>' + m.drive.toFixed(2) + 'h drive</strong>' : m.drive.toFixed(2) + 'h drive'} · $${(m.price / 1000).toFixed(0)}k median</div>
+            <div class="whisker-name"><span>${m.market}</span><span class="state-tag">${m.state}</span></div>
+            <div class="whisker-sub">${m.drive <= 4 ? '<strong>' + m.drive.toFixed(2) + 'h drive</strong>' : m.drive.toFixed(2) + 'h drive'} · ${priceLine}</div>
           </div>
-          <div class="whisker-track-wrap" aria-label="${m.market}: Top 15% breaks even in ${p85.toFixed(2)} years, Average in ${p50.toFixed(2)} years, Bottom 15% in ${p15.toFixed(2)} years">
-            ${gridlinesHtml}
-            <span class="whisker-stem" style="inset-inline-start: ${pos85}%; inline-size: ${stemWidth}%"></span>
-            <span class="whisker-cap" style="inset-inline-start: ${pos85}%"></span>
-            <span class="whisker-cap" style="inset-inline-start: ${pos15}%"></span>
-            <span class="whisker-box-band" style="inset-inline-start: ${boxLeft}%; inline-size: ${boxWidth}%"></span>
-            <span class="whisker-marker p85" style="inset-inline-start: ${pos85}%"></span>
-            <span class="whisker-marker p50" style="inset-inline-start: ${pos50}%"></span>
-            <span class="whisker-marker p15" style="inset-inline-start: ${pos15}%"></span>
+          <div class="whisker-track-wrap" aria-label="${m.market}: top 15% breaks even in ${p85.toFixed(1)} years, average in ${p50.toFixed(1)} years, bottom 15% in ${p15.toFixed(1)} years">
+            ${grid}
+            <span class="whisker-stem" style="inset-inline-start: ${pos(p85)}%; inline-size: ${Math.max(0.5, pos(p15) - pos(p85))}%"></span>
+            <span class="whisker-cap" style="inset-inline-start: ${pos(p85)}%"></span>
+            <span class="whisker-cap" style="inset-inline-start: ${pos(p15)}%"></span>
+            <span class="whisker-box-band" style="inset-inline-start: ${pos(p75)}%; inline-size: ${Math.max(0.5, pos(p50) - pos(p75))}%"></span>
+            <span class="whisker-marker p85" style="inset-inline-start: ${pos(p85)}%"></span>
+            <span class="whisker-marker p50" style="inset-inline-start: ${pos(p50)}%"></span>
+            <span class="whisker-marker p15" style="inset-inline-start: ${pos(p15)}%"></span>
           </div>
           <div class="whisker-stats">
-            <span class="pos"><strong>${p85.toFixed(2)}y</strong></span>
-            <span>·</span>
-            <span class="whisker-stat-pill"><strong>${p50.toFixed(2)}y</strong> avg</span>
-            <span>·</span>
+            <span class="pos"><strong>${p85.toFixed(1)}y</strong></span><span>·</span>
+            <span class="whisker-stat-pill"><strong>${p50.toFixed(1)}y</strong> avg</span><span>·</span>
             <span class="neg">${p15.toFixed(1)}y</span>
           </div>
-        `;
-      }
+        </div>`;
     }
 
-    function reorderWhiskerPlot() {
-      const sorted = [...WHISKER_DATA].sort((a, b) => {
-        if (activeWhiskerSort === 'drive') return a.drive - b.drive || a.p85GrossYrs - b.p85GrossYrs;
-        if (activeWhiskerSort === 'p50') {
-          return (activeWhiskerMetric === 'gross' ? a.p50GrossYrs - b.p50GrossYrs : a.p50NetYrs - b.p50NetYrs);
+    function renderWhisker() {
+      const metric = activeWhiskerMetric;
+      const scale = whiskerScale(metric);
+      whiskerTicksEl.innerHTML = scale.ticks.map((t) => `<span class="whisker-tick" style="inset-inline-start: ${(t / scale.max) * 100}%">${t}y</span>`).join('');
+
+      let html = '';
+      if (activeWhiskerSort === 'park') {
+        for (const park of PARK_ORDER) {
+          const towns = WHISKER_DATA.filter((m) => m.park === park).sort((a, b) => yrs(a, metric, 'p50') - yrs(b, metric, 'p50'));
+          if (!towns.length) continue;
+          const best = towns[0];
+          const minDrive = Math.min(...towns.map((t) => t.drive));
+          html += `<div class="whisker-group-header"><span class="whisker-group-name">${park}</span><span class="whisker-group-meta">${towns.length} town${towns.length > 1 ? 's' : ''} · ${minDrive.toFixed(1)}h+ from Palo Alto · best average case: ${best.market} ${yrs(best, metric, 'p50').toFixed(1)}y</span></div>`;
+          html += towns.map((m) => whiskerRowHtml(m, metric, scale)).join('');
         }
-        return (activeWhiskerMetric === 'gross' ? a.p85GrossYrs - b.p85GrossYrs : a.p85NetYrs - b.p85NetYrs);
-      });
-
-      const orderedNodes = sorted.map((m) => whiskerRowMap.get(m.id));
-      const applyOrder = () => {
-        updateWhiskerRowContents(activeWhiskerMetric);
-        reorder(whiskerListEl, orderedNodes);
-      };
-
-      if (whiskerListEl.startViewTransition) {
-        whiskerListEl.startViewTransition(applyOrder);
-      } else if (document.startViewTransition) {
-        document.startViewTransition(applyOrder);
       } else {
-        applyOrder();
+        const key = activeWhiskerSort;
+        const sorted = [...WHISKER_DATA].sort((a, b) => key === 'drive' ? a.drive - b.drive : yrs(a, metric, key) - yrs(b, metric, key));
+        html = sorted.map((m) => whiskerRowHtml(m, metric, scale)).join('');
       }
+      const apply = () => { whiskerListEl.innerHTML = html; };
+      if (document.startViewTransition) document.startViewTransition(apply); else apply();
 
-      const metricLabel = activeWhiskerMetric === 'gross' ? 'Gross Break-Even Years' : 'Net NOI Break-Even Years';
-      const sortLabel = activeWhiskerSort === 'drive' ? 'Closest Drive from Palo Alto' : (activeWhiskerSort === 'p50' ? 'Fastest Average (P50)' : 'Fastest Top 15% (P85)');
-      whiskerStatusEl.textContent = `Updated whisker plot to ${metricLabel}, sorted by ${sortLabel}, ${orderedNodes.length} markets`;
+      const sortLabel = { park: 'grouped by national park', p50: 'sorted by fastest average', p85: 'sorted by fastest top 15%', drive: 'sorted by drive time' }[activeWhiskerSort];
+      whiskerStatusEl.textContent = `Whisker plot: ${metric === 'gross' ? 'gross' : 'net'} years, ${activeBasis} pricing, ${sortLabel}`;
     }
 
-    initWhiskerRows();
-    updateWhiskerRowContents(activeWhiskerMetric);
+    document.querySelectorAll('.whisker-metric-btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('.whisker-metric-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      activeWhiskerMetric = btn.dataset.metric;
+      renderWhisker();
+    }));
+    document.querySelectorAll('.whisker-sort-btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('.whisker-sort-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      activeWhiskerSort = btn.dataset.sort;
+      renderWhisker();
+    }));
 
-    document.querySelectorAll('.whisker-metric-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.whisker-metric-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        btn.setAttribute('aria-pressed', 'true');
-        activeWhiskerMetric = btn.dataset.metric;
-        reorderWhiskerPlot();
-      });
-    });
-
-    document.querySelectorAll('.whisker-sort-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.whisker-sort-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        btn.setAttribute('aria-pressed', 'true');
-        activeWhiskerSort = btn.dataset.sort;
-        reorderWhiskerPlot();
-      });
-    });
-
-    // 5. Final Multi-Dimensional Synthesis Matrix SVG Chart (Figure 03)
+    // 5. Final Synthesis Chart (Figure 03): drive-ring small multiples on a log years axis
     let activeSynthMode = 'gross';
-    let selectedSynthId = 'three-rivers';
+    let selectedSynthId = 'three-rivers-ca';
     const synthSvgEl = document.getElementById('synthesisSvg');
     const synthDetailBarEl = document.getElementById('synthDetailBar');
+    const RINGS = [
+      { key: 'weekend', label: 'WEEKEND RING', sub: '≤ 4h drive', test: (d) => d <= 4 },
+      { key: 'desert', label: 'MOJAVE DESERT RING', sub: '7–8h drive · or fly to PSP', test: (d) => d > 4 && d <= 8 },
+      { key: 'southwest', label: 'SOUTHWEST FLIGHT RING', sub: '9.5h+ drive · fly to LAS / PHX / FLG', test: (d) => d > 8 },
+    ];
 
     function renderSynthesisDetail(m) {
-      const p85Yrs = activeSynthMode === 'gross' ? m.p85GrossYrs : m.p85NetYrs;
-      const p50Yrs = activeSynthMode === 'gross' ? m.p50GrossYrs : m.p50NetYrs;
-      const p15Yrs = activeSynthMode === 'gross' ? m.p15GrossYrs : m.p15NetYrs;
-      const modeName = activeSynthMode === 'gross' ? 'Gross Break-Even' : 'Net NOI Break-Even';
-
+      const mode = activeSynthMode;
+      const b = m[activeBasis];
+      const cell = (label, cls, tier) => `
+        <div class="synth-detail-cell">
+          <div class="thesis-label">${label}</div>
+          <div class="thesis-value ${cls}" style="font-size: 1.3rem;">${b[mode][tier].toFixed(1)} yrs</div>
+          <div class="thesis-note">${fmtK(b.basis[tier])} ${activeBasis === 'adjusted' ? 'all-in' : 'price'} · ${fmtK(m.rev[tier])}/yr revenue · <strong>${b.cap[tier].toFixed(1)}% cap</strong> (${b.coc[tier] >= 0 ? '+' : ''}${b.coc[tier].toFixed(1)}% cash-on-cash)</div>
+        </div>`;
       synthDetailBarEl.innerHTML = `
         <div class="synth-detail-cell">
-          <div class="thesis-label">Selected Gateway Market</div>
+          <div class="thesis-label">Selected town</div>
           <div class="thesis-value" style="font-size: 1.3rem;">${m.market}, ${m.state}</div>
-          <div class="thesis-note">${m.park} · <strong>${m.drive.toFixed(2)}h drive</strong> · $${m.price.toLocaleString()} median</div>
+          <div class="thesis-note">${m.park} · <strong>${m.drive.toFixed(2)}h drive</strong> · regulation: <span style="color:${regColor(m.reg)};font-weight:600">${m.reg}</span></div>
         </div>
-        <div class="synth-detail-cell">
-          <div class="thesis-label">Top 15% Host (P85 Sanctuary)</div>
-          <div class="thesis-value pos" style="font-size: 1.3rem;">${p85Yrs.toFixed(2)} yrs</div>
-          <div class="thesis-note">${modeName} · $${m.p85Rev.toLocaleString()}/yr rev · <strong>${m.p85Cap.toFixed(1)}% Cap</strong> (${m.p85Coc >= 0 ? '+' : ''}${m.p85Coc.toFixed(1)}% CoC)</div>
-        </div>
-        <div class="synth-detail-cell">
-          <div class="thesis-label">Average Case Host (P50 Median)</div>
-          <div class="thesis-value" style="font-size: 1.3rem;">${p50Yrs.toFixed(2)} yrs</div>
-          <div class="thesis-note">${modeName} · $${m.p50Rev.toLocaleString()}/yr rev · <strong>${m.p50Cap.toFixed(1)}% Cap</strong> (${m.p50Coc >= 0 ? '+' : ''}${m.p50Coc.toFixed(1)}% CoC)</div>
-        </div>
-        <div class="synth-detail-cell">
-          <div class="thesis-label">Bottom 15% Host (P15 Commodity)</div>
-          <div class="thesis-value neg" style="font-size: 1.3rem;">${p15Yrs.toFixed(2)} yrs</div>
-          <div class="thesis-note">${modeName} · $${m.p15Rev.toLocaleString()}/yr rev · <strong>${m.p15Cap.toFixed(1)}% Cap</strong> (${m.p15Coc.toFixed(1)}% CoC)</div>
-        </div>
-      `;
+        ${cell('Top 15% host', 'pos', 'p85')}
+        ${cell('Average host', '', 'p50')}
+        ${cell('Bottom 15% host', 'neg', 'p15')}`;
     }
 
     function renderSynthesisSvg() {
-      const W = 960;
-      const H = 540;
-      const padL = 74;
-      const padR = 44;
-      const padT = 46;
-      const padB = 58;
-      const plotW = W - padL - padR;
+      const mode = activeSynthMode;
+      const W = 1240, H = 600, padL = 58, padR = 16, padT = 70, padB = 118, gap = 22;
       const plotH = H - padT - padB;
+      const minY = mode === 'gross' ? 4 : 5;
+      const maxY = mode === 'gross' ? 32 : 90;
+      const yTicks = mode === 'gross' ? [4, 5, 6, 8, 10, 15, 20, 30] : [5, 7, 10, 15, 20, 30, 50, 80];
+      const lmin = Math.log(minY), lmax = Math.log(maxY);
+      const yPx = (v) => padT + ((Math.log(Math.min(maxY, Math.max(minY, v))) - lmin) / (lmax - lmin)) * plotH;
 
-      const minX = 0.5;
-      const maxX = 13.5;
-      const minY = activeSynthMode === 'gross' ? 3.5 : 4.5;
-      const maxY = activeSynthMode === 'gross' ? 29.5 : 65.0;
+      const groups = RINGS.map((r) => ({ ...r, towns: WHISKER_DATA.filter((m) => r.test(m.drive)).sort((a, b) => yrs(a, mode, 'p50') - yrs(b, mode, 'p50')) }));
+      const total = groups.reduce((s, g) => s + g.towns.length, 0);
+      const colW = (W - padL - padR - gap * (groups.length - 1)) / total;
+      const tenY = yPx(10);
 
-      const xToPx = (x) => padL + ((x - minX) / (maxX - minX)) * plotW;
-      const yToPx = (y) => padT + ((Math.min(maxY, Math.max(minY, y)) - minY) / (maxY - minY)) * plotH;
+      let svg = `<title id="synthSvgTitle">Years until money back for 19 gateway towns, grouped by drive ring from Palo Alto</title>
+        <desc id="synthSvgDesc">For each town, top 15%, average and bottom 15% host payback years on a log scale, plus drive time and regulation risk.</desc>`;
 
-      const xTicks = [1.5, 3.0, 4.0, 6.0, 8.0, 10.0, 12.0];
-      const yTicks = activeSynthMode === 'gross' ? [4, 6, 8, 10, 14, 18, 22, 26, 29] : [5, 10, 15, 20, 30, 40, 50, 65];
-
-      const weekendXEnd = xToPx(4.0);
-      const fastYEnd = yToPx(activeSynthMode === 'gross' ? 7.5 : 10.0);
-
-      let svgContent = `
-        <title id="synthSvgTitle">Master Synthesis Chart: Palo Alto Drive Hours vs. Years Until Money Back Across 19 National Park Gateways</title>
-        <desc id="synthSvgDesc">Quadrant scatter and vertical whisker chart plotting drive hours from Palo Alto on the X-axis against Years Until Money Back on the Y-axis.</desc>
-        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#fbfaf7" stroke="#c8c4b8" stroke-width="1" />
-
-        <!-- Weekend Sanctuary Quadrant Highlight (<= 4.0h Drive & Fast Payback) -->
-        <rect x="${padL}" y="${padT}" width="${weekendXEnd - padL}" height="${fastYEnd - padT}" fill="rgba(22, 78, 63, 0.08)" />
-        <text x="${padL + 12}" y="${padT + 20}" fill="#164e3f" font-size="10.5" font-weight="700">I. WEEKEND SANCTUARY FRONTIER (≤4h Drive from Palo Alto · 4.8–6.2y Top 15% Payback)</text>
-
-        <!-- High-Yield Desert & Southwest Frontier (> 4.0h Drive & Fast Payback) -->
-        <rect x="${weekendXEnd}" y="${padT}" width="${padL + plotW - weekendXEnd}" height="${fastYEnd - padT}" fill="rgba(140, 74, 39, 0.05)" />
-        <text x="${weekendXEnd + 14}" y="${padT + 20}" fill="#8c4a27" font-size="10.5" font-weight="700">II. HIGH-YIELD DESERT &amp; SOUTHWEST FRONTIER (4.2–7.5y Top 15% Payback · SJC/SFO Flight Corridors)</text>
-
-        <!-- Un-Amenitized Drag Zone Label -->
-        <text x="${padL + 12}" y="${padT + plotH - 14}" fill="#992b2b" font-size="10.5" font-weight="600">III. COMMODITY / UN-AMENITIZED DRAG ZONE (Average P50 &amp; Bottom 15% P15 Tails: 12 to 29+ Years Until Money Back)</text>
-      `;
-
-      // Grid lines & axes ticks
-      for (const xt of xTicks) {
-        const px = xToPx(xt);
-        const isFourHr = xt === 4.0;
-        svgContent += `
-          <line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="${isFourHr ? '#164e3f' : '#e4e1d8'}" stroke-width="${isFourHr ? '1.5' : '1'}" ${isFourHr ? 'stroke-dasharray="4 3"' : ''} />
-          <text x="${px}" y="${padT + plotH + 18}" text-anchor="middle" fill="#4a4945" font-size="10.5">${xt}h</text>
-        `;
+      // y gridlines + labels
+      for (const t of yTicks) {
+        const y = yPx(t);
+        svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="${t === 10 ? '#164e3f' : '#ece9e1'}" stroke-width="1" ${t === 10 ? 'stroke-dasharray="5 4"' : ''}/>
+                <text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="#78766f" font-family="var(--font-mono)">${t}y</text>`;
       }
+      svg += `<text transform="translate(16, ${padT + plotH / 2}) rotate(-90)" text-anchor="middle" font-size="11" fill="#4a4945" font-family="var(--font-mono)" letter-spacing="0.05em">YEARS UNTIL MONEY BACK (${mode === 'gross' ? 'GROSS' : 'NET NOI'}) · LOG SCALE · FASTER ↑</text>`;
 
-      for (const yt of yTicks) {
-        const py = yToPx(yt);
-        const isRef = (activeSynthMode === 'gross' && yt === 8) || (activeSynthMode === 'net' && yt === 10);
-        svgContent += `
-          <line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="${isRef ? '#c8c4b8' : '#e4e1d8'}" stroke-width="1" ${isRef ? 'stroke-dasharray="4 3"' : ''} />
-          <text x="${padL - 10}" y="${py + 3.5}" text-anchor="end" fill="#4a4945" font-size="10.5">${yt}y</text>
-        `;
-      }
+      let x = padL;
+      for (const g of groups) {
+        const gw = colW * g.towns.length;
+        // ring panel background + "pays back within 10y" band
+        svg += `<rect x="${x}" y="${padT}" width="${gw}" height="${plotH}" fill="#fbfaf7" stroke="#e4e1d8"/>
+                <rect x="${x}" y="${padT}" width="${gw}" height="${tenY - padT}" fill="rgba(22,78,63,0.07)"/>
+                <text x="${x + 8}" y="${padT - 34}" font-size="11.5" font-weight="700" fill="#121211" font-family="var(--font-mono)" letter-spacing="0.06em">${g.label}</text>
+                <text x="${x + 8}" y="${padT - 18}" font-size="10.5" fill="#78766f" font-family="var(--font-mono)">${g.sub}</text>`;
 
-      // Axis Titles
-      const yAxisTitle = activeSynthMode === 'gross'
-        ? 'YEARS UNTIL MONEY BACK — GROSS REVENUE (FASTER PAYBACK AT TOP ↑)'
-        : 'YEARS UNTIL MONEY BACK — NET NOI AFTER OPEX (FASTER PAYBACK AT TOP ↑)';
-
-      svgContent += `
-        <text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" fill="#121211" font-size="11" font-weight="600">DRIVE TIME FROM PALO ALTO, CA (HOURS)</text>
-        <text transform="translate(20, ${padT + plotH / 2}) rotate(-90)" text-anchor="middle" fill="#121211" font-size="11" font-weight="600">${yAxisTitle}</text>
-      `;
-
-      // Render Each Market's Vertical Spindle (P85 -> P50 -> P15)
-      for (const m of WHISKER_DATA) {
-        const cx = xToPx(m.drive);
-        const p85Y = yToPx(activeSynthMode === 'gross' ? m.p85GrossYrs : m.p85NetYrs);
-        const p50Y = yToPx(activeSynthMode === 'gross' ? m.p50GrossYrs : m.p50NetYrs);
-        const p15Y = yToPx(activeSynthMode === 'gross' ? m.p15GrossYrs : m.p15NetYrs);
-        const isSelected = m.id === selectedSynthId;
-        const r = Math.max(5.5, (m.p85Cap - 5) * 0.68);
-        const anchor = m.dx >= 0 ? 'start' : 'end';
-
-        svgContent += `
-          <g class="synth-node-group" data-id="${m.id}" style="cursor: pointer;">
-            <!-- Vertical range line from P85 (Top 15%) down to P50 (Avg) and P15 (Bottom 15%) -->
-            <line x1="${cx}" y1="${p85Y}" x2="${cx}" y2="${p50Y}" stroke="${isSelected ? '#164e3f' : '#4a4945'}" stroke-width="${isSelected ? '2.4' : '1.6'}" opacity="${isSelected ? '0.95' : '0.55'}" />
-            <line x1="${cx}" y1="${p50Y}" x2="${cx}" y2="${p15Y}" stroke="${isSelected ? '#992b2b' : '#78766f'}" stroke-width="${isSelected ? '1.8' : '1.1'}" stroke-dasharray="2 2" opacity="${isSelected ? '0.85' : '0.42'}" />
-
-            <!-- P15 Bottom 15% Dot -->
-            <circle cx="${cx}" cy="${p15Y}" r="${isSelected ? 4.2 : 3.0}" fill="#992b2b" opacity="${isSelected ? 0.95 : 0.65}" />
-
-            <!-- P50 Average Horizontal Tick & Dot -->
-            <line x1="${cx - 5}" y1="${p50Y}" x2="${cx + 5}" y2="${p50Y}" stroke="#121211" stroke-width="${isSelected ? 2.5 : 1.8}" />
-            <circle cx="${cx}" cy="${p50Y}" r="${isSelected ? 4.0 : 3.0}" fill="#121211" />
-
-            <!-- P85 Top 15% Primary Circle -->
-            ${isSelected ? `<circle cx="${cx}" cy="${p85Y}" r="${r + 4.5}" fill="none" stroke="#164e3f" stroke-width="1.8" />` : ''}
-            <circle cx="${cx}" cy="${p85Y}" r="${r}" fill="${m.drive <= 4.0 ? '#155e3b' : '#2f7d5d'}" stroke="#ffffff" stroke-width="1.5" />
-
-            <!-- Market Label at P85 Node -->
-            <text x="${cx + m.dx}" y="${p85Y + m.dy}" text-anchor="${anchor}" fill="${isSelected ? '#121211' : '#33322e'}" font-size="${isSelected ? '11' : '9.8'}" font-weight="${isSelected || m.drive <= 4.0 || m.p85GrossYrs < 5.1 ? '700' : '500'}">${m.market} (${(activeSynthMode === 'gross' ? m.p85GrossYrs : m.p85NetYrs).toFixed(1)}y)</text>
-          </g>
-        `;
-      }
-
-      synthSvgEl.innerHTML = svgContent;
-
-      synthSvgEl.querySelectorAll('.synth-node-group').forEach((g) => {
-        g.addEventListener('click', () => {
-          selectedSynthId = g.dataset.id;
-          const found = WHISKER_DATA.find((item) => item.id === selectedSynthId);
-          if (found) {
-            renderSynthesisSvg();
-            renderSynthesisDetail(found);
-          }
+        g.towns.forEach((m, i) => {
+          const cx = x + colW * (i + 0.5);
+          const v85 = yrs(m, mode, 'p85'), v75 = yrs(m, mode, 'p75'), v50 = yrs(m, mode, 'p50'), v15 = yrs(m, mode, 'p15');
+          const y85 = yPx(v85), y75 = yPx(v75), y50 = yPx(v50), y15 = yPx(v15);
+          const sel = m.id === selectedSynthId;
+          const best = i === 0;
+          const lines = (SHORT_NAMES[m.id] || m.market).split(/[ -]/);
+          const nameY = padT + plotH + 18;
+          svg += `<g class="synth-col" data-id="${m.id}" style="cursor:pointer">
+              <rect x="${cx - colW / 2}" y="${padT - 6}" width="${colW}" height="${plotH + padB - 10}" fill="${sel ? 'rgba(22,78,63,0.08)' : 'transparent'}" rx="3"/>
+              <line x1="${cx}" x2="${cx}" y1="${y85}" y2="${y15}" stroke="#9a978e" stroke-width="1.4"/>
+              <rect x="${cx - 6}" y="${y75}" width="12" height="${Math.max(2, y50 - y75)}" fill="#dfe8e3" stroke="#164e3f" stroke-width="0.8" rx="2"/>
+              <line x1="${cx - 9}" x2="${cx + 9}" y1="${y50}" y2="${y50}" stroke="#121211" stroke-width="3"/>
+              <circle cx="${cx}" cy="${y85}" r="${sel ? 7 : 6}" fill="#155e3b" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="${cx}" cy="${y15}" r="${sel ? 6 : 5}" fill="#992b2b" stroke="#fff" stroke-width="1.5"/>
+              <text x="${cx}" y="${y85 - 11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#155e3b" font-family="var(--font-mono)">${v85.toFixed(1)}</text>
+              <text x="${cx + 11}" y="${y50 + 4}" text-anchor="start" font-size="10" font-weight="600" fill="#121211" font-family="var(--font-mono)">${v50.toFixed(1)}</text>
+              <text x="${cx}" y="${y15 + 18}" text-anchor="middle" font-size="10" fill="#992b2b" font-family="var(--font-mono)">${v15 > maxY ? '>' + maxY : v15.toFixed(0)}</text>
+              ${lines.map((ln, k) => `<text x="${cx}" y="${nameY + k * 13}" text-anchor="middle" font-size="10.5" font-weight="${sel || best ? 700 : 500}" fill="#121211">${ln}</text>`).join('')}
+              <text x="${cx}" y="${nameY + 34}" text-anchor="middle" font-size="10" fill="#4a4945" font-family="var(--font-mono)">${m.drive.toFixed(1)}h${best ? ' <tspan fill="#155e3b" font-weight="700">★</tspan>' : ''}</text>
+              <rect x="${cx - colW / 2 + 4}" y="${nameY + 42}" width="${colW - 8}" height="16" rx="8" fill="${regColor(m.reg)}" opacity="0.12"/>
+              <text x="${cx}" y="${nameY + 54}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${regColor(m.reg)}" font-family="var(--font-mono)">${regShort(m.reg)}</text>
+            </g>`;
         });
-      });
+        x += gw + gap;
+      }
 
-      const currentMarket = WHISKER_DATA.find((item) => item.id === selectedSynthId) || WHISKER_DATA[0];
-      renderSynthesisDetail(currentMarket);
+      // legend row
+      svg += `<g font-size="10.5" font-family="var(--font-mono)" fill="#4a4945">
+          <circle cx="${W - 470}" cy="18" r="5.5" fill="#155e3b"/><text x="${W - 460}" y="22">Top 15%</text>
+          <line x1="${W - 390}" x2="${W - 372}" y1="18" y2="18" stroke="#121211" stroke-width="3"/><text x="${W - 366}" y="22">Average</text>
+          <circle cx="${W - 290}" cy="18" r="5" fill="#992b2b"/><text x="${W - 280}" y="22">Bottom 15%</text>
+          <rect x="${W - 190}" y="11" width="16" height="14" fill="rgba(22,78,63,0.12)" stroke="#164e3f" stroke-dasharray="3 2"/><text x="${W - 168}" y="22">≤ 10y payback</text>
+        </g>`;
+
+      synthSvgEl.innerHTML = svg;
+      synthSvgEl.querySelectorAll('.synth-col').forEach((g) => g.addEventListener('click', () => {
+        selectedSynthId = g.dataset.id;
+        renderSynthesisSvg();
+      }));
+      renderSynthesisDetail(WHISKER_DATA.find((m) => m.id === selectedSynthId) || WHISKER_DATA[0]);
     }
 
-    renderSynthesisSvg();
+    document.querySelectorAll('.synth-mode-btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('.synth-mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      activeSynthMode = btn.dataset.mode;
+      renderSynthesisSvg();
+    }));
 
-    document.querySelectorAll('.synth-mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.synth-mode-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        btn.setAttribute('aria-pressed', 'true');
-        activeSynthMode = btn.dataset.mode;
-        renderSynthesisSvg();
-      });
-    });
+    // Price-basis toggle is shared by Figures 02 and 03
+    document.querySelectorAll('.basis-btn').forEach((btn) => btn.addEventListener('click', () => {
+      activeBasis = btn.dataset.basis;
+      document.querySelectorAll('.basis-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.basis === activeBasis)));
+      renderBasisNote();
+      renderWhisker();
+      renderSynthesisSvg();
+    }));
+
+    renderBasisNote();
+    renderWhisker();
+    renderSynthesisSvg();
 
     // 6. Interactive Underwriting Simulator
     let activeTaxRate = 0.011;

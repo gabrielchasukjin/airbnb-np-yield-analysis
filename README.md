@@ -30,11 +30,39 @@ This toolkit evaluates each market across the full host performance distribution
 | **18** | **North Lake Tahoe / Tahoe City** | CA | Lake Tahoe Basin (Palisades / Northstar) | **3.50h (215 mi)** | $1,250,000 | $152,000 | $81,000 | $47,000 | **8.22y / 11.48y** | 15.43y / 27.46y | 26.60y / 82.13y | **8.7% / +10.7%** | Moderate |
 | **19** | **La Verkin** | UT | Zion NP (20-Min Basecamp) | 9.80h (640 mi) | $585,000 | $66,500 | $34,700 | $20,500 | **8.80y / 12.26y** | 16.86y / 29.50y | 28.54y / 78.56y | **8.2% / +7.7%** | Moderate |
 
+## Tier-Adjusted View (more realistic): Each Host Tier Priced on the Home It Actually Takes
+
+The table above prices every tier on the market-median home. That flatters the top 15%, because their revenue comes from pool/spa homes that cost more. Below, each tier's all-in basis = median × tier multiplier (top 15% 1.30×, average 1.00×, bottom 15% 0.85×) + setup CapEx ($30k / $20k / $12k), calibrated from the Twentynine Palms case study. Toggle between both views in Figures 02 and 03 on the site.
+
+| Rank | Market | Park | Drive | **Top 15% Yrs (Gross / Net)** | **Average Yrs (Gross / Net)** | **Bottom 15% Yrs (Gross / Net)** | Top 15% CoC | Avg CoC | Reg Risk |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | ---: | ---: | :---: |
+| 1 | **Twentynine Palms**, CA | Joshua Tree | 7.75h | **5.9y / 8.2y** | 7.7y / 12.2y | 11.5y / 23.9y | +23.1% | +9.1% | Moderate |
+| 2 | **Joshua Tree**, CA | Joshua Tree | 7.5h | **6.1y / 8.4y** | 8.0y / 12.2y | 12.0y / 23.4y | +23.0% | +9.1% | Moderate |
+| 3 | **Three Rivers**, CA | Sequoia & Kings Canyon | 3.75h | **6.5y / 9.1y** | 8.3y / 12.6y | 11.8y / 22.2y | +19.9% | +8.2% | Low-Moderate |
+| 4 | **Yucca Valley**, CA | Joshua Tree | 7.25h | **6.8y / 9.6y** | 8.7y / 13.4y | 12.8y / 25.4y | +17.5% | +6.2% | Moderate-High |
+| 5 | **Oakhurst / Bass Lake**, CA | Yosemite | 3.25h | **7.0y / 9.9y** | 11.1y / 19.4y | 16.2y / 41.1y | +16.5% | -2.8% | Moderate |
+| 6 | **Williams**, AZ | Grand Canyon | 10.25h | **8.2y / 11.2y** | 11.4y / 17.8y | 16.1y / 32.0y | +11.6% | -0.7% | Low |
+| 7 | **Mariposa**, CA | Yosemite | 3.0h | **8.3y / 12.4y** | 11.4y / 20.6y | 16.1y / 42.0y | +8.5% | -3.8% | Moderate |
+| 8 | **Panguitch / Bryce Gateway**, UT | Bryce Canyon | 10.5h | **8.6y / 12.3y** | 11.9y / 19.8y | 16.5y / 36.2y | +8.9% | -2.5% | Low |
+| 9 | **Page**, AZ | Lake Powell (Glen Canyon) | 11.5h | **9.1y / 12.9y** | 12.4y / 20.5y | 17.6y / 38.9y | +7.3% | -3.5% | Low |
+| 10 | **South Lake Tahoe**, CA | Lake Tahoe | 3.75h | **9.3y / 13.5y** | 13.1y / 22.3y | 19.1y / 45.1y | +6.1% | -6.0% | High |
+| 11 | **Hurricane (Zion Gateway)**, UT | Zion | 9.75h | **8.7y / 11.4y** | 13.2y / 19.9y | 18.9y / 35.3y | +11.3% | -3.5% | Moderate |
+| 12 | **Napa Valley (Napa / Calistoga)**, CA | Napa Valley | 1.5h | **8.3y / 11.5y** | 13.5y / 22.8y | 18.9y / 42.1y | +11.2% | -6.3% | Severe |
+| 13 | **Kanab**, UT | Zion | 10.5h | **9.6y / 13.6y** | 13.6y / 22.9y | 19.2y / 43.8y | +5.9% | -5.4% | Low |
+| 14 | **Moab**, UT | Arches & Canyonlands | 12.5h | **9.8y / 13.2y** | 14.0y / 21.1y | 19.7y / 36.3y | +6.7% | -4.7% | Severe |
+| 15 | **Flagstaff**, AZ | Grand Canyon | 10.75h | **10.2y / 14.2y** | 14.3y / 22.9y | 20.2y / 41.6y | +4.7% | -6.0% | Low-Moderate |
+| 16 | **Cottonwood**, AZ | Sedona / Red Rock | 10.75h | **8.1y / 10.8y** | 14.6y / 24.2y | 20.7y / 46.4y | +13.2% | -6.7% | Low |
+| 17 | **Sedona**, AZ | Sedona / Red Rock | 11.0h | **9.9y / 13.3y** | 14.9y / 22.9y | 21.0y / 40.0y | +6.4% | -6.4% | Moderate |
+| 18 | **North Lake Tahoe / Tahoe City**, CA | Lake Tahoe | 3.5h | **10.9y / 16.1y** | 15.7y / 27.9y | 22.9y / 59.4y | +1.1% | -9.9% | Moderate |
+| 19 | **La Verkin**, UT | Zion | 9.8h | **11.9y / 17.1y** | 17.4y / 30.5y | 24.8y / 61.8y | -0.0% | -10.1% | Moderate |
+
+*Ranked by average-host gross payback.*
+
 ## Repository Structure
 
 ```text
 airbnb-np-yield-analysis/
-├── index.html                               # Published editorial monograph, P85/P50/P15 Whisker Plot & Synthesis Matrix
+├── index.html                               # Published site: whisker plot grouped by park (Fig 02) & drive-ring synthesis chart (Fig 03); chart data injected by analyze_yields.py
 ├── analyze_yields.py                        # Core Python underwriting & percentile distribution engine
 ├── data/
 │   ├── str_markets_ca_ut_az.json            # Curated 19-market dataset with P15/P50/P75/P85 revenues & Palo Alto drive times
